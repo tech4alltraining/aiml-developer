@@ -32,7 +32,7 @@ Save the source:
 git add -A && git commit -m "Describe the change" && git push
 ```
 
-Render and update the website:
+Render and update the website. Do this on the computer that also has the held-back units, because links to them are only recognised there:
 
 ```bash
 quarto publish gh-pages --no-prompt
@@ -47,6 +47,7 @@ quarto publish gh-pages --no-prompt
 | `module-1`, `module-3` | "Coming soon" pages, ready to be filled |
 | `_templates/lesson.qmd` | Lesson skeleton. Every lesson has this layout |
 | `includes/_setup.qmd` | Plot colours and fonts shared by all lessons |
+| `includes/remove-held-back.ts` | Keeps held-back pages and their pictures out of the finished site |
 | `includes/alt-text.lua` | Uses each caption as the description for screen readers |
 | `assets/images` | Illustrations |
 | `slides` | The PowerPoints for Module 2, one per topic, numbered in teaching order (only on the trainer's computer) |
@@ -64,7 +65,7 @@ Units 2.2 to 2.6 and the pages in `module-2/extras` are held back now. To releas
 
 To hold a page back again, do the same steps in reverse.
 
-Draft pages are not built, and vanish from the menu and the search. Links to them turn into plain text. Their source files are listed in `.gitignore`, so they are not on GitHub either. Keep your own backup of them until they are released.
+Draft pages are not built, and vanish from the menu and the search. Links to them turn into plain text, and `includes/remove-held-back.ts` removes their pictures from the finished site after every render. Their source files are listed in `.gitignore`, so they are not on GitHub either. Keep your own backup of them until they are released.
 
 ## Add a lesson or Module 1
 
