@@ -1,0 +1,36 @@
+/.quarto/
+/_site/
+**/*.quarto_ipynb
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+~$*
+
+# ---------------------------------------------------------------
+# HELD BACK: these files stay on this computer and are not on GitHub.
+# To release a unit, delete its two lines (see README.md).
+# ---------------------------------------------------------------
+/module-2/unit-2-2/
+/_freeze/module-2/unit-2-2/
+/module-2/unit-2-3/
+/_freeze/module-2/unit-2-3/
+/module-2/unit-2-4/
+/_freeze/module-2/unit-2-4/
+/module-2/unit-2-5/
+/_freeze/module-2/unit-2-5/
+/module-2/unit-2-6/
+/_freeze/module-2/unit-2-6/
+/module-2/extras/
+/_freeze/module-2/extras/
+
+# pictures used only by held-back pages: delete the line of a picture when its page is released
+/assets/images/cab-fare.png
+/assets/images/chef-analogy.png
+/assets/images/clustering-fruit.png
+/assets/images/confusion-diabetes.png
+/assets/images/metrics-examples.png
+/assets/images/reinforcement.png
+/assets/images/why-evaluate.png
+
+# the PowerPoints are for the trainer, not for the students
+/slides/

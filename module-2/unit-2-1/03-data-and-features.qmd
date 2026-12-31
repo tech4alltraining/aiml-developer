@@ -1,0 +1,254 @@
+---
+title: "2.1.3 Data, features and the matrix X"
+subtitle: "Samples and features · rows as vectors · distance · knowing your data"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Identify the samples, features and target in any table
+2. Write a dataset as a matrix $X$ and a vector $y$, and read their shapes
+3. Treat one row as a point in space, and measure the distance between two rows
+4. Ask the right questions about data before choosing an algorithm
+:::
+
+## 1. A dataset is a table
+
+**Whatever you study (flowers, patients, payments), you first turn it into a table of numbers.** Each row is one thing. Each column is one measured property.
+
+The table below is the **Iris** dataset, a classic: 150 iris flowers, four measurements for each, and the species of each flower.
+
+![The Iris table. Each row is a sample, each measurement column is a feature, and the last column is the target.](/assets/images/iris-table.png){fig-alt="Iris data table next to a photo of an iris flower with petal and sepal length and width marked. Rows are labelled samples, columns are labelled features, and the last column is labelled class label or target." width="75%"}
+
+| Word | Meaning | Also called | In Iris |
+|---|---|---|---|
+| **Sample** | One row: one thing you measured | instance, observation, data point | One flower |
+| **Feature** | One column: one property | attribute, dimension, variable | Petal length |
+| **Target** | The answer you want to predict | label, class, output | Species |
+
+::: {.callout-tip title="🧠 Analogy: application forms in a school office"}
+**The everyday thing.** Every student fills in the same form: name, age, marks, address. The office stacks the forms. One extra line, "admitted: yes or no", is filled in later by the principal.
+
+**The mapping.** One form is a **sample**. Each line on it is a **feature**. The principal's line is the **target**. The stack is the **dataset**.
+
+**Where it breaks down.** A clerk understands what "address" means. A model sees only numbers, so every line has to be turned into a number first.
+:::
+
+![The three species in the Iris dataset.](/assets/images/iris-species.png){fig-alt="Photographs of iris setosa, iris versicolor and iris virginica with petals and sepals marked." width="65%"}
+
+Let us load it and look. Always look before you model.
+
+```{python}
+from sklearn.datasets import load_iris
+
+iris = load_iris(as_frame=True)     # as_frame=True gives pandas tables
+X = iris.data                       # the features
+y = iris.target                     # the species, coded 0, 1, 2
+
+print("X shape:", X.shape)          # (rows, columns)
+print("y shape:", y.shape)
+print("species:", list(iris.target_names))
+X.head(3)
+```
+
+`X.shape` is `(150, 4)`: 150 samples, 4 features. **Checking the shape is the cheapest way to catch a mistake**, so make it a habit.
+
+## 2. From table to matrix
+
+Remove the column names and the row numbers. What remains is a rectangle of numbers, which mathematics calls a **matrix**. We write it as a capital $X$:
+
+$$
+X = \begin{bmatrix}
+x_{11} & x_{12} & \cdots & x_{1p} \\
+x_{21} & x_{22} & \cdots & x_{2p} \\
+\vdots & \vdots & \ddots & \vdots \\
+x_{n1} & x_{n2} & \cdots & x_{np}
+\end{bmatrix}
+\qquad
+\mathbf{y} = \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{bmatrix}
+$$
+
+- $n$ is the number of samples (rows) and $p$ is the number of features (columns).
+- $x_{ij}$ is the value in row $i$, column $j$. For example $x_{23}$ is the third feature of the second sample.
+- One row, $\mathbf{x}_i$, is a **vector**: an ordered list of numbers.
+
+Models never see "flower" or "customer". They see $X$, and they work by multiplying and adding its entries.
+
+### A row is a point in space
+
+With two features, a row such as $(5.1, 1.4)$ is a point on graph paper. With three it is a point in a room. With thirty we cannot draw it, but **the arithmetic is exactly the same**. This is why the number of features is also called the number of **dimensions**.
+
+```{python}
+#| label: fig-iris-points
+#| fig-cap: "Each flower is one point. Flowers of the same species sit near each other, which is exactly what a model can use."
+import matplotlib.pyplot as plt
+
+markers = ["o", "^", "s"]
+for k, name in enumerate(iris.target_names):
+    rows = X[y == k]
+    plt.scatter(
+        rows["petal length (cm)"],
+        rows["petal width (cm)"],
+        marker=markers[k],
+        s=30,
+        label=name,
+    )
+plt.xlabel("petal length (cm)")
+plt.ylabel("petal width (cm)")
+plt.legend(title="species")
+plt.show()
+```
+
+### Distance: how alike are two rows?
+
+If rows are points, then similar things are points that lie close together. The usual distance is the straight-line or **Euclidean** distance. For two rows $\mathbf{a}$ and $\mathbf{b}$:
+
+$$d(\mathbf{a},\mathbf{b}) = \lVert \mathbf{a}-\mathbf{b}\rVert = \sqrt{(a_1-b_1)^2 + (a_2-b_2)^2 + \cdots + (a_p-b_p)^2}$$
+
+It is Pythagoras' theorem with more terms: square each difference, add them, take the square root.
+
+::: {.worked}
+**Worked by hand.** Flower A has petal length 1.4 and width 0.2. Flower B has 4.7 and 1.4.
+
+$$d = \sqrt{(1.4-4.7)^2 + (0.2-1.4)^2} = \sqrt{(-3.3)^2 + (-1.2)^2} = \sqrt{10.89+1.44} = \sqrt{12.33} \approx 3.51$$
+
+Flower C has 1.3 and 0.2. Its distance from A is $\sqrt{0.01 + 0} = 0.1$. **C is about 35 times closer to A than B is**, so A and C are probably the same species. They are: both are setosa.
+:::
+
+```{python}
+import numpy as np
+
+A = np.array([1.4, 0.2])
+B = np.array([4.7, 1.4])
+C = np.array([1.3, 0.2])
+
+print("A to B:", round(np.linalg.norm(A - B), 2))
+print("A to C:", round(np.linalg.norm(A - C), 2))
+```
+
+`np.linalg.norm` computes the length of a vector, which is the square root of the sum of squares. You will use distance again in SVMs, k-nearest neighbours and clustering.
+
+## 3. Not all data starts as a table
+
+Text, images and sound must be turned into numbers first. This step is called **feature extraction**.
+
+![Three kinds of data, and the numbers each one becomes.](/assets/images/types-of-data.png){fig-alt="Structured table becomes a feature matrix; an image becomes a grid of pixel values; text becomes a sequence of number vectors; a time series is already numeric." width="85%"}
+
+- An **8 × 8 grey image** is 64 numbers, one for each pixel. Unrolled, it is a row with 64 features.
+- A **message** can become word counts: how often each word appears.
+
+```{python}
+#| label: fig-digit
+#| fig-cap: "The same digit as a picture and as the numbers the model receives. Larger numbers are darker."
+from sklearn.datasets import load_digits
+
+digit = load_digits().images[0]
+fig, ax = plt.subplots(1, 2, figsize=(7, 3.2))
+ax[0].imshow(digit, cmap="gray_r")
+ax[0].set_title("What you see")
+ax[1].imshow(np.zeros((8, 8)), cmap="gray_r", vmin=0, vmax=1)
+ax[1].set_title("What the model sees")
+for r in range(8):
+    for c in range(8):
+        ax[1].text(c, r, int(digit[r, c]), ha="center", va="center", fontsize=9)
+for a in ax:
+    a.set_xticks([])
+    a.set_yticks([])
+plt.show()
+```
+
+## 4. Know your task and your data
+
+Choosing an algorithm comes *after* these questions. Write the answers down before you start any project.
+
+1. **What question am I answering, and can this data answer it?** Shoe sizes will not predict exam marks, however clever the model is.
+2. **How do I phrase it as a machine learning problem?** What is one sample? What is the target?
+3. **Do I have enough examples, and do they represent the cases I will meet later?**
+4. **Which features did I collect, and are they available at prediction time?** A feature you learn only after the event is useless for prediction.
+5. **How will I measure success?** Agree on a number before you see any results.
+6. **Where will the result be used, and what happens when it is wrong?**
+
+### The tools
+
+| Library | Role in this module |
+|---|---|
+| **scikit-learn** | The algorithms. Every model has the same methods: `fit` to learn, `predict` to use, `score` to test |
+| **NumPy** | The arrays that hold $X$ and $y$ |
+| **pandas** | Tables with named columns, for loading and cleaning |
+| **matplotlib** | The plots |
+| **Jupyter Notebook or Colab** | Where you write notes and run code together |
+
+You will use scikit-learn for speed and reliability, but every algorithm in this module is also explained and computed by hand at least once, so that it never becomes a black box.
+
+::: {.callout-warning title="⚠️ Watch out: the target must not sit inside X"}
+If the answer column is left among the features, the model will copy it and score almost perfectly. In real use the answer is unknown, and the model is worthless. **A score that looks too good to be true usually means the target has leaked into $X$.** Check `X.columns` before every fit.
+:::
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. A hospital table has 800 patients and these columns: age, blood pressure, sugar level, smoker (yes/no), has_diabetes (yes/no). You want to predict diabetes. What are $n$, $p$, the features and the target?
+2. Compute by hand the distance between $(2, 3, 6)$ and $(0, 0, 0)$.
+3. Load `load_wine(as_frame=True)` from `sklearn.datasets`. Print its shape, and how many samples belong to each class.
+4. In the wine data, compare the largest value of `proline` with the largest value of `hue`. Which feature would dominate a distance calculation, and why is that a problem?
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** $n = 800$. The target is `has_diabetes`. The other four columns are features, so $p = 4$.
+
+**2.** $\sqrt{4 + 9 + 36} = \sqrt{49} = 7$.
+
+**3 and 4.**
+
+```{python}
+from sklearn.datasets import load_wine
+
+wine = load_wine(as_frame=True)
+print(wine.data.shape)
+print(wine.target.value_counts().sort_index())
+print(wine.data[["proline", "hue"]].max())
+```
+
+`proline` reaches 1680 while `hue` never passes 2. A difference of 100 in proline would swamp any possible difference in hue, so distance would effectively ignore hue. The cure is **scaling**, which you will meet in the next lesson.
+:::
+
+## ❓ Check yourself
+
+**Q1.** `X.shape` prints `(569, 30)`. This means
+
+- (a) 569 features and 30 samples
+- (b) 569 samples and 30 features
+- (c) 599 values in total
+- (d) 30 classes
+
+**Q2.** An 8 × 8 grey image given to a scikit-learn model becomes
+
+- (a) 1 feature
+- (b) 8 features
+- (c) 16 features
+- (d) 64 features
+
+**Q3.** Two rows that are close together in feature space are
+
+- (a) always in the same class
+- (b) similar in their measured features
+- (c) duplicates
+- (d) next to each other in the file
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** Shape is always (rows, columns), which is (samples, features).
+
+**A2: (d).** Each of the $8\times 8 = 64$ pixels is one feature. Option (c) adds the sides instead of multiplying them.
+
+**A3: (b).** Closeness means similar measurements. It often, but not always, means the same class: look at the boundary between versicolor and virginica in @fig-iris-points.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Rows are samples, columns are features, and the answer column is the target.
+- A dataset is a matrix $X$ with $n$ rows and $p$ columns, plus a target vector $\mathbf{y}$.
+- One row is a point in $p$-dimensional space. Similar samples are nearby points.
+:::
+
+::: {.next-lesson}
+**Next:** how does a whole project run, from the first question to a model in daily use? [2.1.4 The machine learning life cycle](04-ml-workflow.qmd)
+:::

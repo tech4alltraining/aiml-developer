@@ -1,0 +1,79 @@
+---
+title: "Setup: a place to run the code"
+subtitle: "Google Colab in the browser, or Python on your own computer"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+You need somewhere to run Python. **If you are unsure, choose Google Colab**: there is nothing to install.
+
+::: {.panel-tabset}
+
+## Google Colab (easiest)
+
+1. Open [colab.research.google.com](https://colab.research.google.com) and sign in with a Google account.
+2. Choose **New notebook**.
+3. Paste a code block from any lesson into a cell and press **Shift + Enter**.
+
+Every library this module uses is already installed on Colab.
+
+## Your own computer
+
+Install [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/main), open a terminal (on Windows, the **Anaconda Prompt**), then run these commands one at a time.
+
+Create an environment, which is a separate folder of libraries for this course:
+
+```bash
+conda create -n quarto python=3.12 -y
+```
+
+Switch it on. You do this every time you open a new terminal:
+
+```bash
+conda activate quarto
+```
+
+Install the libraries:
+
+```bash
+pip install jupyter numpy pandas scipy matplotlib seaborn scikit-learn
+```
+
+Start the notebook:
+
+```bash
+jupyter notebook
+```
+
+:::
+
+## Check that it works
+
+Run this block. If it prints version numbers and no error, you are ready.
+
+```{python}
+import sys
+import numpy, pandas, scipy, matplotlib, seaborn, sklearn
+
+print("Python      ", sys.version.split()[0])
+for lib in (numpy, pandas, scipy, matplotlib, seaborn, sklearn):
+    print(f"{lib.__name__:<12} {lib.__version__}")
+```
+
+The numbers above are the versions used to build this portal. Yours may be newer. Your results will then be very close to the ones printed here, and may differ in the last decimal place.
+
+## The tools, and what each one is for
+
+| Library | What it does | You will use it for |
+|---|---|---|
+| **NumPy** | Fast arrays of numbers, and linear algebra | Holding the data matrix, doing the maths by hand |
+| **pandas** | Tables with named columns (a `DataFrame`) | Loading, inspecting and cleaning data |
+| **matplotlib** | Drawing plots | Seeing the data and the model |
+| **seaborn** | Statistical plots in one line, built on matplotlib | Pair plots, heatmaps, box plots |
+| **scikit-learn** | Ready-made machine learning algorithms | Training and evaluating every model in Module 2 |
+| **Jupyter / Colab** | A notebook that mixes notes, code and output | Working through the lessons |
+
+::: {.callout-warning title="⚠️ If you see an error"}
+- **`ModuleNotFoundError: No module named 'sklearn'`**: the library is not installed in the environment you are using. Run `conda activate quarto` and then the `pip install` line again. The package is installed as `scikit-learn` but imported as `sklearn`.
+- **`NameError: name 'X' is not defined`**: you skipped an earlier block on the same page. Run the blocks from the top, in order.
+:::

@@ -1,0 +1,11 @@
+```{python}
+#| include: false
+import matplotlib.pyplot as plt
+from cycler import cycler
+plt.rcParams.update({
+    "figure.figsize": (7, 4), "axes.spines.top": False, "axes.spines.right": False,
+    "axes.prop_cycle": cycler(color=["#004FB4", "#F28C28", "#2E9E6B", "#8E5BD0", "#14B9CA", "#748394"]),
+    "axes.titlesize": 12, "axes.titleweight": "bold", "axes.titlecolor": "#001F46",
+    "axes.labelcolor": "#1d2a3a", "font.size": 10.5, "legend.frameon": False,
+})
+```

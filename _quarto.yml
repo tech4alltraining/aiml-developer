@@ -1,0 +1,182 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "module-*/"
+  resources:
+    - "assets/images/*"
+  execute-dir: project
+
+website:
+  title: "AI & ML Developer"
+  description: "Self-study portal for the ASAP Kerala course AI/ML Developer: Fundamentals"
+  site-url: https://tech4alltraining.github.io/aiml-developer/
+  search: true
+  page-navigation: true
+  back-to-top-navigation: true
+  reader-mode: true
+  # ---------------------------------------------------------------
+  # PROGRESSIVE RELEASE
+  # The pages listed under "drafts" are held back: they are not
+  # published, not in the menus and not in the search.
+  # To release a unit:
+  #   1. delete its lines here
+  #   2. remove the "# " in front of its block in the sidebar below
+  #   3. change its status in module-2/index.qmd to Available
+  #   4. delete its lines in .gitignore, so that its files go to GitHub
+  # ---------------------------------------------------------------
+  draft-mode: gone
+  drafts:
+    # Unit 2.2 Regression
+    - module-2/unit-2-2/index.qmd
+    - module-2/unit-2-2/01-generalisation.qmd
+    - module-2/unit-2-2/02-loss-and-gradient-descent.qmd
+    - module-2/unit-2-2/03-datasets.qmd
+    - module-2/unit-2-2/04-linear-regression.qmd
+    - module-2/unit-2-2/05-regression-metrics.qmd
+    - module-2/unit-2-2/06-ridge-lasso.qmd
+    - module-2/unit-2-2/07-polynomial-regression.qmd
+    # Unit 2.3 Classification
+    - module-2/unit-2-3/index.qmd
+    - module-2/unit-2-3/01-logistic-regression.qmd
+    - module-2/unit-2-3/02-multiclass.qmd
+    - module-2/unit-2-3/03-svm-margins.qmd
+    - module-2/unit-2-3/04-svm-kernels.qmd
+    - module-2/unit-2-3/05-naive-bayes.qmd
+    # Unit 2.4 Non-parametric techniques
+    - module-2/unit-2-4/index.qmd
+    - module-2/unit-2-4/01-knn.qmd
+    - module-2/unit-2-4/02-decision-trees.qmd
+    - module-2/unit-2-4/03-bagging-random-forests.qmd
+    - module-2/unit-2-4/04-boosting.qmd
+    # Unit 2.5 Unsupervised learning
+    - module-2/unit-2-5/index.qmd
+    - module-2/unit-2-5/01-unsupervised-overview.qmd
+    - module-2/unit-2-5/02-pca.qmd
+    - module-2/unit-2-5/03-tsne.qmd
+    - module-2/unit-2-5/04-kmeans.qmd
+    - module-2/unit-2-5/05-hierarchical.qmd
+    - module-2/unit-2-5/06-dbscan.qmd
+    # Unit 2.6 Model evaluation
+    - module-2/unit-2-6/index.qmd
+    - module-2/unit-2-6/01-cross-validation.qmd
+    - module-2/unit-2-6/02-grid-search.qmd
+    - module-2/unit-2-6/03-confusion-matrix.qmd
+    - module-2/unit-2-6/04-thresholds-roc.qmd
+    - module-2/unit-2-6/05-choosing-metrics.qmd
+    # Finish the module
+    - module-2/extras/activities.qmd
+    - module-2/extras/reinforcement-learning.qmd
+    - module-2/extras/revision.qmd
+  navbar:
+    background: "#001F46"
+    foreground: "#FFFFFF"
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Setup"
+        href: setup.qmd
+      - text: "Module 1"
+        href: module-1/index.qmd
+      - text: "Module 2"
+        href: module-2/index.qmd
+      - text: "Module 3"
+        href: module-3/index.qmd
+  sidebar:
+    - id: module-2
+      title: "Module 2"
+      style: docked
+      collapse-level: 1
+      contents:
+        - text: "Module 2 overview"
+          href: module-2/index.qmd
+        - section: "2.1 Introduction to ML"
+          href: module-2/unit-2-1/index.qmd
+          contents:
+            - module-2/unit-2-1/01-what-is-ml.qmd
+            - module-2/unit-2-1/02-types-of-learning.qmd
+            - module-2/unit-2-1/03-data-and-features.qmd
+            - module-2/unit-2-1/04-ml-workflow.qmd
+            - module-2/unit-2-1/05-data-preprocessing.qmd
+        # Held back for now. To release a unit, remove the "# " in front of its lines,
+        # and delete its pages from "drafts" above.
+        # - section: "2.2 Regression"
+        #   href: module-2/unit-2-2/index.qmd
+        #   contents:
+        #     - module-2/unit-2-2/01-generalisation.qmd
+        #     - module-2/unit-2-2/02-loss-and-gradient-descent.qmd
+        #     - module-2/unit-2-2/03-datasets.qmd
+        #     - module-2/unit-2-2/04-linear-regression.qmd
+        #     - module-2/unit-2-2/05-regression-metrics.qmd
+        #     - module-2/unit-2-2/06-ridge-lasso.qmd
+        #     - module-2/unit-2-2/07-polynomial-regression.qmd
+        # - section: "2.3 Classification"
+        #   href: module-2/unit-2-3/index.qmd
+        #   contents:
+        #     - module-2/unit-2-3/01-logistic-regression.qmd
+        #     - module-2/unit-2-3/02-multiclass.qmd
+        #     - module-2/unit-2-3/03-svm-margins.qmd
+        #     - module-2/unit-2-3/04-svm-kernels.qmd
+        #     - module-2/unit-2-3/05-naive-bayes.qmd
+        # - section: "2.4 Non-parametric techniques"
+        #   href: module-2/unit-2-4/index.qmd
+        #   contents:
+        #     - module-2/unit-2-4/01-knn.qmd
+        #     - module-2/unit-2-4/02-decision-trees.qmd
+        #     - module-2/unit-2-4/03-bagging-random-forests.qmd
+        #     - module-2/unit-2-4/04-boosting.qmd
+        # - section: "2.5 Unsupervised learning"
+        #   href: module-2/unit-2-5/index.qmd
+        #   contents:
+        #     - module-2/unit-2-5/01-unsupervised-overview.qmd
+        #     - module-2/unit-2-5/02-pca.qmd
+        #     - module-2/unit-2-5/03-tsne.qmd
+        #     - module-2/unit-2-5/04-kmeans.qmd
+        #     - module-2/unit-2-5/05-hierarchical.qmd
+        #     - module-2/unit-2-5/06-dbscan.qmd
+        # - section: "2.6 Model evaluation"
+        #   href: module-2/unit-2-6/index.qmd
+        #   contents:
+        #     - module-2/unit-2-6/01-cross-validation.qmd
+        #     - module-2/unit-2-6/02-grid-search.qmd
+        #     - module-2/unit-2-6/03-confusion-matrix.qmd
+        #     - module-2/unit-2-6/04-thresholds-roc.qmd
+        #     - module-2/unit-2-6/05-choosing-metrics.qmd
+        # - section: "Finish the module"
+        #   contents:
+        #     - module-2/extras/activities.qmd
+        #     - module-2/extras/reinforcement-learning.qmd
+        #     - module-2/extras/revision.qmd
+  page-footer:
+    left: "AI/ML Developer: Fundamentals · ASAP Kerala · 120 hours"
+    right: "Built with Quarto"
+
+format:
+  html:
+    theme: [cosmo, styles.scss]
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    code-copy: true
+    code-overflow: scroll
+    code-line-numbers: true
+    highlight-style: github
+    fig-align: center
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    link-external-newwindow: true
+    number-sections: false
+    lightbox: true
+    callout-icon: false
+    mermaid:
+      theme: default
+
+execute:
+  freeze: auto
+  warning: false
+  message: false
+
+filters:
+  - at: pre-ast
+    path: includes/alt-text.lua

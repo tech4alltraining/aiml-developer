@@ -1,0 +1,91 @@
+/*-- scss:defaults --*/
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap');
+$navy: #001F46;
+$blue: #004FB4;
+$cyan: #14B9CA;
+$lime: #A9D039;
+$mist: #F0F3F7;
+$slate: #55657a;
+$body-color: #1d2a3a;
+$primary: $blue;
+$link-color: $blue;
+$font-family-sans-serif: "Lato", "Segoe UI", Arial, sans-serif;
+$headings-font-family: "Barlow", "Segoe UI", Arial, sans-serif;
+$headings-font-weight: 600;
+$headings-color: $navy;
+$font-size-root: 17px;
+$code-color: #0b3d91;
+$code-bg: #eef2f8;
+$callout-border-width: 4px;
+$mermaid-bg-color: #ffffff;
+$mermaid-edge-color: #55657a;
+$mermaid-node-fg-color: #001F46;
+$mermaid-fg-color: #001F46;
+$mermaid-label-bg-color: #ffffff;
+$mermaid-label-fg-color: #001F46;
+$mermaid-font-family: "Lato", Arial, sans-serif;
+
+/*-- scss:rules --*/
+p, li { line-height: 1.65; }
+main h2 { margin-top: 2.6rem; border-bottom: 0; }
+main h3 { margin-top: 1.9rem; }
+.quarto-title .subtitle { color: $slate; font-size: 1.15rem; }
+.navbar-brand, .navbar-title { font-family: "Barlow", sans-serif; font-weight: 700; }
+
+/* ---- code: source and output read as one pair ---- */
+div.sourceCode { background: #f6f8fc; border: 1px solid #d5deeb; border-radius: 8px; margin: 1rem 0 0.4rem; }
+div.sourceCode pre.sourceCode { padding: .85rem 1rem; }
+pre, code { font-size: .87em; }
+.cell-output > pre, .cell-output-stdout pre {
+  background: #ffffff; border: 1px solid #d5deeb; border-radius: 8px;
+  padding: .75rem 1rem; color: #14324f; margin-top: 0;
+}
+.cell-output-stdout::before {
+  content: "Output"; display: block; font: 600 .72rem "Barlow", sans-serif;
+  letter-spacing: .04em; color: $slate; margin: .35rem 0 .2rem .2rem;
+}
+.cell { margin-bottom: 1.4rem; }
+.code-copy-button { opacity: 1 !important; }
+details.code-fold > summary { font-size: .9rem; color: $slate; }
+
+/* ---- teaching blocks ---- */
+.worked { background: $mist; border-radius: 10px; padding: 1rem 1.3rem .4rem; margin: 1.3rem 0; }
+.worked > p:first-child > strong:first-child { font-family: "Barlow", sans-serif; color: $blue; }
+.lesson-meta { color: $slate; font-size: .93rem; margin: -.6rem 0 1.2rem; }
+.callout-title-container { font-family: "Barlow", sans-serif; font-weight: 600; }
+.next-lesson { background: $mist; border-radius: 10px; padding: .9rem 1.2rem; margin-top: 2rem; }
+.next-lesson p { margin: 0; }
+figure figcaption, .figure-caption { color: $slate; font-size: .9rem; }
+.table { font-size: .95rem; }
+.table thead th { color: $navy; font-family: "Barlow", sans-serif; }
+
+/* ---- home and overview pages ---- */
+.hero { background: $navy; color: #fff; border-radius: 14px; padding: 2.4rem 2.4rem 2rem; margin-bottom: 2rem; }
+.hero h1, .hero h2 { color: #fff; margin-top: 0; font-size: 2.3rem; border: 0; }
+.hero p { font-size: 1.12rem; max-width: 46rem; }
+.hero a.btn { background: $lime; color: $navy; border: 0; font-weight: 700; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.2rem 0 2rem; }
+.card-item { border: 1px solid #d5deeb; border-radius: 12px; padding: 1.1rem 1.25rem; background: #fff; }
+.card-item h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.card-item p { font-size: .97rem; margin-bottom: .5rem; }
+.status { display: inline-block; font: 600 .78rem "Barlow", sans-serif; border-radius: 6px; padding: .12rem .55rem; }
+.status.open { background: $lime; color: $navy; }
+.status.soon { background: #dde3eb; color: #3c4b5e; }
+
+/* ---- diagrams: light boxes, dark text ---- */
+.mermaid-js .node rect, .mermaid-js .node polygon { fill: #E8F0FB !important; stroke: #004FB4 !important; }
+.mermaid-js .cluster rect { fill: #F6F8FC !important; stroke: #C5D2E4 !important; }
+.mermaid-js .nodeLabel, .mermaid .edgeLabel, .mermaid-js .cluster-label span, .mermaid-js .cluster-label p { color: #001F46 !important; }
+.observablehq form.oi-3a86ea { --label-width: 210px; --input-width: 300px; }
+/* widgets: no copy icon for hidden code, softer input boxes */
+.sourceCode.hidden + .code-copy-button, .sourceCode.hidden .code-copy-button, .code-copy-outer-scaffold:has(> .sourceCode.hidden) .code-copy-button { display: none !important; }
+.observablehq form input[type="number"], .observablehq form select { border: 1px solid #C5D2E4; border-radius: 4px; padding: 0.1rem 0.4rem; }
+/* pictures and wide tables fit the screen of a phone */
+main img { max-width: 100%; height: auto; }
+.observablehq svg { max-width: 100%; height: auto; }
+@media (max-width: 767px) {
+  main table { display: block; overflow-x: auto; }
+  mjx-container { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+  mjx-container[display="true"] { display: block; }
+  p code, li code, td code { white-space: normal; overflow-wrap: anywhere; }
+}

@@ -1,0 +1,63 @@
+---
+title: "AI & ML Developer: Fundamentals"
+title-block-style: none
+toc: false
+page-layout: article
+---
+
+::: {.hero}
+## Learn machine learning by reading, seeing and running it
+
+A self-study portal for the ASAP Kerala course **AI/ML Developer: Fundamentals** (120 hours). Every idea is explained in plain words first, then with the mathematics, then with code you can copy and run.
+
+[Start Module 2](module-2/index.qmd){.btn .btn-primary}
+:::
+
+## Course modules
+
+Modules, and the units inside them, are released one at a time. Work through whatever is marked **Available**.
+
+::: {.cards}
+::: {.card-item}
+### Module 1
+Python Programming with Scientific and Mathematical Applications (53 hours)
+
+[Coming soon]{.status .soon} [What it will cover](module-1/index.qmd)
+:::
+::: {.card-item}
+### Module 2
+Core Concepts in Machine Learning (42 hours)
+
+[Unit 2.1 available]{.status .open} [Open Module 2](module-2/index.qmd)
+:::
+::: {.card-item}
+### Module 3
+Deep Learning Foundations to Prompt Engineering (25 hours)
+
+[Coming soon]{.status .soon} [What it will cover](module-3/index.qmd)
+:::
+:::
+
+## How every lesson is laid out
+
+You will meet the same blocks in the same order in every lesson, so you always know where you are.
+
+| Block | What it gives you |
+|---|---|
+| **What you will learn** | The skills you should have by the end of the page |
+| 🧠 **Analogy** | An everyday picture to hang the idea on, and where that picture stops being true |
+| **The mathematics** | Each formula built up one symbol at a time |
+| **Worked by hand** | The same formula with small numbers you can check on paper |
+| **Code** | Complete Python you can copy, with its real output underneath |
+| ⚠️ **Watch out** | The mistake most people make here, and what it costs |
+| 📌 **Handbook note** | Where the printed handbook is out of date or has a slip, and what is correct today |
+| ✏️ **Practice** and ❓ **Check yourself** | Tasks and questions, with answers folded away until you want them |
+
+## How to study with this portal
+
+1. **Read with a notebook open.** Open [Google Colab](https://colab.research.google.com) in another tab and paste each code block as you reach it. The copy button is at the top right of every block.
+2. **Do the hand calculations on paper.** They take a few minutes, and they are where the mathematics becomes yours.
+3. **Answer the questions before opening the answers.** Getting one wrong tells you which section to read again.
+4. **Go in order.** Each lesson uses only what earlier lessons taught.
+
+New to Python environments? Start with the [setup page](setup.qmd).

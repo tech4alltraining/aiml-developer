@@ -1,0 +1,76 @@
+# AI/ML Developer – Fundamentals: student portal
+
+A Quarto website for the ASAP Kerala course. **Only Unit 2.1 is released at the moment.** The other units follow one by one. Modules 1 and 3 have placeholder pages.
+
+Website: <https://tech4alltraining.github.io/aiml-developer/>
+
+## Preview and build
+
+```bash
+conda activate quarto
+```
+
+```bash
+quarto preview
+```
+
+```bash
+quarto render
+```
+
+The finished site is in `_site/`. The interactive widgets need a web address, so they do not run if you open the HTML files by double-clicking.
+
+Code results are stored in `_freeze/`, so a page runs its code again only when its own text changes. Keep `_freeze/` with the project. After updating Python packages, delete `_freeze/` and render once to refresh every result.
+
+## Publish
+
+The source is on the branch `main`, and the finished site is on the branch `gh-pages`.
+
+Save the source:
+
+```bash
+git add -A && git commit -m "Describe the change" && git push
+```
+
+Render and update the website:
+
+```bash
+quarto publish gh-pages --no-prompt
+```
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `module-2/unit-2-1` … `unit-2-6` | The lessons, one file each |
+| `module-2/extras` | Practice project, reinforcement learning, revision and test |
+| `module-1`, `module-3` | "Coming soon" pages, ready to be filled |
+| `_templates/lesson.qmd` | Lesson skeleton. Every lesson has this layout |
+| `includes/_setup.qmd` | Plot colours and fonts shared by all lessons |
+| `includes/alt-text.lua` | Uses each caption as the description for screen readers |
+| `assets/images` | Illustrations |
+| `slides` | The PowerPoints for Module 2, one per topic, numbered in teaching order (only on the trainer's computer) |
+| `_quarto.yml` | Menu, order of the lessons, release control |
+
+## Release pages step by step
+
+Units 2.2 to 2.6 and the pages in `module-2/extras` are held back now. To release a unit, for example 2.2:
+
+1. In `_quarto.yml`, delete the lines of Unit 2.2 under `drafts:`.
+2. In the same file, find the block `2.2 Regression` in the sidebar and remove the `# ` in front of its lines.
+3. In `module-2/index.qmd`, change the status of the unit from `[Coming soon]{.status .soon}` to `[Available]{.status .open}`.
+4. In `.gitignore`, delete the two lines of the unit, and the lines of the pictures that it uses.
+5. Publish as described above.
+
+To hold a page back again, do the same steps in reverse.
+
+Draft pages are not built, and vanish from the menu and the search. Links to them turn into plain text. Their source files are listed in `.gitignore`, so they are not on GitHub either. Keep your own backup of them until they are released.
+
+## Add a lesson or Module 1
+
+1. Copy `_templates/lesson.qmd` to its place, for example `module-1/unit-1-1/01-what-is-ai.qmd`.
+2. Fill it in, and keep the order of the sections.
+3. Add the file to the sidebar in `_quarto.yml`. The Module 2 block shows how.
+4. Run `quarto preview` and read the page once as a student.
+
+The packages are listed in `requirements.txt`.

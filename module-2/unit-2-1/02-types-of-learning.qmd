@@ -1,0 +1,210 @@
+---
+title: "2.1.2 Types of learning"
+subtitle: "Supervised · unsupervised · reinforcement · classification or regression?"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Tell supervised, unsupervised and reinforcement learning apart by asking what the examples contain
+2. Decide whether a supervised problem is classification or regression
+3. Describe each type geometrically, as fitting, separating or grouping points
+:::
+
+## 1. One question decides the type
+
+**What does each training example come with?**
+
+```{mermaid}
+%%| fig-cap: "Follow the questions from the top to find the type of any machine learning problem."
+flowchart TD
+  Q1{"What do the<br/>examples contain?"} -->|"Inputs and the correct answer"| S["Supervised learning"]
+  Q1 -->|"Inputs only"| U["Unsupervised learning"]
+  Q1 -->|"No examples: the learner acts<br/>and receives rewards"| R["Reinforcement learning"]
+  S --> Q2{"Is the answer a<br/>category or a number?"}
+  Q2 -->|"Category"| C["Classification<br/>spam or not spam"]
+  Q2 -->|"Number"| G["Regression<br/>price of a house"]
+  U --> Q3{"What do you want?"}
+  Q3 -->|"Groups"| K["Clustering<br/>types of customer"]
+  Q3 -->|"Fewer columns"| D["Dimensionality reduction<br/>30 features to 2"]
+```
+
+::: {.callout-tip title="🧠 Analogy: three ways to study"}
+- **Supervised:** you practise with an answer key. After each question you see the right answer and correct yourself.
+- **Unsupervised:** you are handed a box of unlabelled photographs and asked to arrange them sensibly. No key exists; you look for what goes together.
+- **Reinforcement:** you learn to ride a bicycle. Nobody gives you the correct handlebar angle. You try, wobble, fall or stay up, and adjust.
+
+**Where it breaks down.** A student with an answer key can ask *why* an answer is right. A supervised algorithm only ever sees *what* the answer is.
+:::
+
+## 2. Supervised learning
+
+**In supervised learning every example is a pair: an input and its correct output.** The correct output is called the **label** or **target**. The word "supervised" is used because the labels act like a teacher who shows the right answer each time.
+
+| Task | Input $x$ | Label $y$ | Where the labels come from |
+|---|---|---|---|
+| Read a PIN code on an envelope | Scan of the handwriting | The digits | People read and typed them |
+| Is this tumour harmful? | Medical image | Benign or malignant | Doctors examined each one |
+| Is this card payment fraud? | Amount, place, time | Fraud or genuine | Customers reported fraud |
+
+Collecting labels is often the slow and expensive part. In return, supervised learning is well understood, and success is easy to measure, because you can compare predictions with the known answers.
+
+![Supervised learning: labelled examples go in, a trained model that maps inputs to outputs comes out.](/assets/images/supervised.png){fig-alt="Diagram of supervised learning. Labelled data feeds a training process that produces a trained model. Examples show classification of e-mail and fruit, and regression of house price and temperature." width="88%"}
+
+### Classification or regression?
+
+**Classification predicts a category from a fixed list. Regression predicts a number on a continuous scale.**
+
+- Two categories is **binary** classification: a yes/no question. More than two is **multiclass** classification.
+- Test for regression: *would a prediction halfway between two answers make sense?* Halfway between ₹40 lakh and ₹50 lakh is a sensible price. Halfway between "cat" and "dog" is not an animal.
+
+![Classification sorts into categories; regression reads a value off a scale.](/assets/images/classification-vs-regression.png){fig-alt="Two columns. Classification: spam filter, disease diagnosis and digit recognition give a category. Regression: house price, temperature and used car value give a number." width="88%"}
+
+### The geometric view
+
+Picture every example as a point on graph paper. The two supervised tasks then become two different drawing problems.
+
+```{python}
+#| label: fig-geometry
+#| fig-cap: "Regression draws a line *through* the points. Classification draws a line *between* two groups of points. Clustering has no colours to start with, and has to find the groups."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(3)
+fig, ax = plt.subplots(1, 3, figsize=(8.6, 2.9))
+
+x = np.linspace(0, 10, 25)
+y = 1.2 * x + 3 + rng.normal(0, 1.6, 25)
+ax[0].scatter(x, y, s=22)
+ax[0].plot(x, 1.2 * x + 3, color="#F28C28", lw=2.5)
+ax[0].set_title("Regression: fit a line")
+
+a = rng.normal([2.5, 6.5], 1.0, (25, 2))
+b = rng.normal([6.5, 3], 1.0, (25, 2))
+ax[1].scatter(*a.T, s=22)
+ax[1].scatter(*b.T, s=26, marker="^")
+ax[1].plot([1.5, 7.5], [1.4, 8.2], color="#001F46", lw=2.5)
+ax[1].set_title("Classification: divide")
+
+c = np.vstack([a, b, rng.normal([8, 9], 0.7, (20, 2))])
+ax[2].scatter(*c.T, s=22, color="#748394")
+for centre, r in (((2.5, 6.5), 2.4), ((6.5, 3), 2.4), ((8, 9), 1.8)):
+    ax[2].add_patch(plt.Circle(centre, r, fill=False, ls="--", lw=1.8, color="#2E9E6B"))
+ax[2].set_title("Clustering: find groups")
+for axis in ax:
+    axis.set_xticks([])
+    axis.set_yticks([])
+plt.tight_layout()
+plt.show()
+```
+
+- **Regression asks:** which function passes closest to these points?
+- **Classification asks:** where should the dividing boundary go? With two features the boundary is a line, with three it is a flat plane, and beyond that it is called a **hyperplane**, the same idea in more dimensions.
+
+Both are solved with the same tools: linear algebra to describe the points, geometry to describe the line, and optimisation to find the best one.
+
+## 3. Unsupervised learning
+
+**In unsupervised learning only the inputs are given. There is no label and no answer key.** The algorithm looks for structure by itself.
+
+- **Grouping customers** with similar shopping habits. You do not know in advance what the groups are, or how many exist.
+- **Finding themes** in thousands of news articles that nobody has tagged.
+- **Spotting unusual traffic** on a website, when you have no recorded examples of an attack.
+
+![Unsupervised learning: only inputs go in, and the algorithm finds groups or oddities.](/assets/images/unsupervised.jpg){fig-alt="Diagram of unsupervised learning. Unlabelled data feeds a process that discovers patterns. Examples show clustering of shapes into three groups and detection of a fraudulent card." width="88%"}
+
+The price of having no labels is that **success is hard to measure**. If an algorithm splits your customers into four groups, no answer key says that four is right. A person has to judge whether the groups are useful.
+
+## 4. Reinforcement learning
+
+**In reinforcement learning a learner, called an agent, acts in an environment and receives rewards or penalties.** Nobody tells it the correct action. It discovers which actions lead to the most reward over time. Game-playing programs, robot control and traffic-signal timing are typical uses.
+
+This type works quite differently from the other two, so it has [its own lesson](../extras/reinforcement-learning.qmd) at the end of the module.
+
+## 5. Side by side
+
+| | Supervised | Unsupervised | Reinforcement |
+|---|---|---|---|
+| **Given** | Inputs $X$ and labels $y$ | Inputs $X$ only | An environment and rewards |
+| **Learns** | $\hat f$ so that $\hat f(x)\approx y$ | Structure in $X$ | A policy: which action to take when |
+| **How you check it** | Compare with known answers | Human judgement, indirect scores | Total reward earned |
+| **In this module** | Units 2.2, 2.3, 2.4 | Unit 2.5 | [Extra lesson](../extras/reinforcement-learning.qmd) |
+
+::: {.worked}
+**Worked example: decide in three questions.** A hospital has these three wishes.
+
+| Wish | Labels? | What is the answer? | So it is |
+|---|---|---|---|
+| Predict how many days a patient will stay, from 5,000 past stays | Yes, the days are recorded | A number | **Supervised, regression** |
+| Decide whether an X-ray shows a fracture, from 9,000 X-rays marked by doctors | Yes, the marks | A category | **Supervised, classification** |
+| Find out which kinds of patients exist, from their records | No | Groups we do not know yet | **Unsupervised, clustering** |
+
+First ask whether there are labels. Only if there are, ask whether the label is a number or a category.
+:::
+
+::: {.callout-warning title="⚠️ Watch out: numbers can be categories"}
+A PIN code is written with digits, but it is a category: PIN 682001 is not "bigger" than 673601 in any useful sense. **If you run regression on it, the software will happily average two PIN codes and return a place that does not exist.** Decide by meaning, not by how the value is written.
+:::
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+For each problem, name the type of learning and, if it is supervised, say whether it is classification or regression.
+
+1. Predict tomorrow's maximum temperature in Thrissur
+2. Decide whether a leaf photo shows a healthy or a diseased plant, given 5,000 photos labelled by an expert
+3. Arrange 10,000 customer reviews into groups of similar complaints, with no labels
+4. Teach a robot arm to pick up a cup by trial and error
+5. Predict the star rating (1 to 5) a customer will give. *This one can be argued two ways.*
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+1. Supervised, **regression**: temperature is a number on a scale.
+2. Supervised, **binary classification**: labelled, two categories.
+3. **Unsupervised**, clustering: there are no labels.
+4. **Reinforcement learning**: the arm acts and is rewarded.
+5. Either is defensible. As *multiclass classification*, the five ratings are five separate categories, and the order between them is lost. As *regression*, the order is kept (4 is closer to 5 than to 1), but the model may answer 3.7. If being wrong by one star is much better than being wrong by four, regression respects that.
+:::
+
+## ❓ Check yourself
+
+**Q1.** You have 2,000 X-ray images and no diagnosis for any of them. Which type of learning can you use directly?
+
+- (a) Classification
+- (b) Regression
+- (c) Unsupervised learning
+- (d) Supervised learning
+
+**Q2.** Which of these is a regression problem?
+
+- (a) Will this customer leave: yes or no?
+- (b) How many units will we sell next month?
+- (c) Which of three species is this flower?
+- (d) Which customers behave alike?
+
+**Q3.** Why is unsupervised learning harder to evaluate?
+
+- (a) It needs more memory
+- (b) It works only on images
+- (c) There are no known answers to compare with
+- (d) It always gives a random result
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (c).** Without labels, only unsupervised methods apply. Options (a), (b) and (d) are all supervised and would need a doctor's diagnosis for each image.
+
+**A2: (b).** A count of units is a number on a scale. Option (c) is multiclass classification, and (d) is clustering.
+
+**A3: (c).** With no answer key there is nothing to mark against. The result is not random; it is simply hard to judge.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Labels given: supervised. No labels: unsupervised. Rewards from acting: reinforcement.
+- A category is classification; a number on a scale is regression.
+- Regression fits a function *through* points; classification finds a boundary *between* them.
+:::
+
+::: {.next-lesson}
+**Next:** a computer cannot read "a customer" or "a flower". It reads numbers. [2.1.3 Data, features and the matrix X](03-data-and-features.qmd)
+:::

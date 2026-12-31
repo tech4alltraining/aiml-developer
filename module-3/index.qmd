@@ -1,0 +1,18 @@
+---
+title: "Module 3: Deep Learning Foundations to Prompt Engineering"
+subtitle: "25 hours · Coming soon"
+toc: false
+---
+
+[Coming soon]{.status .soon}
+
+This module is not released yet. It will follow the handbook's units:
+
+| Unit | Title | Theory (h) | Practical (h) |
+|---|---|---|---|
+| 3.1 | Introduction to deep learning | 2 | 0 |
+| 3.2 | Neural Network Architecture | 1 | 0 |
+| 3.3 | Back Propagation and Regularization | 1 | 6 |
+| 3.4 | Deep Learning Architectures | 3 | 12 |
+
+Two lessons in Module 2 prepare you directly for it: [loss functions and gradient descent](../module-2/unit-2-2/02-loss-and-gradient-descent.qmd), and [logistic regression](../module-2/unit-2-3/01-logistic-regression.qmd), which is a neural network with a single neuron.

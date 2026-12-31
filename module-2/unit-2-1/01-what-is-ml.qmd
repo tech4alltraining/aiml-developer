@@ -1,0 +1,236 @@
+---
+title: "2.1.1 What is machine learning?"
+subtitle: "AI, ML and deep learning · rules versus learning · learning as finding a function"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Say in one sentence what machine learning is
+2. Place artificial intelligence, machine learning and deep learning in relation to each other
+3. Explain when learning from data beats writing rules by hand
+4. Describe learning mathematically, as the search for a function
+:::
+
+## 1. The idea in one sentence
+
+**Machine learning (ML) is a way of getting a computer to work out a rule from examples, instead of a person writing the rule down.**
+
+You already use it many times a day. Your phone unlocks when it sees your face. Your inbox hides spam. A map predicts when you will arrive. Nobody wrote a list of instructions such as "if the nose is this wide, unlock". The software was shown many examples, and it found the pattern itself.
+
+### Why not write the rules ourselves?
+
+For some jobs, you should. To convert Celsius to Fahrenheit you need one formula. Rules written by hand break down in two situations:
+
+- **The rules are too many, or keep changing.** You block e-mails containing "lottery". The sender writes "l0ttery". You add another rule, and the race never ends.
+- **Nobody can state the rule.** You recognise a friend's face instantly, yet you cannot write down how. To a computer a photo is a grid of numbers, and the rule that connects those numbers to "this is Anu" is beyond anyone's ability to write by hand.
+
+![Left: a rulebook covers only what its author thought of. Right: a child who has lived through many days learns what to wear, even on a day that matches no rule.](/assets/images/rules-vs-learning.png){fig-alt="Two panels comparing traditional programming, shown as a giant rulebook that fails on a freezing sunny day, with machine learning, shown as a child who learns from a year of experience." width="90%"}
+
+::: {.callout-tip title="🧠 Analogy: learning to cook"}
+**The everyday thing.** One cook follows a recipe book word for word. Another has tasted thousands of dishes and has worked out what goes with what.
+
+**The mapping.** The recipe book is a traditional program. The tasted dishes are the **data**. The experienced cook's instinct is the **model**.
+
+**Where it breaks down.** The cook understands food. A model has no understanding at all. It has only found numbers that make its errors small on the examples it was given.
+:::
+
+## 2. AI, ML and deep learning
+
+These three words are often used as if they meant the same thing. They are nested, one inside the other.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+#| fig-cap: "Each circle is a part of the one around it. All deep learning is machine learning, and all machine learning is AI, but not the other way round."
+#| label: fig-nested
+import matplotlib.pyplot as plt
+from matplotlib.patches import Circle
+
+fig, ax = plt.subplots(figsize=(7.4, 4.3))
+layers = [
+    (
+        2.05,
+        "#DCE6F5",
+        "Artificial intelligence",
+        "any technique that makes a machine act intelligently",
+        1.55,
+    ),
+    (1.45, "#8FB4E8", "Machine learning", "learns the rule from data", 0.55),
+    (0.80, "#004FB4", "Deep learning", "neural networks with many layers", -0.80),
+]
+for r, colour, name, note, y in layers:
+    ax.add_patch(Circle((0, r - 2.05), r, facecolor=colour, edgecolor="white", lw=2))
+    ax.annotate(
+        f"$\\bf{{{name.replace(' ', chr(92) + ' ')}}}$\n{note}",
+        xy=(r * 0.45 if name != "Deep learning" else 0.35, y),
+        xytext=(2.6, y),
+        va="center",
+        fontsize=10.5,
+        color="#001F46",
+        arrowprops=dict(arrowstyle="-", color="#748394"),
+    )
+ax.set_xlim(-2.2, 6.6)
+ax.set_ylim(-2.15, 2.15)
+ax.set_aspect("equal")
+ax.axis("off")
+plt.show()
+```
+
+| | Artificial intelligence | Machine learning | Deep learning |
+|---|---|---|---|
+| **Goal** | Make a machine behave intelligently | Learn a predictive rule from data | Learn the rule *and* the features, using layered neural networks |
+| **How** | Rules, search, logic, or learning | Statistics and optimisation | Many layers of simple units, trained on large data |
+| **Example** | A chess program following coded strategy | A spam filter trained on labelled e-mail | Face recognition from raw pixels |
+
+**The difference that matters:** AI is the *goal*, machine learning is one *way* to reach it, and deep learning is one *family* of machine learning methods. You will study deep learning in Module 3.
+
+### Why did machine learning take off only recently?
+
+Most of the mathematics is decades old. Three things arrived together: **computing power** (especially graphics processors), **large datasets** from the internet and phones, and **free, well-tested software** such as scikit-learn.
+
+## 3. The mathematical picture: learning is finding a function
+
+A **function** is a machine with an input and an output. Put in $x$, get out $y$. We write this as
+
+$$y = f(x)$$
+
+Suppose $x$ describes a house (its area, its number of bedrooms) and $y$ is its price. Some true relationship $f$ connects them, but **nobody knows it**. All we have are examples: houses whose price is known. Machine learning uses those examples to build an approximation, written $\hat{f}$ and read "f hat":
+
+$$\hat{y} = \hat{f}(x) \qquad\text{where we want } \hat{y} \approx y$$
+
+The hat always means "estimated". So $y$ is the true price and $\hat{y}$ is the model's guess.
+
+```{mermaid}
+%%| fig-cap: "Traditional programming and machine learning swap what goes in and what comes out."
+flowchart TB
+  subgraph T["Traditional programming"]
+    direction LR
+    a1["Rules, written by a person"] --> p1["Computer"]
+    a2["Data"] --> p1
+    p1 --> o1["Answers"]
+  end
+  subgraph M["Machine learning"]
+    direction LR
+    b1["Data"] --> p2["Computer"]
+    b2["Answers, known for past examples"] --> p2
+    p2 --> o2["Rules: the model"]
+  end
+  T ~~~ M
+```
+
+Three words you will use in every lesson from now on:
+
+- A **model** is the learned function $\hat f$.
+- **Training** (or **fitting**) is the process of adjusting the model so that its guesses match the examples.
+- **Prediction** (or **inference**) is using the trained model on a new input.
+
+::: {.worked}
+**Worked by hand: learning a rule from three examples**
+
+A shop gives a discount but does not tell you how. You see three bills:
+
+| Price $x$ | You paid $y$ |
+|---|---|
+| 100 | 90 |
+| 200 | 180 |
+| 500 | 450 |
+
+Guess the form of the rule: $\hat y = w \times x$, with one unknown number $w$. Each example tells you what $w$ must be: $90/100 = 0.9$, $180/200 = 0.9$, $450/500 = 0.9$. **You have learned $w = 0.9$**, a 10% discount, from data alone. Now predict a price you have never seen: $\hat y = 0.9 \times 340 = 306$.
+
+That is machine learning in full: choose a form with unknown numbers, use the examples to find them, then predict.
+:::
+
+The same steps in Python:
+
+```{python}
+prices = [100, 200, 500]
+paid = [90, 180, 450]
+
+ratios = [y / x for x, y in zip(prices, paid)]   # what w must be, for each example
+w = sum(ratios) / len(ratios)                    # the learned number
+
+print("learned w   :", w)
+print("predict 340 :", w * 340)
+```
+
+Real data is never this tidy. The three ratios would disagree, and we would need a principled way to choose the best single $w$. That way is called a *loss function*, and it is the subject of [lesson 2.2.2](../unit-2-2/02-loss-and-gradient-descent.qmd).
+
+## 4. When should you use machine learning?
+
+| Use machine learning when | Prefer ordinary code when |
+|---|---|
+| A pattern exists but nobody can write it down | The rule is known and simple |
+| You have, or can collect, enough examples | You have almost no data |
+| The pattern changes and the system must keep up | The rule is fixed by law or by physics |
+| A small rate of error is acceptable | Every single answer must be provably correct |
+
+::: {.callout-warning title="⚠️ Watch out: a model only knows its examples"}
+Train a price model on flats in Kochi and ask it about farmland in Wayanad. It will still give you a number, with no warning that the number is meaningless. **The software does not raise an error; the answer is quietly wrong.** Always ask whether the new case resembles the training examples.
+:::
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. Give one task from your own college or workplace that is better solved with ordinary code, and one that is better solved with machine learning. Say why for each.
+2. A taxi charges a fixed fee plus a rate per kilometre. You see two bills: 2 km costs ₹70 and 5 km costs ₹130. Find the rate and the fixed fee by hand.
+3. Use your answer to predict the bill for 8 km.
+4. Your formula also gives an answer for a 550 km trip: ₹11,030. Would you trust it? Explain.
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** Any reasoned pair is fine. For example, calculating a grade from marks is ordinary code because the rule is fixed. Predicting which students may need extra help is machine learning, because a pattern exists but nobody can write it down exactly.
+
+**2.** The extra 3 km cost ₹60, so the rate is $60/3 = 20$ per km. Then $70 = 20\times 2 + b$ gives a fixed fee $b = 30$.
+
+**3.** $20 \times 8 + 30 = 190$.
+
+```{python}
+rate = (130 - 70) / (5 - 2)
+fixed = 70 - rate * 2
+print(rate, fixed, rate * 8 + fixed)
+```
+
+**4.** No. The arithmetic is right ($20\times550+30=11{,}030$), but the examples covered only 2 to 5 km. Long trips usually have different pricing, and the model has no evidence about them.
+:::
+
+## ❓ Check yourself
+
+**Q1.** Which statement is correct?
+
+- (a) Every AI system uses machine learning
+- (b) Every machine learning system is an example of AI
+- (c) Deep learning and machine learning are separate fields
+- (d) Machine learning needs a neural network
+
+**Q2.** In $\hat y = \hat f(x)$, the hat on $y$ means
+
+- (a) the average of $y$
+- (b) the true answer
+- (c) the model's estimate
+- (d) the largest value
+
+**Q3.** Which problem is the best candidate for machine learning?
+
+- (a) Adding GST to a bill
+- (b) Sorting names alphabetically
+- (c) Deciding whether a photo shows a diseased leaf
+- (d) Converting kilometres to miles
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** The circles are nested, with ML inside AI. Option (a) reverses them: a chess program built purely from coded rules is AI without learning.
+
+**A2: (c).** The hat always marks an estimate. The true answer is plain $y$.
+
+**A3: (c).** Nobody can write exact rules for a diseased leaf, but labelled photos can be collected. The other three have known, exact rules.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Machine learning finds the rule from examples; traditional programming is given the rule.
+- AI contains ML, and ML contains deep learning.
+- Mathematically, learning means finding $\hat f$ so that $\hat f(x)$ is close to the true $y$.
+:::
+
+::: {.next-lesson}
+**Next:** what kinds of examples can a machine learn from? [2.1.2 Types of learning](02-types-of-learning.qmd)
+:::

@@ -1,0 +1,896 @@
+---
+title: "2.1.5 Data preprocessing"
+subtitle: "Repair, encode, split and scale: from a messy table to numbers a model can use"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Recognise the usual faults of raw data, and say what each one does to a model
+2. Repair wrong formats, duplicates, impossible values, missing values and outliers with pandas
+3. Turn text into numbers without inventing an order
+4. Split data in three ways, and choose the right one
+5. Scale by hand and in code, with min-max scaling and standardisation
+6. Put all the steps into one pipeline, so that nothing leaks from the test set
+:::
+
+## 1. What preprocessing is, and why it is needed
+
+**Data preprocessing means repairing raw data and turning them into a complete table of comparable numbers.** An algorithm multiplies and adds. It cannot multiply an empty cell, it cannot add the word "Diesel", and it believes every number you give it, even an age of 160.
+
+Here is a table as it often arrives. How many faults can you find before you read the explanation?
+
+```{python}
+#| label: fig-messy
+#| fig-cap: "Seven faults in five rows. None of them causes an error message when the file is opened."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import matplotlib.pyplot as plt
+
+head = ["customer", "town", "ordered on", "pieces", "age", "paid (Rs)"]
+rows = [
+    ["Meera", "Kochi", "02-05-2024", "4", "34", "1,200"],
+    ["Arun", "Kochii", "2 May 24", "4O", "41", "12,000"],
+    ["Meera", "Kochi", "02-05-2024", "4", "34", "1,200"],
+    ["Fathima", "Kannur", "03-05-2024", "2", "160", ""],
+    ["Joseph", "Kollam", "03-05-2024", "3", "29", "9,00,000"],
+]
+fault = {
+    (1, 1): ("spelling", "#D9E8FB"),
+    (1, 2): ("other format", "#D9E8FB"),
+    (1, 3): ("letter O, not zero", "#D9E8FB"),
+    (2, 0): ("duplicate row", "#E4D9F5"),
+    (3, 4): ("impossible", "#FAD4D4"),
+    (3, 5): ("missing", "#FEE2C2"),
+    (4, 5): ("outlier", "#DDEFB8"),
+}
+fig, ax = plt.subplots(figsize=(8.8, 3.6))
+for j, h in enumerate(head):
+    ax.add_patch(plt.Rectangle((j, 5), 1, 0.7, fc="#001F46", ec="white"))
+    ax.text(j + 0.5, 5.35, h, color="white", weight="bold", ha="center", va="center", fontsize=10)
+for i, r in enumerate(rows):
+    for j, v in enumerate(r):
+        key = (i, j) if i != 2 else (2, 0)
+        note, colour = fault.get(key, ("", "#F6F8FB"))
+        ax.add_patch(plt.Rectangle((j, 4 - i), 1, 1, fc=colour, ec="white", lw=1.5))
+        show = note if (i, j) in fault else ""
+        ax.text(j + 0.5, 4.5 - i + (0.17 if show else 0), v, ha="center", va="center", fontsize=10.5, color="#001F46")
+        ax.text(j + 0.5, 4.5 - i - 0.24, show, ha="center", va="center", fontsize=8, color="#8E2B2B", style="italic")
+ax.set_xlim(0, 6)
+ax.set_ylim(0, 5.75)
+ax.axis("off")
+plt.show()
+```
+
+| Fault | Example | What it does to a model | Usual remedy |
+|---|---|---|---|
+| **Wrong format** | `4O` with a letter O, `1248 CC`, `2 May 24` next to `02-05-2024` | The whole column becomes text | Convert to numbers and dates |
+| **Inconsistent names** | `Kochi`, `Kochii`, `kochi ` | One town becomes three | One spelling for each value |
+| **Duplicate rows** | The same order twice | Counts twice in training, and can sit in training and test at once | Remove the copies |
+| **Impossible values** | Age 160, −5 km | Pulls averages and weights | Mark as missing |
+| **Missing values** | An empty cell | Most algorithms stop with an error | Fill the gap or drop the row |
+| **Outliers** | ₹9,00,000 among bills of ₹1,200 | Dominates averages and distances | Check, then keep, limit or remove |
+| **Text** | `Diesel`, `Petrol` | Cannot be multiplied | Encode as numbers |
+| **Different scales** | Age 20 to 60, salary up to 1,00,000 | The large numbers decide everything | Scale |
+
+What you gain is a more accurate model, a faster training, and predictions you can rely on. The saying in the trade is **garbage in, garbage out**.
+
+::: {.callout-tip title="🧠 Analogy: doing the accounts from a shoebox of bills"}
+**The everyday thing.** At the end of the year you empty a box of bills on the table. Some are there twice, some are smudged, one is in dollars, and one says ₹90,000 for a cup of tea. You sort all this out *before* you add anything up.
+
+**The mapping.** Bills are **rows**. Copies are **duplicates**, smudged amounts are **missing values**, the bill in dollars has a different **scale**, and the expensive tea is an **outlier**.
+
+**Where it breaks down.** You notice that tea cannot cost ₹90,000. An algorithm does not. It adds up whatever is there, without any warning.
+:::
+
+### The order of the steps
+
+```{python}
+#| label: fig-order
+#| fig-cap: "The order matters. Everything to the right of the split learns from the training rows only."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+steps = ["look", "formats", "duplicates", "impossible\nvalues", "missing\nvalues", "outliers", "encode", "SPLIT", "scale", "model"]
+fig, ax = plt.subplots(figsize=(9, 1.5))
+for i, s in enumerate(steps):
+    colour, ink = ("#F28C28", "#001F46") if s == "SPLIT" else ("#004FB4", "white") if i > 7 else ("#E8F0FB", "#001F46")
+    ax.add_patch(plt.Polygon([(i, 0), (i + 0.82, 0), (i + 0.98, 0.5), (i + 0.82, 1), (i, 1), (i + 0.16, 0.5)], fc=colour, ec="none"))
+    ax.text(i + 0.53, 0.5, s, ha="center", va="center", fontsize=8, color=ink, weight="bold" if s == "SPLIT" else "normal")
+ax.set_xlim(-0.05, 10.05)
+ax.axis("off")
+plt.show()
+```
+
+Three reasons for this order:
+
+- **Formats before duplicates.** `Kochi` and `kochi ` are the same town, but the computer finds the copy only after the spelling is repaired.
+- **Impossible values before missing values.** An age of 160 becomes a gap first. Otherwise it would take part in the average that fills the other gaps.
+- **The split before scaling.** The test set must not influence anything the model learns. Section 11 shows how to do this strictly for *every* step that learns something from the data, filling gaps included.
+
+## 2. A first look
+
+The table below describes customers of a shop: country, age, salary, and whether they bought the product. It has only 12 rows, so you can check every step by eye.
+
+```{python}
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    "Country":   ["France", "Spain", None, "Spain", "Germany", "France",
+                  "Spain", "France", "Germany", "France", "Germany", "Spain"],
+    "Age":       [44, 27, 30, 38, 40, 35, np.nan, 48, 50, 37, 50, 50],
+    "Salary":    [72000, 48000, 54000, 61000, np.nan, 58000,
+                  52000, 79000, 83000, 67000, 83000, 1500000],
+    "Purchased": ["No", "Yes", "No", "No", "Yes", "Yes",
+                  "No", "Yes", "No", "Yes", "No", "No"],
+})
+df
+```
+
+Usually a table comes from a file or from the web. The same table is on the internet, and one line loads it:
+
+```python
+df = pd.read_csv("https://raw.githubusercontent.com/tech4alltraining/aiml/refs/heads/main/datasets/prepreprocessing/pre_data.csv")
+```
+
+With a real table of thousands of rows you cannot look at everything. Four commands give you the overview:
+
+| Command | What it tells you |
+|---|---|
+| `df.head()` and `df.tail()` | The first and the last five rows: does it look as expected? |
+| `df.info()` | The type of each column, and how many values are present |
+| `df.describe(include="all")` | Count, mean, spread, smallest and largest value |
+| `df.isna().sum()` | The number of missing values in each column |
+
+```{python}
+df.info()
+```
+
+12 rows, but only 11 values in three of the columns: there are gaps. Now the numbers:
+
+```{python}
+df.describe(include="all").round(1)
+```
+
+**Learn to read this table with suspicion.** The mean salary is 196,091, but the median (the row `50%`) is 67,000. When the two are so far apart, a few extreme values are pulling the mean. The largest salary is 1,500,000. We will return to it.
+
+::: {.worked}
+**Worked by hand: four ways to describe a column.** The values are 1, 3, 4, 6, 6, 7, 8.
+
+- **Mean**: the sum divided by the count. $35/7 = 5$.
+- **Median**: the value in the middle when they are sorted. The fourth of seven is $6$.
+- **Mode**: the most frequent value, $6$.
+- **Range**: the largest minus the smallest, $8-1=7$.
+
+Now replace the 8 by 800. The mean jumps to $827/7=118$. **The median is still 6.**
+:::
+
+## 3. Wrong formats and spellings
+
+Our shop table has no such fault, so here is a small table of used cars that is full of them:
+
+```{python}
+cars = pd.DataFrame({
+    "model":  ["Swift", "i20", "Nexon", "Swift", "i20", "Alto"],
+    "fuel":   ["Diesel", "petrol", "Petrol ", "DIESEL", "Petrol", "Petorl"],
+    "engine": ["1248 CC", "1197 CC", "1199 CC", "1248 CC", "1197 CC", "796 CC"],
+    "km":     ["145,000", "4O000", "27,000", "-5", "4O000", "120,000"],
+    "sold":   ["25-12-2023", "05 Dec 2023", "25 Dec 23", "7-12-2023", "5-12-2023", "1 Dec 2023"],
+})
+print(cars["fuel"].value_counts())
+```
+
+Two kinds of fuel became six, because the computer compares letter by letter. Two of the lines even look the same: one of them has a space at the end. Repair one column at a time:
+
+```{python}
+# text: remove spaces at the ends, use one style of capital letters, repair typing errors
+cars["fuel"] = cars["fuel"].str.strip().str.capitalize().replace({"Petorl": "Petrol"})
+
+# number with a unit: take the unit away, then convert
+cars["engine"] = cars["engine"].str.replace(" CC", "").astype(int)
+
+# number with commas and a letter O in place of a zero
+cars["km"] = cars["km"].str.replace(",", "").str.replace("O", "0").astype(int)
+
+# dates in several styles: tell pandas that the day comes first
+cars["sold"] = pd.to_datetime(cars["sold"], format="mixed", dayfirst=True)
+cars
+```
+
+How do you find the faulty cells in a long column? Let pandas try to convert, and ask it to write `NaN` ("not a number") wherever it fails:
+
+```{python}
+column = pd.Series(["145000", "4O000", "27000"])
+numbers = pd.to_numeric(column, errors="coerce")
+print("cannot be converted:", column[numbers.isna()].tolist())
+```
+
+::: {.callout-warning title="⚠️ Watch out: 5-12 is not the same day everywhere"}
+In India `5-12-2023` is the 5th of December. American programs, and pandas without `dayfirst=True`, read it as the 12th of May. **There is no error message, only wrong dates.** Always check a few dates by eye.
+:::
+
+## 4. Duplicates
+
+**A duplicate is a row that repeats another row completely.** It often appears when two files are joined, or when somebody presses "save" twice. A copy counts twice in the training. Worse, one copy can land in the training set and the other in the test set, and then the test contains a question whose answer the model has already seen.
+
+```{python}
+print("duplicates among the customers:", df.duplicated().sum())
+print(df[df.duplicated(keep=False)])          # keep=False shows both copies
+
+df = df.drop_duplicates()
+print("rows left:", len(df))
+```
+
+Rows 8 and 10 were identical, and row 10 is gone. The cars show why formats come first. Rows 1 and 4 are the same car, but they were written differently, so the copy is found only now:
+
+```{python}
+print("duplicates among the cars:", cars.duplicated().sum())
+cars = cars.drop_duplicates().reset_index(drop=True)
+```
+
+`reset_index` gives the remaining rows new numbers without gaps.
+
+**Not every repetition is an error.** Two customers can really have the same age, salary and country. If the table has a customer number or a time, compare that. Remove rows only if you believe that they describe the same event.
+
+## 5. Impossible values
+
+**An impossible value cannot be true, whatever the case.** An age of 160, a distance of −5 km, 31 hours in a day. It is a typing error or a broken sensor, not an unusual customer. The true value is unknown, so mark the cell as missing:
+
+```{python}
+print("before:", cars["km"].tolist())
+cars.loc[cars["km"] < 0, "km"] = np.nan
+print("after :", cars["km"].tolist())
+```
+
+You need knowledge of the subject here. A computer cannot know that nobody is 160 years old. For every column ask: *what is the smallest and the largest value that can be true?* Then compare with the rows `min` and `max` of `describe()`.
+
+## 6. Missing values
+
+```{python}
+print(df.isna().sum())
+```
+
+Three cells are empty, one in each of the first three columns. Before you repair them, ask *why* they are empty. If a sensor failed at random, a typical value is a fair guess. If people with a high income refuse to state it, the gap itself is information, and it is worth adding a column "income not stated: yes or no".
+
+### Way 1: drop the rows
+
+```{python}
+print("rows before:", len(df), "  after dropna():", len(df.dropna()))
+```
+
+Only 3 of 44 cells are empty, but we would lose 3 of 11 rows. **Drop rows only if there are few of them and you have plenty of data.** Drop a whole column if most of it is empty.
+
+### Way 2: fill the gap
+
+**Imputation means filling a gap with a plausible value.** Which value is plausible depends on the column:
+
+| Column | Fill with | Because |
+|---|---|---|
+| Numbers without extreme values | **Mean** | It is the centre of the values |
+| Numbers with extreme values | **Median** | One extreme value cannot move it |
+| Categories | **Mode** | "The average of France and Spain" does not exist |
+
+```{python}
+#| label: fig-mean-median
+#| fig-cap: "The eleven salaries. A single extreme value drags the mean to a place where nobody is. The median stays in the crowd."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+s = df["Salary"].dropna()
+fig, ax = plt.subplots(figsize=(8.6, 2.1))
+ax.scatter(s, np.zeros(len(s)), s=60, color="#004FB4", alpha=0.65, zorder=3)
+ax.axvline(s.median(), color="#2E9E6B", lw=2.2)
+ax.axvline(s.mean(), color="#F28C28", lw=2.2)
+ax.text(s.median() - 15000, 0.62, "median 64,000", ha="right", color="#1F7A50", fontsize=10.5, weight="bold")
+ax.text(s.mean() + 15000, 0.62, "mean 207,400", color="#B25900", fontsize=10.5, weight="bold")
+ax.annotate("1,500,000", (1_500_000, 0), (1_330_000, 0.45), color="#001F46", fontsize=10, arrowprops=dict(arrowstyle="-", color="#748394"))
+ax.set_ylim(-0.4, 1)
+ax.set_xlim(-330_000, 1_560_000)
+ax.set_yticks([])
+ax.spines["left"].set_visible(False)
+ax.set_xticks([0, 500_000, 1_000_000, 1_500_000], ["0", "500,000", "1,000,000", "1,500,000"])
+ax.set_xlabel("salary")
+plt.show()
+```
+
+So we use the mean for the age, the median for the salary, and the mode for the country:
+
+```{python}
+df["Age"] = df["Age"].fillna(df["Age"].mean())
+df["Salary"] = df["Salary"].fillna(df["Salary"].median())
+df["Country"] = df["Country"].fillna(df["Country"].mode()[0])   # mode() returns a list
+print(df.loc[[2, 4, 6]].round(1))                               # the three repaired rows
+```
+
+::: {.callout-note title="📌 If you compare with the class notebook"}
+The notebook fills the missing salary with the **mean**, at a moment when the salary of 1,500,000 is still in the table. The mean is then 196,091, about three times a normal salary. In the next step the box plot rule throws this row out *as an outlier*, although we had put the value in ourselves. With the median the repaired row survives. **The method you choose for one step can undo another step.**
+:::
+
+## 7. Outliers
+
+**An outlier is a value far away from all the others.** Unlike an impossible value it *could* be true. The salary of 1,500,000 may be a typing error for 150,000, or it may belong to a film star.
+
+### The box plot and the IQR rule
+
+A **box plot** draws a column in five numbers. Sort the values. The **first quartile** $Q_1$ has a quarter of the values below it, the **median** has half, and the **third quartile** $Q_3$ has three quarters. The box runs from $Q_1$ to $Q_3$. Its width is the **interquartile range**, $\text{IQR} = Q_3 - Q_1$, the space that the middle half of the data needs. A value is called an outlier if it lies outside
+
+$$Q_1 - 1.5\times\text{IQR} \qquad\text{to}\qquad Q_3 + 1.5\times\text{IQR}$$
+
+```{python}
+#| label: fig-boxplot
+#| fig-cap: "How to read a box plot. The whiskers end at the last value inside the limits, and points beyond the limits are drawn one by one."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import seaborn as sns
+
+rng = np.random.default_rng(3)
+v = np.r_[rng.normal(50, 9, 60), 92, 97]
+q1, med, q3 = np.percentile(v, [25, 50, 75])
+iqr = q3 - q1
+fig, ax = plt.subplots(figsize=(8.8, 2.9))
+sns.boxplot(x=v, ax=ax, width=0.42, color="#BFD6F5", linecolor="#001F46", linewidth=1.6, fliersize=8, flierprops=dict(markerfacecolor="#F28C28", markeredgecolor="#F28C28", marker="o"))
+for x, t, side in ((q1 - 0.6, "Q1", "right"), (med, "median", "center"), (q3 + 0.6, "Q3", "left")):
+    ax.text(x, 0.42, t, ha=side, fontsize=10.5, color="#001F46")
+ax.annotate("", (q1, -0.34), (q3, -0.34), arrowprops=dict(arrowstyle="<->", color="#004FB4", lw=1.6))
+ax.text(med, -0.42, "IQR: the middle half", ha="center", color="#004FB4", fontsize=10.5)
+for x, t, h in ((q1 - 1.5 * iqr, "Q1 − 1.5 × IQR", "center"), (q3 + 1.5 * iqr, "Q3 + 1.5 × IQR", "center")):
+    ax.axvline(x, color="#D9730B", ls="--", lw=1.4)
+    ax.text(x, -0.62, t, ha=h, color="#B25900", fontsize=10.5, bbox=dict(fc="white", ec="none", pad=1.5))
+for x in (26, 89):
+    ax.text(x, 0.24, "outliers", ha="center", color="#B25900", fontsize=10.5)
+ax.set_ylim(0.6, -0.75)
+ax.set_yticks([])
+ax.spines["left"].set_visible(False)
+ax.set_xlabel("value")
+plt.show()
+```
+
+::: {.worked}
+**Worked by hand: the salaries, in thousands.** Sorted: 48, 52, 54, 58, 61, 64, 67, 72, 79, 83, 1500.
+
+- $Q_1$ lies halfway between the 3rd and the 4th value: $(54+58)/2 = 56$.
+- $Q_3$ lies halfway between the 8th and the 9th value: $(72+79)/2=75.5$.
+- $\text{IQR} = 75.5-56=19.5$, and $1.5\times19.5=29.25$.
+- The limits are $56-29.25=26.75$ and $75.5+29.25=104.75$.
+
+Only 1,500 lies outside.
+:::
+
+```{python}
+#| label: fig-salary-box
+#| fig-cap: "The age has no outlier. The salary has one, so extreme that the box itself can hardly be seen."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, axes = plt.subplots(1, 2, figsize=(8.8, 1.9))
+for ax, c in zip(axes, ("Age", "Salary")):
+    sns.boxplot(x=df[c], ax=ax, color="#BFD6F5", linecolor="#001F46", fliersize=8, flierprops=dict(markerfacecolor="#F28C28", markeredgecolor="#F28C28", marker="o"))
+axes[1].set_xticks([0, 500_000, 1_000_000, 1_500_000], ["0", "500,000", "1,000,000", "1,500,000"])
+plt.tight_layout()
+plt.show()
+```
+
+The same rule in code:
+
+```{python}
+q1, q3 = np.percentile(df["Salary"], [25, 75])
+iqr = q3 - q1
+low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+print("limits:", low, "to", high)
+
+outlier = (df["Salary"] < low) | (df["Salary"] > high)
+print(df[outlier])
+```
+
+### What to do with an outlier
+
+| Situation | What to do |
+|---|---|
+| It is an error, and you can find the true value | Correct it |
+| It is an error, and the true value is unknown | Treat it as missing |
+| It is true, but you do not want to predict such cases | Remove the row, and say so in your report |
+| It is true and important (fraud, a flood, a rare illness) | **Keep it. It may be the reason for the whole project** |
+| It is true, but it disturbs the model | Limit it to the border (*capping*), take the logarithm, or use a robust method |
+
+Our shop sells to ordinary customers, so we remove the row:
+
+```{python}
+df = df[~outlier].copy()          # ~ means "not"
+print("rows left:", len(df))
+```
+
+`.copy()` makes a separate table. Without it, older versions of pandas print a `SettingWithCopyWarning` as soon as you change something in the filtered table.
+
+::: {.callout-warning title="⚠️ Watch out: do not remove outliers by habit"}
+The IQR rule only says "look here". In a table of 1,000 perfectly normal values it still marks about 7. **Deleting the cases that do not fit makes every model look better than it is.**
+:::
+
+## 8. From text to numbers
+
+**Encoding means replacing categories by numbers.** The right way depends on one question: *do the categories have a natural order?*
+
+| Kind | Example | Encoding |
+|---|---|---|
+| **Ordered** (ordinal) | none < low < medium < high < very high | Numbers in that order: 0, 1, 2, 3, 4 |
+| **Not ordered** (nominal) | France, Spain, Germany | One column for each category |
+| **Two values** | No, Yes | 0 and 1 |
+
+### Label encoding
+
+`LabelEncoder` gives each category a number, in alphabetical order. For a yes/no target this is just right:
+
+```{python}
+from sklearn.preprocessing import LabelEncoder
+
+encoder = LabelEncoder()
+df["Purchased"] = encoder.fit_transform(df["Purchased"])
+print("0 and 1 stand for", list(encoder.classes_))
+```
+
+Look what happens with the countries:
+
+```{python}
+print(df["Country"].value_counts())
+codes = LabelEncoder().fit_transform(df["Country"])
+print("codes:", codes)
+```
+
+France became 0, Germany 1 and Spain 2, only because of the alphabet. But now $2 - 0$ is twice $1-0$, so for the model Spain is "twice as far" from France as Germany, and Germany is "the average of France and Spain". **We have invented an order that does not exist.**
+
+If the categories do have an order, the alphabet is wrong too ("high" would come before "low"). Then write the order yourself:
+
+```{python}
+safety = pd.Series(["low", "high", "none", "medium"])
+print(safety.map({"none": 0, "low": 1, "medium": 2, "high": 3}).tolist())
+```
+
+### One-hot and dummy encoding
+
+**One-hot encoding makes a new column for each category, with a 1 in the column that applies and 0 in the others.** All countries are now equally far apart.
+
+```{python}
+#| label: fig-encoding
+#| fig-cap: "Three ways to write the same column. Label encoding invents an order. One-hot needs one column for each value, and dummy encoding one fewer."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+def draw(ax, title, head, rows, colours):
+    n = len(head)
+    for j, h in enumerate(head):
+        ax.add_patch(plt.Rectangle((j, 4), 1, 1, fc="#001F46", ec="white"))
+        ax.text(j + 0.5, 4.5, h, color="white", ha="center", va="center", fontsize=9.5, weight="bold")
+        for i, r in enumerate(rows):
+            on = r[j] == 1 and n > 1
+            ax.add_patch(plt.Rectangle((j, 3 - i), 1, 1, fc="#F9C98F" if on else "#EEF3FA", ec="white"))
+            ax.text(j + 0.5, 3.5 - i, r[j], ha="center", va="center", fontsize=11, color="#001F46")
+    ax.set_xlim(0, n)
+    ax.set_ylim(0, 5)
+    ax.set_title(title, fontsize=10.5)
+    ax.axis("off")
+
+
+fig, axes = plt.subplots(1, 4, figsize=(9.2, 2.6), gridspec_kw=dict(width_ratios=[1.2, 1, 3, 2], wspace=0.25))
+names = ["red", "green", "blue", "red"]
+draw(axes[0], "raw", ["colour"], [[c] for c in names], None)
+draw(axes[1], "label", ["code"], [["2"], ["1"], ["0"], ["2"]], None)
+draw(axes[2], "one-hot: k columns", ["red", "green", "blue"], [[int(c == h) for h in ("red", "green", "blue")] for c in names], None)
+draw(axes[3], "dummy: k − 1 columns", ["red", "green"], [[int(c == h) for h in ("red", "green")] for c in names], None)
+plt.show()
+```
+
+**Dummy encoding** leaves out one column. Nothing is lost: if a row is neither red nor green, it must be blue. So blue is written as 0, 0. In our table below the column for France is left out, so France is 0, 0. Some linear models need this, because with all the columns their sum is always 1, and one column then repeats what the others say. For trees and for k-nearest neighbours the full one-hot version is fine.
+
+```{python}
+print(pd.get_dummies(df, columns=["Country"], drop_first=True, dtype=int).head(3))   # dummy
+df = pd.get_dummies(df, columns=["Country"], dtype=int)                              # one-hot
+df.round(1)
+```
+
+This is the finished table: 10 complete rows, and nothing but numbers.
+
+**What about 500 towns?** One-hot would make 500 columns. Group the rare ones under "other", or use a number that describes the town, such as its population.
+
+## 9. Splitting the data
+
+The [previous lesson](04-ml-workflow.qmd) explained why we keep a test set. Now the details: *which* rows go where?
+
+```{python}
+#| label: fig-split-ways
+#| fig-cap: "100 photos, 40 tigers and then 60 lions. The raised bars are the ten test photos, orange for a tiger and green for a lion. In file order the test has no tiger at all. Drawn at random, the mix is left to chance. Stratified, it is exactly 4 to 6."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+from sklearn.model_selection import train_test_split
+
+animal = np.array(["tiger"] * 40 + ["lion"] * 60)
+numbers = np.arange(100)
+picks = {
+    "Serial: the last ten": np.arange(90, 100),
+    "Random": train_test_split(numbers, test_size=10, random_state=3)[1],
+    "Stratified": train_test_split(numbers, test_size=10, stratify=animal, random_state=3)[1],
+}
+fig, axes = plt.subplots(3, 1, figsize=(8.8, 3.5))
+for ax, (name, test) in zip(axes, picks.items()):
+    for i in numbers:
+        hit = i in test
+        ax.add_patch(plt.Rectangle((i, 0.18 if hit else 0), 0.86, 1, fc="#F28C28" if hit and animal[i] == "tiger" else "#2E9E6B" if hit else "#BFD6F5" if animal[i] == "tiger" else "#DCE3EB", ec="none"))
+    ax.text(0, 1.42, f"{name}: {sum(animal[test] == 'tiger')} tigers, {sum(animal[test] == 'lion')} lions in the test", fontsize=10.5, color="#001F46")
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 1.9)
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+```
+
+| Way | How | Use it when |
+|---|---|---|
+| **Serial** | Cut the table at one place | The rows are ordered in time: train on the past, test on the future |
+| **Random** | Shuffle, then cut | Regression, or classes of similar size in a large table |
+| **Stratified** | Shuffle within each class | Classification. It keeps the share of each class |
+
+`train_test_split` shuffles by itself. Its arguments:
+
+| Argument | Meaning |
+|---|---|
+| `X, y` | The features and the target. Their rows stay together |
+| `test_size=0.2` | The share of the test set. 20% to 30% is usual |
+| `stratify=y` | Keep the class shares equal |
+| `random_state=0` | Fix the shuffle, so that the split can be repeated |
+
+It returns four parts, always in this order: `X_train, X_test, y_train, y_test`.
+
+```{python}
+from sklearn.model_selection import train_test_split
+
+X = df.drop(columns="Purchased")
+y = df["Purchased"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=1)
+print(X_train.shape, X_test.shape, y_train.shape, y_test.shape)
+```
+
+**A validation set** is needed as soon as you compare models or settings. Split twice. For 60, 20 and 20 percent, first take 20% for the test. Then take a quarter of the remaining 80%, because $0.25\times0.8=0.2$:
+
+```{python}
+rows = np.arange(1000)
+rest, test = train_test_split(rows, test_size=0.20, random_state=0)
+train, validation = train_test_split(rest, test_size=0.25, random_state=0)
+print(len(train), len(validation), len(test))
+```
+
+## 10. Scaling
+
+**Scaling brings all features to a similar range, so that none of them wins only because its numbers are large.**
+
+::: {.worked}
+**Worked by hand: who decides the distance?** Customer A is 44 years old and earns 72,000. Customer B is 27 and earns 48,000.
+
+$$d = \sqrt{(44-27)^2 + (72{,}000-48{,}000)^2} = \sqrt{289 + 576{,}000{,}000} = 24{,}000.006$$
+
+The 17 years of age change the distance by 0.006. **For a method that compares distances, the age does not exist.** If the salary were written in lakhs, the age would decide instead. The unit must not have this power.
+:::
+
+There are two common ways.
+
+### Min-max scaling
+
+Subtract the smallest value of the column and divide by the range. The result lies between 0 and 1:
+
+$$x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
+
+### Standardisation
+
+Subtract the mean $\mu$ ("mu") and divide by the **standard deviation** $\sigma$ ("sigma"), the typical distance from the mean:
+
+$$z = \frac{x - \mu}{\sigma} \qquad\qquad \sigma = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(x_i-\mu)^2}$$
+
+Now the column has mean 0 and standard deviation 1. A value of $z=2$ means "two typical steps above the average", whatever the unit was.
+
+::: {.worked}
+**Worked by hand: seven employees.** Their ages are 44, 27, 30, 38, 40, 35, 48. We scale the age 35.
+
+- **Min-max.** The smallest is 27, the largest 48. $x' = (35-27)/(48-27) = 8/21 = 0.381$. The person is a little more than a third of the way from the youngest to the oldest.
+- **Standardisation.** The sum is 262, so $\mu = 262/7 = 37.43$. The squared distances add up to 331.7, so $\sigma = \sqrt{331.7/7} = 6.88$. Then $z = (35-37.43)/6.88 = -0.353$: about a third of a step below the average.
+:::
+
+```{python}
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+
+staff = pd.DataFrame({
+    "age":    [44, 27, 30, 38, 40, 35, 48],
+    "salary": [73000, 47000, 53000, 62000, 57000, 53000, 78000],
+})
+minmax = MinMaxScaler().fit_transform(staff)
+standard = StandardScaler().fit_transform(staff)
+table = pd.DataFrame(np.c_[staff, minmax, standard],
+                     columns=["age", "salary", "age 0-1", "salary 0-1", "age z", "salary z"])
+print(table.round(3).to_string(index=False))
+```
+
+```{python}
+#| label: fig-scaling
+#| fig-cap: "The seven employees before and after scaling. The pattern of the points is the same in all three pictures. Only the ruler changes."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, axes = plt.subplots(1, 3, figsize=(9.2, 3))
+for ax, data, name in zip(axes, (staff.to_numpy(), minmax, standard), ("raw", "min-max: 0 to 1", "standardised: mean 0")):
+    ax.scatter(data[:, 0], data[:, 1], s=55, color=["#F28C28" if a == 35 else "#004FB4" for a in staff["age"]])
+    ax.set_title(name)
+    ax.set_xlabel("age")
+axes[0].set_ylabel("salary")
+axes[2].axhline(0, color="#B9C2CC", lw=1)
+axes[2].axvline(0, color="#B9C2CC", lw=1)
+plt.tight_layout()
+plt.show()
+```
+
+| | Min-max | Standardisation |
+|---|---|---|
+| **Result** | Exactly 0 to 1 | Mean 0, spread 1, no fixed limits |
+| **One extreme value** | Squeezes all the others together | Disturbs less, but still disturbs |
+| **Use it for** | Pixels, neural networks, values with natural limits | The usual first choice |
+
+**Who needs scaling?** Methods that compare distances or the sizes of weights: k-nearest neighbours, support vector machines, k-means, PCA, regularised linear models and neural networks. **Who does not?** Decision trees and forests, because they ask about one feature at a time ("is the salary above 60,000?"), and naive Bayes.
+
+### Learn from the training rows only
+
+A scaler *learns* something: the smallest value, the mean, the spread. **It has to learn from the training set, and then apply the same numbers to the test set.**
+
+```{python}
+scaler = StandardScaler()
+numbers = ["Age", "Salary"]
+X_train_s = scaler.fit_transform(X_train[numbers])     # learn from the training rows, and apply
+X_test_s = scaler.transform(X_test[numbers])           # only apply
+print("learned means:", scaler.mean_.round(1).tolist())
+print("test rows    :", X_test_s.round(2).tolist())
+```
+
+::: {.callout-warning title="⚠️ Watch out: data leakage"}
+If you scale the whole table before the split, or call `fit_transform` on the test set, information from the test rows reaches the model. This is called **data leakage**. Nothing fails. The score simply looks better than the truth, and you find out when the model is in use. **Rule: `fit` touches training data only.** Strictly, this also holds for the mean that fills a gap and for the limits that define an outlier.
+:::
+
+## 11. Everything in one pipeline
+
+By hand you learn what each step does. In a real project you put the steps into one object, a **pipeline**. It learns every number from the training rows, and it repeats exactly the same steps for every new case.
+
+Here are 1,000 invented loan applications with gaps in two columns, and one column of text:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code that invents the applications"
+rng = np.random.default_rng(1)
+n = 1000
+income = rng.lognormal(10.6, 0.45, n).round(-2)
+score = rng.normal(700, 75, n).clip(300, 900).round(0)
+job = rng.choice(["salaried", "business", "farmer"], n, p=[0.55, 0.3, 0.15])
+risk = -0.028 * (score - 690) - 1.6 * (np.log(income) - 10.6) + np.select([job == "salaried", job == "farmer"], [-0.9, 0.9])
+repaid = (rng.random(n) > 1 / (1 + np.exp(-risk))).astype(int)
+apps = pd.DataFrame({"income": income, "cibil": score, "job": job, "repaid": repaid})
+apps.loc[rng.random(n) < 0.08, "income"] = np.nan
+apps.loc[rng.random(n) < 0.05, "job"] = np.nan
+```
+
+```{python}
+print(apps.head(4))
+print(apps.isna().sum().to_dict())
+```
+
+Numbers and text need different treatment. `ColumnTransformer` sends each column to the right steps:
+
+```{python}
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+X, y = apps.drop(columns="repaid"), apps["repaid"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=0)
+
+prepare = ColumnTransformer([
+    ("numbers", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()),
+     ["income", "cibil"]),
+    ("text", make_pipeline(SimpleImputer(strategy="most_frequent"),
+                           OneHotEncoder(handle_unknown="ignore")),
+     ["job"]),
+])
+model = make_pipeline(prepare, KNeighborsClassifier(n_neighbors=15))
+model.fit(X_train, y_train)
+print("with preprocessing:", round(model.score(X_test, y_test), 3))
+```
+
+- `SimpleImputer` fills the gaps, with the median of the training rows or with the most frequent word.
+- `OneHotEncoder` does the same as `get_dummies`, and it also remembers the categories. `handle_unknown="ignore"` keeps it calm when a new job type appears later.
+- `model.fit` runs all the steps, and `model.score` and `model.predict` repeat them.
+
+What was the preprocessing worth? The same algorithm on the raw numbers, with the gaps filled, but without scaling and without the text column:
+
+```{python}
+raw = make_pipeline(SimpleImputer(strategy="median"), KNeighborsClassifier(n_neighbors=15))
+raw.fit(X_train[["income", "cibil"]], y_train)
+print("raw numbers       :", round(raw.score(X_test[["income", "cibil"]], y_test), 3))
+print("always 'repaid'   :", round(y_test.mean(), 3))
+```
+
+The same algorithm, the same rows, and a clear difference. Without scaling, the income in rupees decides which neighbours are near, and the CIBIL score is ignored.
+
+A new applicant can now arrive exactly as the form was filled in, with a gap and with text:
+
+```{python}
+new = pd.DataFrame({"income": [np.nan], "cibil": [760], "job": ["farmer"]})
+print("probability of repaying:", model.predict_proba(new)[0, 1].round(2))
+```
+
+## 12. Pictures and texts
+
+The idea is the same for data that are not tables: **clean, bring to one form, turn into numbers.**
+
+**Pictures**, for example photos from a camera that checks for helmets:
+
+| Step | What happens | Why |
+|---|---|---|
+| Resize | Every photo becomes, say, 224 × 224 pixels | The model needs the same number of features each time |
+| Normalise | Divide the pixel values, 0 to 255, by 255 | This is min-max scaling: 0 to 1 |
+| Augment | Add copies that are turned, mirrored or darker | More training examples, and the model learns that light and angle do not matter |
+
+Augment the training photos only, and only in ways that keep the meaning. A mirrored helmet is still a helmet, but a mirrored digit 2 is not a 2.
+
+**Texts**, for example comments from customers:
+
+| Step | Result |
+|---|---|
+| Raw text | `The staff were REALLY helpful!!! See www.shop.in` |
+| Clean: remove links and signs | `The staff were REALLY helpful See` |
+| Lower case | `the staff were really helpful see` |
+| **Tokenise**: cut into words | `the` · `staff` · `were` · `really` · `helpful` · `see` |
+| Remove **stop words**, which carry little meaning | `staff` · `really` · `helpful` |
+| **Stem** or **lemmatise**: cut words back to their base | `staff` · `real` · `help` |
+| **Vectorise**: count the words | a row of numbers |
+
+```{python}
+from sklearn.feature_extraction.text import CountVectorizer
+
+comments = ["The staff were REALLY helpful!!!", "helpful staff, slow delivery", "Slow, slow, SLOW"]
+counter = CountVectorizer(stop_words="english")
+counts = counter.fit_transform(comments).toarray()
+print(pd.DataFrame(counts, columns=counter.get_feature_names_out()))
+```
+
+Three comments have become three rows of numbers. From here on they are treated like any other table.
+
+::: {.callout-warning title="⚠️ Watch out: stop words can carry the meaning"}
+Many lists of stop words contain "not". Remove it, and *not helpful* becomes *helpful*. **Look at the result of every cleaning step before you go on.**
+:::
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. The marks 40, 50, 60, 70, 80. Scale the mark 80 by hand in both ways.
+2. The waiting times in minutes are 5, 6, 7, 8, 9, 10, 60. Find $Q_1$, $Q_3$ and the limits of the IQR rule. Is 60 an outlier? (With seven sorted values $Q_1$ lies halfway between the 2nd and the 3rd, and $Q_3$ halfway between the 5th and the 6th.)
+3. Clean this table with pandas. Use the order of the lesson:
+
+    ```python
+    df = pd.DataFrame({
+        "age":       [25, 32, 47, 32, 160, 51, np.nan, 29],
+        "income":    [30, 48, 85, 48, 52, np.nan, 61, 35],
+        "education": ["school", "degree", "masters", "degree",
+                      "degree", "masters", "school", "degree"],
+        "city":      ["Kochi", "Kollam", "Kochi", "kollam ",
+                      "Kannur", "Kochi", "Kannur", "Kollam"],
+    })
+    ```
+4. In the [last task of the previous lesson](04-ml-workflow.qmd) k-nearest neighbours was weak on the wine data. Put a `StandardScaler` in front of it. What changes, and why?
+5. A classmate fills the missing ages with the mean of the *whole* table and splits it afterwards. What is wrong, and what is the remedy?
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** Min-max: $(80-40)/(80-40) = 1$. Standardisation: the mean is 60, the squared distances are 400, 100, 0, 100, 400, so $\sigma = \sqrt{1000/5} = 14.14$ and $z = 20/14.14 = 1.41$.
+
+**2.** $Q_1 = (6+7)/2 = 6.5$ and $Q_3 = (9+10)/2=9.5$, so the IQR is 3. The limits are $6.5-4.5 = 2$ and $9.5+4.5=14$. Yes, 60 is an outlier. Ask first what happened on that day.
+
+**3.**
+
+```{python}
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    "age":       [25, 32, 47, 32, 160, 51, np.nan, 29],
+    "income":    [30, 48, 85, 48, 52, np.nan, 61, 35],
+    "education": ["school", "degree", "masters", "degree",
+                  "degree", "masters", "school", "degree"],
+    "city":      ["Kochi", "Kollam", "Kochi", "kollam ",
+                  "Kannur", "Kochi", "Kannur", "Kollam"],
+})
+df["city"] = df["city"].str.strip().str.capitalize()                   # formats
+df = df.drop_duplicates().reset_index(drop=True)                       # duplicates
+df.loc[df["age"] > 110, "age"] = np.nan                                # impossible values
+for c in ("age", "income"):
+    df[c] = df[c].fillna(df[c].median())                               # missing values
+df["education"] = df["education"].map({"school": 0, "degree": 1, "masters": 2})   # ordered
+df = pd.get_dummies(df, columns=["city"], dtype=int)                   # not ordered
+print(df)
+```
+
+The copy of the second row was hidden behind `kollam `. If you look for duplicates before you repair the spelling, you find none.
+
+**4.**
+
+```{python}
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_wine(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=0)
+raw = KNeighborsClassifier(3).fit(X_train, y_train)
+scaled = make_pipeline(StandardScaler(), KNeighborsClassifier(3)).fit(X_train, y_train)
+print("raw   :", round(raw.score(X_test, y_test), 3))
+print("scaled:", round(scaled.score(X_test, y_test), 3))
+```
+
+Without scaling the column `proline`, with values up to 1,680, decides almost every distance. The other twelve columns are ignored.
+
+**5.** The mean was computed with the test rows, so information has leaked. Split first, compute the mean of the training rows, and fill both parts with this number. A `SimpleImputer` inside a pipeline does exactly that.
+:::
+
+## ❓ Check yourself
+
+**Q1.** The salaries contain one value of 1,500,000. With what do you fill a missing salary?
+
+- (a) The mean
+- (b) The median
+- (c) Zero
+- (d) The largest value
+
+**Q2.** The best encoding for `blood_group` (A, B, AB, O) is
+
+- (a) 1, 2, 3, 4
+- (b) alphabetical order
+- (c) one-hot columns
+- (d) dropping the column
+
+**Q3.** Which line is a mistake?
+
+- (a) `scaler.fit(X_train)`
+- (b) `scaler.transform(X_train)`
+- (c) `scaler.transform(X_test)`
+- (d) `scaler.fit_transform(X_test)`
+
+**Q4.** 1,000 transactions, 20 of them are fraud. Which split do you use?
+
+- (a) Stratified
+- (b) The last 200 rows
+- (c) Random, without any argument
+- (d) No split
+
+**Q5.** Which model does not need scaled features?
+
+- (a) k-nearest neighbours
+- (b) k-means
+- (c) A decision tree
+- (d) A support vector machine
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** The mean is pulled up by the extreme value. Zero would invent a person without any income.
+
+**A2: (c).** Blood groups have no order. Numbers, as in (a) and (b), would invent one.
+
+**A3: (d).** It learns the mean and spread of the *test* rows. That is leakage. (c) is the correct call.
+
+**A4: (a).** With only 20 cases of fraud, a random test set could have far too few of them. (If the rows are ordered in time and you want to predict the future, a serial split is right, but check that it contains enough fraud.)
+
+**A5: (c).** A tree asks about one feature at a time. The unit does not matter for the question "is it above or below?".
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Order: look, formats, duplicates, impossible values, missing values, outliers, encoding, split, scaling.
+- Median for numbers with extreme values, mean for the others, mode for categories.
+- The IQR rule says "look here". You decide what happens to an outlier.
+- Number only categories that have an order. For all others use one-hot columns.
+- Stratify when you classify. Whatever learns from data is fitted on the training rows only, best inside a pipeline.
+:::
+
+::: {.next-lesson}
+**Unit 2.1 complete.** You know the whole cycle, and you can prepare a table and train a first model. Next: what does a good test score really tell you? [Unit 2.2 Regression](../unit-2-2/index.qmd)
+:::

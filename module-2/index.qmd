@@ -1,0 +1,80 @@
+---
+title: "Module 2: Core Concepts in Machine Learning"
+subtitle: "42 hours: 18 theory, 24 practical · Handbook pages 92 to 187"
+---
+
+## What this module is about
+
+A machine learning program is not told the rules. It is shown examples and works the rules out. This module explains **how** that happens: how data becomes a table of numbers, how an algorithm finds a pattern in that table, how to tell a real pattern from a coincidence, and how to measure whether the result can be trusted.
+
+## What you will be able to do
+
+By the end of the module you can:
+
+1. Tell supervised, unsupervised and reinforcement learning problems apart
+2. Explain regression and classification as finding an unknown function from examples
+3. Read the parameters of a linear model and say what each one means
+4. Explain what a loss function is, and how gradient descent reduces it
+5. Recognise overfitting and underfitting, and explain the bias–variance trade-off
+6. Use Bayes' theorem to classify, by hand and in code
+7. Explain how distance and similarity drive k-NN, SVM kernels and clustering
+8. Choose a suitable metric and evaluate a model honestly
+
+## The units
+
+**Units are released one at a time.** Unit 2.1 is open now, and the others follow as the course moves on.
+
+| Unit | Title | Theory (h) | Practical (h) | Question it answers | Status |
+|---|---|---|---|---|---|
+| [2.1](unit-2-1/index.qmd) | Introduction to Machine Learning | 3 | 0 | *What does it mean for a machine to learn?* | [Available]{.status .open} |
+| [2.2](unit-2-2/index.qmd) | Supervised Learning: Regression | 3 | 4 | *How do I predict a number?* | [Coming soon]{.status .soon} |
+| [2.3](unit-2-3/index.qmd) | Supervised Learning: Classification | 4 | 8 | *How do I predict a category?* | [Coming soon]{.status .soon} |
+| [2.4](unit-2-4/index.qmd) | Non-Parametric Techniques | 2 | 1 | *What if I do not want to assume a formula?* | [Coming soon]{.status .soon} |
+| [2.5](unit-2-5/index.qmd) | Unsupervised Learning | 4 | 7 | *What if nobody has labelled the data?* | [Coming soon]{.status .soon} |
+| [2.6](unit-2-6/index.qmd) | Model Evaluation | 2 | 4 | *How do I know the model is any good?* | [Coming soon]{.status .soon} |
+
+The units build on each other. Units 2.2 to 2.4 give you models that learn from labelled examples, Unit 2.5 removes the labels, and Unit 2.6 returns to every model and asks whether you should believe it.
+
+```{mermaid}
+%%| fig-cap: "How the units of Module 2 fit together."
+flowchart LR
+  A["2.1 What is ML?"] --> B["2.2 Regression<br/>predict a number"]
+  B --> C["2.3 Classification<br/>predict a category"]
+  C --> D["2.4 Non-parametric<br/>k-NN, trees, ensembles"]
+  A --> E["2.5 Unsupervised<br/>no labels"]
+  D --> F["2.6 Evaluation<br/>can I trust it?"]
+  E --> F
+```
+
+## Where each syllabus topic is taught
+
+The programme syllabus names eight topics for this module. The handbook groups them into six units. This table connects the two.
+
+| Syllabus topic | Where to find it |
+|---|---|
+| Introduction to Machine Learning | [Unit 2.1](unit-2-1/index.qmd) |
+| Supervised Learning (regression) | [Unit 2.2](unit-2-2/index.qmd) |
+| Supervised Learning (classification) | [Unit 2.3](unit-2-3/index.qmd) |
+| Non-Parametric Techniques | [Unit 2.4](unit-2-4/index.qmd), lessons 1 and 2 |
+| Ensemble Methods | [Unit 2.4](unit-2-4/index.qmd), lessons 3 and 4 |
+| Unsupervised Learning | [Unit 2.5](unit-2-5/index.qmd), lessons 1 and 4 to 6 |
+| Dimensionality Reduction | [Unit 2.5](unit-2-5/index.qmd), lessons 2 and 3 |
+| Reinforcement Learning | [Reinforcement learning](extras/reinforcement-learning.qmd) |
+
+## Symbols used throughout
+
+Keep this table open while you read. Every symbol is also explained where it first appears.
+
+| Symbol | Read it as | Meaning |
+|---|---|---|
+| $n$ | "n" | Number of samples (rows) |
+| $p$ | "p" | Number of features (columns) |
+| $X$ | "capital X" | The data matrix, $n$ rows by $p$ columns |
+| $\mathbf{x}_i$ | "x i" | The $i$-th row: one sample, as a vector |
+| $y_i$ | "y i" | The true answer for sample $i$ |
+| $\hat{y}_i$ | "y hat i" | The model's prediction for sample $i$ |
+| $\mathbf{w}, b$ | "w and b" | Weights and intercept: the numbers the model learns |
+| $\sum$ | "sum of" | Add up everything that follows |
+| $\lVert \mathbf{a} \rVert$ | "norm of a" | The length of the vector $\mathbf{a}$ |
+
+Ready? Begin with [Unit 2.1](unit-2-1/index.qmd).

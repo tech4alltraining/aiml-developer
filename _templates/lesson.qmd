@@ -1,0 +1,89 @@
+---
+title: "M.U.L Lesson title"
+subtitle: "One line that says what the lesson is about"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Verb first, one skill for each line
+2. Something the student can check
+3. ...
+:::
+
+## 1. The idea in one plain sentence
+
+**Bold the sentence that carries the lesson.** Say what it is before any formula, then why it exists.
+
+::: {.callout-tip title="🧠 Analogy: something from daily life"}
+**The everyday thing.** Describe it in two sentences.
+
+**The mapping.** Which part stands for which **term**.
+
+**Where it breaks down.** Every analogy does. Say where.
+:::
+
+```{python}
+#| label: fig-example
+#| fig-cap: "Say what to look at, not only what it is."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import matplotlib.pyplot as plt
+plt.plot([0, 1, 2], [0, 1, 4]); plt.xlabel("x"); plt.ylabel("y"); plt.show()
+```
+
+## 2. The mathematics
+
+$$ y = x^2 $$
+
+Read the formula aloud in words, and define every symbol.
+
+::: {.worked}
+**Worked by hand.** Small numbers that a student can check on paper.
+:::
+
+## 3. In code
+
+```{python}
+print(2 ** 2)
+```
+
+::: {.callout-warning title="⚠️ Watch out: the usual mistake"}
+Say what goes wrong, and **whether there is an error message**.
+:::
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. By hand
+2. In code
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** ...
+
+```{python}
+print("solutions import everything they need")
+```
+:::
+
+## ❓ Check yourself
+
+**Q1.** Question?
+
+- (a) one
+- (b) two
+- (c) three
+- (d) four
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** Why it is right, and why the nearest wrong one is wrong.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Three lines at most
+:::
+
+::: {.next-lesson}
+**Next:** the question that the next lesson answers. [Title](next-file.qmd)
+:::

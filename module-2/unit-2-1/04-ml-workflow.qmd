@@ -1,0 +1,666 @@
+---
+title: "2.1.4 The machine learning life cycle"
+subtitle: "From a question to a model in daily use, and back again"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Name the eight stages of a machine learning project in order, and say what each one produces
+2. Follow one project, a bank's loan decision, from the first question to daily use
+3. Explain what training, validation and test data are for
+4. Say why a model that is in use must be watched and retrained
+5. Train, test, use and save your first model
+:::
+
+## 1. A loop, not a line
+
+**A machine learning project is a cycle of eight stages, and training the model is only one of them.** This cycle is called the **machine learning life cycle**. It starts with a question from real life. It does not end when the model is ready, because the world keeps changing and the model has to follow.
+
+```{python}
+#| label: fig-lifecycle
+#| fig-cap: "The life cycle. Follow the blue arrows clockwise. The orange arrows are the ways back: poor results send you back to the features or the data, and new data from daily use starts the next round."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+stages = [
+    "1  Problem\ndefinition",
+    "2  Data\ncollection",
+    "3  Cleaning and\npreprocessing",
+    "4  Exploring\nthe data",
+    "5  Feature\nengineering",
+    "6  Selecting and\ntraining models",
+    "7  Evaluation\nand tuning",
+    "8  Deployment\nand monitoring",
+]
+angle = np.deg2rad(90 - 45 * np.arange(8))
+px, py = 4.1 * np.cos(angle), 2.55 * np.sin(angle)
+fig, ax = plt.subplots(figsize=(8.4, 5.6))
+boxes = []
+for i, (x, y, text) in enumerate(zip(px, py, stages)):
+    strong = i in (5, 6)
+    boxes.append(
+        ax.add_patch(
+            FancyBboxPatch(
+                (x - 0.95, y - 0.38),
+                1.9,
+                0.76,
+                boxstyle="round,pad=0.05,rounding_size=0.14",
+                facecolor="#004FB4" if strong else "#E8F0FB",
+                edgecolor="#004FB4",
+                lw=1.3,
+            )
+        )
+    )
+    ax.text(x, y, text, ha="center", va="center", fontsize=10, color="white" if strong else "#001F46")
+
+
+def arrow(i, j, colour, bend, style="-"):
+    ax.add_patch(
+        FancyArrowPatch(
+            (px[i], py[i]),
+            (px[j], py[j]),
+            patchA=boxes[i],
+            patchB=boxes[j],
+            connectionstyle=f"arc3,rad={bend}",
+            arrowstyle="-|>",
+            mutation_scale=17,
+            lw=2,
+            color=colour,
+            ls=style,
+            shrinkA=4,
+            shrinkB=4,
+        )
+    )
+
+
+for i in range(7):
+    arrow(i, i + 1, "#004FB4", -0.12)
+arrow(7, 1, "#F28C28", 0.12, "--")
+arrow(6, 4, "#F28C28", -0.38, "--")
+ax.text(0, 0.92, "new data: retrain", ha="center", color="#B25900", fontsize=9.5)
+ax.text(-0.75, -0.55, "not good enough", ha="left", color="#B25900", fontsize=9.5)
+ax.set_xlim(-5.3, 5.3)
+ax.set_ylim(-3.1, 3.1)
+ax.axis("off")
+plt.show()
+```
+
+| Stage | The question it answers | What comes out |
+|---|---|---|
+| 1 Problem definition | What decision do we want to improve? | A goal, a measure of success, and limits |
+| 2 Data collection | Which facts could help? | Raw data in one place |
+| 3 Cleaning and preprocessing | Can we trust these numbers? | A clean table of numbers |
+| 4 Exploring the data | What patterns are visible already? | Pictures, and ideas to test |
+| 5 Feature engineering | Can we describe each case better? | New and better columns |
+| 6 Selecting and training models | Which algorithm fits this problem? | A few trained candidates |
+| 7 Evaluation and tuning | How well does it do on unseen cases? | One chosen model, with an honest score |
+| 8 Deployment and monitoring | Does it still work in daily use? | Predictions, and new data |
+
+In most projects stages 2 to 5 take more time than stages 6 and 7. **A simple model on good data usually beats a clever model on bad data.**
+
+::: {.callout-tip title="🧠 Analogy: opening a tea stall"}
+**The everyday thing.** You decide what to sell and to whom. You buy ingredients, throw away the spoiled ones, and wash and cut the rest. You try a few recipes, let friends taste them, and open with the best one. Then you listen to your customers and change the recipe.
+
+**The mapping.** Deciding what to sell is **problem definition**. Buying is **data collection**, and washing and cutting is **preprocessing**. Trying recipes is **training**, the friends who taste are the **evaluation**, opening is **deployment**, and listening to customers is **monitoring**.
+
+**Where it breaks down.** A good recipe stays good. A model gets worse without anybody touching it, because the people and prices it learned from change.
+:::
+
+## 2. One project from start to finish: a loan decision
+
+A bank receives thousands of loan applications. Reading each one by hand is slow, and two officers may decide differently. We follow this project through all eight stages.
+
+### Stage 1: Problem definition
+
+**Turn a wish into a question that data can answer.** "Give better loans" is a wish. Write down four things:
+
+- **Objective**: decide automatically whether an application is accepted or rejected.
+- **Goal**: lose less money through loans that are not repaid, and still accept as many reliable applicants as possible.
+- **Key question for the model**: *what is the probability that this applicant will not repay?* The answer is yes or no, with a probability, so this is **binary classification**.
+- **Limits**: the law on lending, fairness (no group may be treated worse without reason), and **explainability**, because a rejected customer may ask why.
+
+Decide now how you will measure success, before you have seen any result. Later it is too easy to choose the measure that flatters your model.
+
+### Stage 2: Data collection
+
+**Gather every fact that is known at the moment of the decision, and bring it together in one table.**
+
+| Source | Examples |
+|---|---|
+| The application form | Age, type of job, monthly income |
+| External sources | **CIBIL score**: a number from 300 to 900 that sums up how reliably a person has repaid in India so far |
+| The bank's own history | Old loans, each marked "repaid" or "not repaid" |
+
+The last row gives the **target**. Without old loans with a known ending there is nothing to learn from.
+
+The sources rarely fit together at once. One system writes the name as "R. Nair", another as "Nair, Radha". Bringing them into one table is called **data integration**, and it is real work.
+
+::: {.callout-warning title="⚠️ Watch out: the past shows only what the bank allowed"}
+The bank knows the ending only of loans that it *gave*. People who were rejected do not appear, so the model never learns how they would have behaved. **If the old decisions were unfair, the data are unfair, and the model will copy them.** No error message tells you.
+:::
+
+Often the raw data are not even a table. In a hospital the facts about one patient are spread over a doctor's note, a laboratory report and a questionnaire. Somebody has to pick out the values and write them into columns. This step is called **feature extraction**.
+
+```{python}
+#| label: fig-notes-to-table
+#| fig-cap: "From paper to a table. Three documents about one patient become one row. The last column is the target."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, ax = plt.subplots(figsize=(8.8, 4.1))
+papers = [
+    ("Doctor's note", "Male, 54 years.\nHigh blood pressure.\nNo heart disease."),
+    ("Laboratory report", "HbA1c     6.9 %\nGlucose   160 mg/dl"),
+    ("Questionnaire", "Smoking: stopped\nHeight 1.70 m\nWeight 78 kg"),
+]
+for i, (head, text) in enumerate(papers):
+    x = 0.1 + i * 3.35
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, 2.35),
+            3.0,
+            1.75,
+            boxstyle="round,pad=0.03,rounding_size=0.08",
+            facecolor="#FEF1E2",
+            edgecolor="#F28C28",
+        )
+    )
+    ax.text(x + 0.15, 3.82, head, fontsize=10.5, weight="bold", color="#B25900")
+    ax.text(x + 0.15, 3.55, text, fontsize=9.5, va="top", linespacing=1.6, color="#001F46", family="monospace")
+    ax.annotate(
+        "",
+        xy=(x + 1.5, 1.45),
+        xytext=(x + 1.5, 2.28),
+        arrowprops=dict(arrowstyle="-|>", color="#55657a", lw=1.8),
+    )
+columns = ["gender", "age", "high blood\npressure", "heart\ndisease", "smoking", "BMI", "HbA1c", "glucose", "diabetes"]
+values = ["male", "54", "1", "0", "former", "27.0", "6.9", "160", "1"]
+w = 9.75 / len(columns)
+for j, (c, v) in enumerate(zip(columns, values)):
+    target = j == len(columns) - 1
+    ax.add_patch(plt.Rectangle((0.1 + j * w, 0.72), w, 0.62, fc="#F28C28" if target else "#004FB4", ec="white"))
+    ax.add_patch(plt.Rectangle((0.1 + j * w, 0.15), w, 0.55, fc="#FEF1E2" if target else "#E8F0FB", ec="white"))
+    ax.text(0.1 + (j + 0.5) * w, 1.03, c, ha="center", va="center", fontsize=8.6, color="#001F46" if target else "white", weight="bold")
+    ax.text(0.1 + (j + 0.5) * w, 0.42, v, ha="center", va="center", fontsize=9.5, color="#001F46")
+ax.set_xlim(0, 10)
+ax.set_ylim(0, 4.25)
+ax.axis("off")
+plt.show()
+```
+
+The body mass index (BMI) was not on any paper. It was computed: $78 / 1.70^2 = 27.0$. That is already a small piece of stage 5.
+
+### Stage 3: Cleaning and preprocessing
+
+**Raw data have gaps, repetitions, typing errors and text. A model needs a complete table of correct numbers.** For the loan data this means:
+
+- **Missing values**: an empty income field is filled with a typical value, or the row is removed.
+- **Errors and formats**: "50k", "50,000" and "50000" become one number.
+- **Outliers**: an income a hundred times larger than all others is checked.
+- **Encoding**: the job type (salaried, business, farmer) is turned into numbers.
+- **Scaling**: income in thousands and the CIBIL score up to 900 are brought to a similar range.
+
+This stage has so many details that it has its own lesson, [2.1.5 Data preprocessing](05-data-preprocessing.qmd).
+
+### Stage 4: Exploring the data
+
+**Exploratory data analysis (EDA) means looking at the data with simple tables and charts before any model is trained.** You look for the shape of each column, for differences between the groups, and for columns that move together.
+
+The table below holds 2,000 old loans. The data are invented for this lesson, but they behave like real ones. `emi` is the total of the monthly instalments that the person already pays (EMI means *equated monthly instalment*), and `default = 1` means that the loan was **not** repaid.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code that invents the loans"
+import numpy as np
+import pandas as pd
+
+
+def make_loans(n, seed, crisis=False):
+    rng = np.random.default_rng(seed)
+    income = rng.lognormal(3.7, 0.45, n).round(0).clip(12)  # thousand rupees a month
+    cibil = rng.normal(700, 75, n).clip(300, 900).round(0)
+    emi = (income * rng.beta(2, 4.5, n)).round(1)  # thousand rupees a month
+    if crisis:
+        risk = -1.2 - 0.004 * (cibil - 700) + 14 * (emi / income - 0.3)
+    else:
+        risk = -2.1 - 0.016 * (cibil - 700) + 7 * (emi / income - 0.3)
+    default = (rng.random(n) < 1 / (1 + np.exp(-risk))).astype(int)
+    return pd.DataFrame({"income": income, "cibil": cibil, "emi": emi, "default": default})
+
+
+loans = make_loans(2000, seed=6)
+```
+
+```{python}
+print(loans.head(4))
+print("\nshare of loans not repaid:", loans["default"].mean().round(3))
+```
+
+About one loan in five was not repaid. Now compare the two groups:
+
+```{python}
+#| label: fig-eda
+#| fig-cap: "Left: people who did not repay have lower CIBIL scores on average, but the two groups overlap. Right: the share of loans not repaid falls steadily as the score rises."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import seaborn as sns
+
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
+names = loans["default"].map({0: "repaid", 1: "not repaid"})
+sns.histplot(x=loans["cibil"], hue=names, stat="density", common_norm=False, bins=30, palette={"repaid": "#004FB4", "not repaid": "#F28C28"}, alpha=0.5, ax=axes[0])
+axes[0].set_xlabel("CIBIL score")
+axes[0].get_legend().set_title(None)
+bands = pd.cut(loans["cibil"], [0, 600, 650, 700, 750, 900], labels=["below\n600", "600 to\n650", "650 to\n700", "700 to\n750", "above\n750"])
+rate = loans.groupby(bands, observed=True)["default"].mean() * 100
+bars = axes[1].bar(rate.index.astype(str), rate, color="#F28C28")
+axes[1].bar_label(bars, fmt="%.0f%%", padding=2)
+axes[1].set_ylabel("not repaid (%)")
+axes[1].set_xlabel("CIBIL score")
+plt.tight_layout()
+plt.show()
+```
+
+The right-hand chart gives a **hypothesis**, an idea that can be tested: *a higher CIBIL score means a lower risk*. The left-hand chart adds a warning. The groups overlap, so the score alone cannot decide. We need more features.
+
+### Stage 5: Feature engineering and selection
+
+**Feature engineering means building new columns that describe the case better than the raw ones.** An instalment of ₹20,000 is light for somebody who earns ₹1,00,000 and crushing for somebody who earns ₹30,000. Neither column says this alone. Their ratio does:
+
+$$\text{debt-to-income ratio} = \frac{\text{monthly instalments}}{\text{monthly income}}$$
+
+::: {.worked}
+**Worked by hand.** Asha earns ₹40,000 a month and pays ₹10,000 in instalments. Her ratio is $10{,}000 / 40{,}000 = 0.25$. Biju earns ₹80,000 and pays ₹44,000. His ratio is $44{,}000/80{,}000 = 0.55$. **Biju earns twice as much, and yet more than half of his income is already promised to others.**
+:::
+
+Does the new column help? The **correlation** says how closely two columns move together: 0 means not at all, and 1 or −1 means perfectly.
+
+```{python}
+loans["dti"] = loans["emi"] / loans["income"]
+print(loans.corr()["default"].drop("default").round(2) + 0.0)
+```
+
+The ratio `dti` is linked to default more strongly (0.34) than the instalment itself (0.25), and income alone says nothing (0.00). The CIBIL score has a minus sign, because a *higher* score goes with *fewer* defaults.
+
+Other common steps in this stage:
+
+- **Transformations.** A few very high incomes stretch the scale. The logarithm pulls them in: 10, 100 and 1,000 become 1, 2 and 3.
+- **Feature selection.** Keep the columns that carry information, and drop the rest. Fewer columns mean less noise and a faster model.
+- **Dimensionality reduction.** Combine many columns into a few new ones. A later unit explains how.
+
+### Stage 6: Selecting and training models
+
+First, divide the data. **Each part has one job.**
+
+```{python}
+#| label: fig-three-sets
+#| fig-cap: "Three parts, three jobs. The test set stays closed until the very end."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, ax = plt.subplots(figsize=(8.4, 1.9))
+left = 0
+for size, colour, text, ink in (
+    (70, "#004FB4", "Training set, 70%\nthe models learn from it", "white"),
+    (15, "#A9D039", "Validation\n15%\nchoose", "#001F46"),
+    (15, "#F28C28", "Test\n15%\nreport once", "#001F46"),
+):
+    ax.barh(0, size, left=left, color=colour, edgecolor="white", lw=2)
+    ax.text(left + size / 2, 0, text, ha="center", va="center", color=ink, fontsize=9.8)
+    left += size
+ax.set_xlim(0, 100)
+ax.axis("off")
+plt.show()
+```
+
+- The **training set** is used to teach the models.
+- The **validation set** is used to compare them and to choose settings.
+- The **test set** is opened once, at the end, for the honest final score.
+
+**Training** means: the algorithm adjusts the numbers inside the model until its predictions agree with the known answers as well as possible. Nobody can say beforehand which algorithm will suit the data. So we train several **candidates**, and one **baseline**, the simplest rule we can think of. Here the baseline says "will repay" to everybody.
+
+The names in this table are algorithms that you will meet one by one in the later units. For now look only at the numbers.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Show the code of the comparison"
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+features = ["income", "cibil", "dti"]
+X, y = loans[features], loans["default"]
+X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.15, stratify=y, random_state=0)
+X_train, X_val, y_train, y_val = train_test_split(
+    X_rest, y_rest, test_size=300, stratify=y_rest, random_state=0
+)
+candidates = {
+    "baseline": DummyClassifier(),
+    "k-nearest neighbours": make_pipeline(StandardScaler(), KNeighborsClassifier()),
+    "random forest": RandomForestClassifier(random_state=0),
+    "logistic regression": make_pipeline(StandardScaler(), LogisticRegression()),
+}
+print("rows:", len(X_train), "training,", len(X_val), "validation,", len(X_test), "test\n")
+print(f"{'':<22}training  validation")
+for name, m in candidates.items():
+    m.fit(X_train, y_train)
+    print(f"{name:<22}{m.score(X_train, y_train):>8.3f}{m.score(X_val, y_val):>12.3f}")
+```
+
+The numbers are **accuracies**: the share of correct answers. Read them in this order:
+
+1. The baseline is right in 80% of the cases without learning anything. **A model is worth its cost only if it beats the baseline.**
+2. The random forest is nearly perfect on the training rows (0.999) and much weaker on new ones (0.827). It has learned single cases by heart. The next unit calls this *overfitting*.
+3. Logistic regression, the simplest candidate, is the best on the validation set. It can also explain its decisions, which the bank asked for in stage 1.
+
+### Stage 7: Evaluation and tuning
+
+**Evaluation asks how well the model does on cases it has never seen. Tuning looks for better settings.**
+
+Every algorithm has settings that you choose before the training, called **hyperparameters**. A forest, for example, has a maximum depth for its trees. Try a list of values and compare them on the validation set:
+
+```{python}
+for depth in (1, 3, 5, 8, 12):
+    forest = RandomForestClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)
+    print(f"depth {depth:>2}: training {forest.score(X_train, y_train):.3f}"
+          f"   validation {forest.score(X_val, y_val):.3f}")
+```
+
+A depth of 5 is the best for the forest (0.843). It is better than before, but it is still not ahead of logistic regression (0.850). So the bank takes logistic regression, trains it again on training and validation rows together, and opens the test set **once**:
+
+```{python}
+from sklearn.metrics import confusion_matrix
+
+final = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_rest, y_rest)
+print("test accuracy:", round(final.score(X_test, y_test), 3))
+print(confusion_matrix(y_test, final.predict(X_test)))
+```
+
+The table of counts tells more than the accuracy. In its second row are the 59 people who did not repay: the model warned about 23 of them and **missed 36**. An accuracy of 85% sounds fine, and yet the bank would still lose money on more than half of the bad loans. It can ask the model to warn earlier, already at a risk of 30%, for example. That is why evaluation looks at more than one number:
+
+| Measure | The question behind it | For the bank |
+|---|---|---|
+| **Accuracy** | How many answers are right? | 256 of 300 = 0.85 |
+| **Precision** | Of the warnings, how many were justified? | 23 of 31 = 0.74 |
+| **Recall** | Of the bad loans, how many did we catch? | 23 of 59 = 0.39 |
+| **F1** | Precision and recall in one number | 0.51 |
+| **ROC AUC** | How well does the model sort risky before safe? | A number from 0.5 to 1 |
+
+The unit on model evaluation explains each of them. The last check of this stage is **fairness**: compute the same numbers separately for men and women, for the city and the village. If one group is wrongly rejected far more often, the model is not ready, however good its average is.
+
+::: {.callout-note title="Why we need evaluation at all"}
+Without it a model is a **black box**: something goes in, something comes out, and nobody knows how often it is wrong. With it you know how far you can trust the model, for which cases it is weak, and whether the new version is really better than the old one.
+:::
+
+### Stage 8: Deployment and monitoring
+
+**Deployment means putting the trained model to work, so that other people and programs can use it.** The model is saved in a file. A small program, the **service**, loads the file, waits for requests and sends back answers. The address where other programs can ask is called an **API** (application programming interface). For the bank:
+
+1. An officer fills in the form for a new applicant.
+2. The form is sent to the service, which prepares the values in *exactly* the same way as in training.
+3. The model returns a probability within a second.
+4. A rule turns it into an action: accept, reject, or pass on to a person.
+
+```{python}
+applicants = pd.DataFrame(
+    {"name": ["Asha", "Biju"], "income": [40, 80], "cibil": [780, 640], "dti": [0.25, 0.55]}
+)
+applicants["risk"] = final.predict_proba(applicants[features])[:, 1].round(2)
+applicants["action"] = np.where(applicants["risk"] < 0.3, "accept", "send to an officer")
+print(applicants)
+```
+
+**Monitoring means measuring the model again and again while it is in use.** A model learned from the past. When people, prices or laws change, the past is no longer a good teacher. This slow loss of quality is called **drift**. Here is the bank's model over a year. In month 7 a large employer in the region closes, and people with high instalments get into trouble far more often than before:
+
+```{python}
+#| label: fig-drift
+#| fig-cap: "Nobody changed the model, and yet it became worse in month 7. In month 9 it was trained again with fresh loans, and it recovered."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+def with_ratio(t):
+    return t.assign(dti=t["emi"] / t["income"])
+
+
+fresh = with_ratio(make_loans(2000, seed=208, crisis=True))
+retrained = make_pipeline(StandardScaler(), LogisticRegression()).fit(fresh[features], fresh["default"])
+months = range(1, 13)
+old, new = [], []
+for m in months:
+    batch = with_ratio(make_loans(2000, seed=100 + m, crisis=m >= 7))
+    old.append(final.score(batch[features], batch["default"]))
+    new.append(retrained.score(batch[features], batch["default"]))
+fig, ax = plt.subplots(figsize=(8, 3.7))
+ax.plot(months, old, "o-", lw=2.2, label="model from last year")
+ax.plot(list(months)[8:], new[8:], "o-", lw=2.2, label="retrained in month 9")
+ax.axvline(6.5, color="#748394", ls="--", lw=1)
+ax.text(6.6, 0.872, "the factory closes", color="#55657A", fontsize=9.5)
+ax.set_xticks(list(months))
+ax.set_ylim(0.67, 0.89)
+ax.set_xlabel("month in use")
+ax.set_ylabel("accuracy")
+ax.legend(loc="lower left")
+plt.show()
+```
+
+The remedy is the way back in the first figure: collect the new cases, **retrain**, evaluate and deploy the new version. Many teams do this on a fixed plan, for example every month, and also whenever the measured quality falls below a limit.
+
+## 3. Two more journeys
+
+The same eight stages fit very different projects. Here is an online shop that wants to know which visitors will buy.
+
+| Stage | In the online shop |
+|---|---|
+| 1 Problem | Predict whether a visitor will buy: 1 or 0. This is binary classification |
+| 2 Collection | Pages visited, earlier purchases, age and town, clicks |
+| 3 Preprocessing | Fill a missing age with the median, remove visits that were stored twice |
+| 4 Exploring | Histograms of the time on the site, box plots of the amounts spent |
+| 5 Features | A new column "days since the last purchase". Keep time on site, amount spent and age |
+| 6 Training | Logistic regression, random forest, support vector machine and k-nearest neighbours as candidates |
+| 7 Evaluation | The forest reaches 85% on the validation set. After tuning the number and depth of its trees: 88% |
+| 8 Use | A service offers a discount while the visitor is still on the page. A check each month shows a drop in the holiday season, so the model is retrained with the new data |
+
+And here is the diabetes example from the figure above, from the papers to a new patient:
+
+```{python}
+#| label: fig-diabetes
+#| fig-cap: "From papers to a prediction for a new patient."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+items = [
+    ("Raw data", "notes, laboratory,\nquestionnaire"),
+    ("Extraction", "one row for\neach patient"),
+    ("Preprocessing", "clean, encode,\nsplit 80 / 20"),
+    ("Training", "logistic regression,\nSVM, tree, forest"),
+    ("Evaluation", "report on the\n20% test patients"),
+    ("Deployment", "model file and\nservice (API)"),
+    ("New patient", "risk 82%:\nsee a doctor"),
+]
+spots = [(0, 1.5), (2.5, 1.5), (5, 1.5), (7.5, 1.5), (7.5, 0), (5, 0), (2.5, 0)]
+fig, ax = plt.subplots(figsize=(9, 3.1))
+for k, ((head, text), (x, y)) in enumerate(zip(items, spots)):
+    last = k == len(items) - 1
+    ax.add_patch(
+        FancyBboxPatch((x, y), 2, 1.05, boxstyle="round,pad=0.03,rounding_size=0.1", facecolor="#FEF1E2" if last else "#E8F0FB", edgecolor="#F28C28" if last else "#004FB4", lw=1.3)
+    )
+    ax.text(x + 1, y + 0.83, head, ha="center", va="center", weight="bold", fontsize=10.5, color="#B25900" if last else "#004FB4")
+    ax.text(x + 1, y + 0.36, text, ha="center", va="center", fontsize=9.3, color="#001F46")
+for (x1, y1), (x2, y2) in zip(spots, spots[1:]):
+    if y1 != y2:
+        ends = ((x1 + 1, y1 - 0.06), (x2 + 1, y2 + 1.12))
+    else:
+        s = 1 if x2 > x1 else -1
+        ends = ((x1 + 1 + s * 1.06, y1 + 0.52), (x2 + 1 - s * 1.06, y2 + 0.52))
+    ax.annotate("", xy=ends[1], xytext=ends[0], arrowprops=dict(arrowstyle="-|>", color="#55657a", lw=1.8))
+ax.set_xlim(-0.1, 9.6)
+ax.set_ylim(-0.1, 2.65)
+ax.axis("off")
+plt.show()
+```
+
+The last box matters. **The prediction supports a doctor. It does not replace one.**
+
+## 4. Your first model
+
+Now you go through the short version of the cycle yourself. We use the Iris flowers from the [previous lesson](03-data-and-features.qmd). The question is clear (which species?), the data are collected and clean, and all four features are lengths in centimetres. So we can start with the split.
+
+### Split
+
+```{python}
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+
+iris = load_iris()
+X, y = iris.data, iris.target
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=0)
+
+print("training:", X_train.shape, "  test:", X_test.shape)
+```
+
+- `test_size=0.2` keeps 20% of the rows for the test.
+- `stratify=y` keeps the same mix of species in both parts.
+- `random_state=0` fixes the shuffle, so that you and I get the same rows.
+
+::: {.callout-tip title="🧠 Analogy: past papers and the real exam"}
+**The everyday thing.** You prepare with past papers that have an answer key. Then you sit an exam with new questions, and the examiner compares your answers with the official key.
+
+**The mapping.** The past papers are `X_train`, and their key is `y_train`. The exam questions are `X_test`, your answer sheet is the **prediction**, and the examiner's key is `y_test`.
+
+**Where it breaks down.** You can sit a second, different exam. A test set that is used again and again while you improve the model stops being unseen, and its score stops being honest.
+:::
+
+### Train, test, predict
+
+Every model in scikit-learn follows the same steps: **create it, `fit` it on the training data, `score` it on the test data, and `predict` new cases.** We use *k-nearest neighbours*. It labels a new flower by looking at the most similar flowers that it has stored.
+
+```{python}
+from sklearn.neighbors import KNeighborsClassifier
+
+model = KNeighborsClassifier(n_neighbors=3)      # 1. create
+model.fit(X_train, y_train)                      # 2. learn from the training data
+print("test accuracy:", round(model.score(X_test, y_test), 3))   # 3. test
+
+new_flower = [[5.0, 3.4, 1.5, 0.2]]              # 4. use: four lengths in cm
+code = model.predict(new_flower)[0]
+print("predicted species:", iris.target_names[code])
+```
+
+All 30 test flowers are labelled correctly. Do not expect this in your own projects: Iris is small, clean and easy, which is why so many courses begin with it. The double brackets around the new flower are needed because `predict` expects a *table* of flowers, even if the table has only one row.
+
+### Save it and load it again
+
+Deployment begins with a file. `joblib` comes together with scikit-learn:
+
+```{python}
+import joblib
+
+joblib.dump(model, "flower_model.pkl")           # the trained model, in a file
+
+loaded = joblib.load("flower_model.pkl")         # later, in another program
+print(iris.target_names[loaded.predict([[6.3, 2.9, 5.6, 1.8]])[0]])
+```
+
+```{python}
+#| include: false
+import os
+os.remove("flower_model.pkl")
+```
+
+The loaded model answers at once, without any training. That is exactly what a deployed service does.
+
+::: {.callout-warning title="⚠️ Watch out: open only model files that you trust"}
+Loading a `.pkl` file can run any program hidden inside it. **Never load a model file from a stranger.** Also note the version of scikit-learn that saved the file. Another version may refuse it, or give different answers after only a warning.
+:::
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. A city wants fewer empty buses. Write the four points of stage 1: objective, goal, key question, limits. Is it classification or regression?
+2. Put these steps for a camera that checks for helmets into the right order: *train the network · collect photos of workers · test on new photos · decide what "safe" means · mark in each photo who wears a helmet · install it at the gate · make all photos the same size*.
+3. The helmet camera is tested on 100 photos. 45 people with a helmet and 40 without are recognised correctly. 10 people without a helmet are passed as safe, and 5 with a helmet are stopped. What is the accuracy? Which mistake is worse?
+4. Train the first model on the `load_wine` data. Report the test accuracy, and compare it with a baseline that always gives the most frequent class.
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** One possible answer. *Objective*: plan the number of buses for each route and hour. *Goal*: fewer empty seats without leaving anybody behind. *Key question*: how many passengers will wait on this route in this hour? *Limits*: a minimum service for every village, and no personal data of passengers. The answer is a number, so it is **regression**.
+
+**2.** Decide what "safe" means → collect photos → mark who wears a helmet → make all photos the same size → train → test on new photos → install it at the gate.
+
+**3.** $(45+40)/100 = 85\%$. The worse mistake is the 10 people who pass without a helmet, because somebody can be hurt. Accuracy counts both mistakes the same.
+
+**4.**
+
+```{python}
+from sklearn.datasets import load_wine
+from sklearn.dummy import DummyClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_wine(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=0)
+
+for m in (DummyClassifier(), KNeighborsClassifier(n_neighbors=3)):
+    print(type(m).__name__, round(m.fit(X_train, y_train).score(X_test, y_test), 3))
+```
+
+The model beats the baseline, but it is far weaker than on the flowers. The reason is not the algorithm. The columns of the wine table have very different sizes, and nobody has prepared them. The next lesson repairs this.
+:::
+
+## ❓ Check yourself
+
+**Q1.** What belongs to the first stage of a project?
+
+- (a) Choosing the algorithm
+- (b) Filling missing values
+- (c) Agreeing on the goal and on how success is measured
+- (d) Saving the model
+
+**Q2.** You compare five models. On which data do you compare them?
+
+- (a) Training set
+- (b) Validation set
+- (c) Test set
+- (d) All the data
+
+**Q3.** A model had 88% in June and has 74% in December. Nobody touched it. What happened, most likely?
+
+- (a) The file is damaged
+- (b) The model has forgotten the data
+- (c) The test set was too small
+- (d) The world changed, and the model did not
+
+**Q4.** Always answering "will repay" gives 80% accuracy. A new model has 81%. You conclude that
+
+- (a) the model is excellent
+- (b) the model has learned very little
+- (c) the data are wrong
+- (d) the model is overfitting
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (c).** Everything else depends on it. Choosing an algorithm first is the most common mistake of beginners.
+
+**A2: (b).** The training score rewards learning by heart, and the test set must stay closed until the choice is made.
+
+**A3: (d).** This is drift. The remedy is to collect new data and to retrain.
+
+**A4: (b).** Always compare with the baseline. The model adds one percentage point.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Eight stages: problem, collection, preprocessing, exploring, features, training, evaluation, deployment. Then round again.
+- Training data teach, validation data choose, test data report once.
+- Compare with a baseline, and look at which mistakes are made, not only at the accuracy.
+- `fit`, `score`, `predict` is the pattern for every model you will meet.
+- A model in use loses quality. Watch it, and retrain it.
+:::
+
+::: {.next-lesson}
+**Next:** stage 3 has so far been one short list. It is where most of the work is. [2.1.5 Data preprocessing](05-data-preprocessing.qmd)
+:::
