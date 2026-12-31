@@ -38,6 +38,8 @@ Render and update the website. Do this on the computer that also has the held-ba
 quarto publish gh-pages --no-prompt
 ```
 
+If a menu still shows an old lesson title, delete the folder `.quarto` (Quarto builds it again) and publish once more.
+
 ## Folders
 
 | Folder | Contents |
