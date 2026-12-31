@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2.1.3 Data, features and the matrix X – AI &amp; ML Developer</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../module-2/unit-2-1/04-ml-workflow.html" rel="next">
+<link href="../../module-2/unit-2-1/02-types-of-learning.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-ec1d5e74ab6dd16e56c9375019d7da10.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">AI &amp; ML Developer</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../setup.html"> 
+<span class="menu-text">Setup</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../module-1/index.html"> 
+<span class="menu-text">Module 1</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../module-2/index.html" aria-current="page"> 
+<span class="menu-text">Module 2</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../module-3/index.html"> 
+<span class="menu-text">Module 3</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../module-2/unit-2-1/index.html">2.1 Introduction to ML</a></li><li class="breadcrumb-item"><a href="../../module-2/unit-2-1/03-data-and-features.html">2.1.3 Data, features and the matrix X</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Module 2 overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../module-2/unit-2-1/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1 Introduction to ML</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/01-what-is-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.1 What is machine learning?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/02-types-of-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.2 Types of learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/03-data-and-features.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">2.1.3 Data, features and the matrix X</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/04-ml-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.4 The machine learning workflow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/05-data-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.5 Data preprocessing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#a-dataset-is-a-table" id="toc-a-dataset-is-a-table" class="nav-link active" data-scroll-target="#a-dataset-is-a-table">1. A dataset is a table</a></li>
+  <li><a href="#from-table-to-matrix" id="toc-from-table-to-matrix" class="nav-link" data-scroll-target="#from-table-to-matrix">2. From table to matrix</a>
+  <ul class="collapse">
+  <li><a href="#a-row-is-a-point-in-space" id="toc-a-row-is-a-point-in-space" class="nav-link" data-scroll-target="#a-row-is-a-point-in-space">A row is a point in space</a></li>
+  <li><a href="#distance-how-alike-are-two-rows" id="toc-distance-how-alike-are-two-rows" class="nav-link" data-scroll-target="#distance-how-alike-are-two-rows">Distance: how alike are two rows?</a></li>
+  </ul></li>
+  <li><a href="#not-all-data-starts-as-a-table" id="toc-not-all-data-starts-as-a-table" class="nav-link" data-scroll-target="#not-all-data-starts-as-a-table">3. Not all data starts as a table</a></li>
+  <li><a href="#know-your-task-and-your-data" id="toc-know-your-task-and-your-data" class="nav-link" data-scroll-target="#know-your-task-and-your-data">4. Know your task and your data</a>
+  <ul class="collapse">
+  <li><a href="#the-tools" id="toc-the-tools" class="nav-link" data-scroll-target="#the-tools">The tools</a></li>
+  </ul></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">✏️ Practice</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">❓ Check yourself</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../module-2/unit-2-1/index.html">2.1 Introduction to ML</a></li><li class="breadcrumb-item"><a href="../../module-2/unit-2-1/03-data-and-features.html">2.1.3 Data, features and the matrix X</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">2.1.3 Data, features and the matrix X</h1>
+<p class="subtitle lead">Samples and features · rows as vectors · distance · knowing your data</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="What you will learn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What you will learn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Identify the samples, features and target in any table</li>
+<li>Write a dataset as a matrix <span class="math inline">\(X\)</span> and a vector <span class="math inline">\(y\)</span>, and read their shapes</li>
+<li>Treat one row as a point in space, and measure the distance between two rows</li>
+<li>Ask the right questions about data before choosing an algorithm</li>
+</ol>
+</div>
+</div>
+<section id="a-dataset-is-a-table" class="level2">
+<h2 class="anchored" data-anchor-id="a-dataset-is-a-table">1. A dataset is a table</h2>
+<p><strong>Whatever you study (flowers, patients, payments), you first turn it into a table of numbers.</strong> Each row is one thing. Each column is one measured property.</p>
+<p>The table below is the <strong>Iris</strong> dataset, a classic: 150 iris flowers, four measurements for each, and the species of each flower.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../assets/images/iris-table.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The Iris table. Each row is a sample, each measurement column is a feature, and the last column is the target."><img src="../../assets/images/iris-table.png" class="img-fluid figure-img" style="width:75.0%" alt="Iris data table next to a photo of an iris flower with petal and sepal length and width marked. Rows are labelled samples, columns are labelled features, and the last column is labelled class label or target."></a></p>
+<figcaption>The Iris table. Each row is a sample, each measurement column is a feature, and the last column is the target.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Meaning</th>
+<th>Also called</th>
+<th>In Iris</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Sample</strong></td>
+<td>One row: one thing you measured</td>
+<td>instance, observation, data point</td>
+<td>One flower</td>
+</tr>
+<tr class="even">
+<td><strong>Feature</strong></td>
+<td>One column: one property</td>
+<td>attribute, dimension, variable</td>
+<td>Petal length</td>
+</tr>
+<tr class="odd">
+<td><strong>Target</strong></td>
+<td>The answer you want to predict</td>
+<td>label, class, output</td>
+<td>Species</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="🧠 Analogy: application forms in a school office">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>🧠 Analogy: application forms in a school office
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>The everyday thing.</strong> Every student fills in the same form: name, age, marks, address. The office stacks the forms. One extra line, “admitted: yes or no”, is filled in later by the principal.</p>
+<p><strong>The mapping.</strong> One form is a <strong>sample</strong>. Each line on it is a <strong>feature</strong>. The principal’s line is the <strong>target</strong>. The stack is the <strong>dataset</strong>.</p>
+<p><strong>Where it breaks down.</strong> A clerk understands what “address” means. A model sees only numbers, so every line has to be turned into a number first.</p>
+</div>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../assets/images/iris-species.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="The three species in the Iris dataset."><img src="../../assets/images/iris-species.png" class="img-fluid figure-img" style="width:65.0%" alt="Photographs of iris setosa, iris versicolor and iris virginica with petals and sepals marked."></a></p>
+<figcaption>The three species in the Iris dataset.</figcaption>
+</figure>
+</div>
+<p>Let us load it and look. Always look before you model.</p>
+<div id="181e1eb1" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_iris</span>
+<span id="cb1-2"><a href="#cb1-2"></a></span>
+<span id="cb1-3"><a href="#cb1-3"></a>iris <span class="op">=</span> load_iris(as_frame<span class="op">=</span><span class="va">True</span>)     <span class="co"># as_frame=True gives pandas tables</span></span>
+<span id="cb1-4"><a href="#cb1-4"></a>X <span class="op">=</span> iris.data                       <span class="co"># the features</span></span>
+<span id="cb1-5"><a href="#cb1-5"></a>y <span class="op">=</span> iris.target                     <span class="co"># the species, coded 0, 1, 2</span></span>
+<span id="cb1-6"><a href="#cb1-6"></a></span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="bu">print</span>(<span class="st">"X shape:"</span>, X.shape)          <span class="co"># (rows, columns)</span></span>
+<span id="cb1-8"><a href="#cb1-8"></a><span class="bu">print</span>(<span class="st">"y shape:"</span>, y.shape)</span>
+<span id="cb1-9"><a href="#cb1-9"></a><span class="bu">print</span>(<span class="st">"species:"</span>, <span class="bu">list</span>(iris.target_names))</span>
+<span id="cb1-10"><a href="#cb1-10"></a>X.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>X shape: (150, 4)
+y shape: (150,)
+species: [np.str_('setosa'), np.str_('versicolor'), np.str_('virginica')]</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">sepal length (cm)</th>
+<th data-quarto-table-cell-role="th">sepal width (cm)</th>
+<th data-quarto-table-cell-role="th">petal length (cm)</th>
+<th data-quarto-table-cell-role="th">petal width (cm)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>5.1</td>
+<td>3.5</td>
+<td>1.4</td>
+<td>0.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>4.9</td>
+<td>3.0</td>
+<td>1.4</td>
+<td>0.2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>4.7</td>
+<td>3.2</td>
+<td>1.3</td>
+<td>0.2</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><code>X.shape</code> is <code>(150, 4)</code>: 150 samples, 4 features. <strong>Checking the shape is the cheapest way to catch a mistake</strong>, so make it a habit.</p>
+</section>
+<section id="from-table-to-matrix" class="level2">
+<h2 class="anchored" data-anchor-id="from-table-to-matrix">2. From table to matrix</h2>
+<p>Remove the column names and the row numbers. What remains is a rectangle of numbers, which mathematics calls a <strong>matrix</strong>. We write it as a capital <span class="math inline">\(X\)</span>:</p>
+<p><span class="math display">\[
+X = \begin{bmatrix}
+x_{11} &amp; x_{12} &amp; \cdots &amp; x_{1p} \\
+x_{21} &amp; x_{22} &amp; \cdots &amp; x_{2p} \\
+\vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+x_{n1} &amp; x_{n2} &amp; \cdots &amp; x_{np}
+\end{bmatrix}
+\qquad
+\mathbf{y} = \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{bmatrix}
+\]</span></p>
+<ul>
+<li><span class="math inline">\(n\)</span> is the number of samples (rows) and <span class="math inline">\(p\)</span> is the number of features (columns).</li>
+<li><span class="math inline">\(x_{ij}\)</span> is the value in row <span class="math inline">\(i\)</span>, column <span class="math inline">\(j\)</span>. For example <span class="math inline">\(x_{23}\)</span> is the third feature of the second sample.</li>
+<li>One row, <span class="math inline">\(\mathbf{x}_i\)</span>, is a <strong>vector</strong>: an ordered list of numbers.</li>
+</ul>
+<p>Models never see “flower” or “customer”. They see <span class="math inline">\(X\)</span>, and they work by multiplying and adding its entries.</p>
+<section id="a-row-is-a-point-in-space" class="level3">
+<h3 class="anchored" data-anchor-id="a-row-is-a-point-in-space">A row is a point in space</h3>
+<p>With two features, a row such as <span class="math inline">\((5.1, 1.4)\)</span> is a point on graph paper. With three it is a point in a room. With thirty we cannot draw it, but <strong>the arithmetic is exactly the same</strong>. This is why the number of features is also called the number of <strong>dimensions</strong>.</p>
+<div id="cell-fig-iris-points" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb3-2"><a href="#cb3-2"></a></span>
+<span id="cb3-3"><a href="#cb3-3"></a>markers <span class="op">=</span> [<span class="st">"o"</span>, <span class="st">"^"</span>, <span class="st">"s"</span>]</span>
+<span id="cb3-4"><a href="#cb3-4"></a><span class="cf">for</span> k, name <span class="kw">in</span> <span class="bu">enumerate</span>(iris.target_names):</span>
+<span id="cb3-5"><a href="#cb3-5"></a>    rows <span class="op">=</span> X[y <span class="op">==</span> k]</span>
+<span id="cb3-6"><a href="#cb3-6"></a>    plt.scatter(</span>
+<span id="cb3-7"><a href="#cb3-7"></a>        rows[<span class="st">"petal length (cm)"</span>],</span>
+<span id="cb3-8"><a href="#cb3-8"></a>        rows[<span class="st">"petal width (cm)"</span>],</span>
+<span id="cb3-9"><a href="#cb3-9"></a>        marker<span class="op">=</span>markers[k],</span>
+<span id="cb3-10"><a href="#cb3-10"></a>        s<span class="op">=</span><span class="dv">30</span>,</span>
+<span id="cb3-11"><a href="#cb3-11"></a>        label<span class="op">=</span>name,</span>
+<span id="cb3-12"><a href="#cb3-12"></a>    )</span>
+<span id="cb3-13"><a href="#cb3-13"></a>plt.xlabel(<span class="st">"petal length (cm)"</span>)</span>
+<span id="cb3-14"><a href="#cb3-14"></a>plt.ylabel(<span class="st">"petal width (cm)"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15"></a>plt.legend(title<span class="op">=</span><span class="st">"species"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-iris-points" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Each flower is one point. Flowers of the same species sit near each other, which is exactly what a model can use.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iris-points-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="03-data-and-features_files/figure-html/fig-iris-points-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;1: Each flower is one point. Flowers of the same species sit near each other, which is exactly what a model can use."><img src="03-data-and-features_files/figure-html/fig-iris-points-output-1.png" alt="Each flower is one point. Flowers of the same species sit near each other, which is exactly what a model can use." width="591" height="358" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iris-points-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Each flower is one point. Flowers of the same species sit near each other, which is exactly what a model can use.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="distance-how-alike-are-two-rows" class="level3">
+<h3 class="anchored" data-anchor-id="distance-how-alike-are-two-rows">Distance: how alike are two rows?</h3>
+<p>If rows are points, then similar things are points that lie close together. The usual distance is the straight-line or <strong>Euclidean</strong> distance. For two rows <span class="math inline">\(\mathbf{a}\)</span> and <span class="math inline">\(\mathbf{b}\)</span>:</p>
+<p><span class="math display">\[d(\mathbf{a},\mathbf{b}) = \lVert \mathbf{a}-\mathbf{b}\rVert = \sqrt{(a_1-b_1)^2 + (a_2-b_2)^2 + \cdots + (a_p-b_p)^2}\]</span></p>
+<p>It is Pythagoras’ theorem with more terms: square each difference, add them, take the square root.</p>
+<div class="worked">
+<p><strong>Worked by hand.</strong> Flower A has petal length 1.4 and width 0.2. Flower B has 4.7 and 1.4.</p>
+<p><span class="math display">\[d = \sqrt{(1.4-4.7)^2 + (0.2-1.4)^2} = \sqrt{(-3.3)^2 + (-1.2)^2} = \sqrt{10.89+1.44} = \sqrt{12.33} \approx 3.51\]</span></p>
+<p>Flower C has 1.3 and 0.2. Its distance from A is <span class="math inline">\(\sqrt{0.01 + 0} = 0.1\)</span>. <strong>C is about 35 times closer to A than B is</strong>, so A and C are probably the same species. They are: both are setosa.</p>
+</div>
+<div id="58ea61e7" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-2"><a href="#cb4-2"></a></span>
+<span id="cb4-3"><a href="#cb4-3"></a>A <span class="op">=</span> np.array([<span class="fl">1.4</span>, <span class="fl">0.2</span>])</span>
+<span id="cb4-4"><a href="#cb4-4"></a>B <span class="op">=</span> np.array([<span class="fl">4.7</span>, <span class="fl">1.4</span>])</span>
+<span id="cb4-5"><a href="#cb4-5"></a>C <span class="op">=</span> np.array([<span class="fl">1.3</span>, <span class="fl">0.2</span>])</span>
+<span id="cb4-6"><a href="#cb4-6"></a></span>
+<span id="cb4-7"><a href="#cb4-7"></a><span class="bu">print</span>(<span class="st">"A to B:"</span>, <span class="bu">round</span>(np.linalg.norm(A <span class="op">-</span> B), <span class="dv">2</span>))</span>
+<span id="cb4-8"><a href="#cb4-8"></a><span class="bu">print</span>(<span class="st">"A to C:"</span>, <span class="bu">round</span>(np.linalg.norm(A <span class="op">-</span> C), <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>A to B: 3.51
+A to C: 0.1</code></pre>
+</div>
+</div>
+<p><code>np.linalg.norm</code> computes the length of a vector, which is the square root of the sum of squares. You will use distance again in SVMs, k-nearest neighbours and clustering.</p>
+</section>
+</section>
+<section id="not-all-data-starts-as-a-table" class="level2">
+<h2 class="anchored" data-anchor-id="not-all-data-starts-as-a-table">3. Not all data starts as a table</h2>
+<p>Text, images and sound must be turned into numbers first. This step is called <strong>feature extraction</strong>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../assets/images/types-of-data.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Three kinds of data, and the numbers each one becomes."><img src="../../assets/images/types-of-data.png" class="img-fluid figure-img" style="width:85.0%" alt="Structured table becomes a feature matrix; an image becomes a grid of pixel values; text becomes a sequence of number vectors; a time series is already numeric."></a></p>
+<figcaption>Three kinds of data, and the numbers each one becomes.</figcaption>
+</figure>
+</div>
+<ul>
+<li>An <strong>8 × 8 grey image</strong> is 64 numbers, one for each pixel. Unrolled, it is a row with 64 features.</li>
+<li>A <strong>message</strong> can become word counts: how often each word appears.</li>
+</ul>
+<div id="cell-fig-digit" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_digits</span>
+<span id="cb6-2"><a href="#cb6-2"></a></span>
+<span id="cb6-3"><a href="#cb6-3"></a>digit <span class="op">=</span> load_digits().images[<span class="dv">0</span>]</span>
+<span id="cb6-4"><a href="#cb6-4"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.2</span>))</span>
+<span id="cb6-5"><a href="#cb6-5"></a>ax[<span class="dv">0</span>].imshow(digit, cmap<span class="op">=</span><span class="st">"gray_r"</span>)</span>
+<span id="cb6-6"><a href="#cb6-6"></a>ax[<span class="dv">0</span>].set_title(<span class="st">"What you see"</span>)</span>
+<span id="cb6-7"><a href="#cb6-7"></a>ax[<span class="dv">1</span>].imshow(np.zeros((<span class="dv">8</span>, <span class="dv">8</span>)), cmap<span class="op">=</span><span class="st">"gray_r"</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb6-8"><a href="#cb6-8"></a>ax[<span class="dv">1</span>].set_title(<span class="st">"What the model sees"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9"></a><span class="cf">for</span> r <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>):</span>
+<span id="cb6-10"><a href="#cb6-10"></a>    <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>):</span>
+<span id="cb6-11"><a href="#cb6-11"></a>        ax[<span class="dv">1</span>].text(c, r, <span class="bu">int</span>(digit[r, c]), ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb6-12"><a href="#cb6-12"></a><span class="cf">for</span> a <span class="kw">in</span> ax:</span>
+<span id="cb6-13"><a href="#cb6-13"></a>    a.set_xticks([])</span>
+<span id="cb6-14"><a href="#cb6-14"></a>    a.set_yticks([])</span>
+<span id="cb6-15"><a href="#cb6-15"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-digit" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The same digit as a picture and as the numbers the model receives. Larger numbers are darker.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-digit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="03-data-and-features_files/figure-html/fig-digit-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;2: The same digit as a picture and as the numbers the model receives. Larger numbers are darker."><img src="03-data-and-features_files/figure-html/fig-digit-output-1.png" alt="The same digit as a picture and as the numbers the model receives. Larger numbers are darker." width="540" height="276" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-digit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The same digit as a picture and as the numbers the model receives. Larger numbers are darker.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="know-your-task-and-your-data" class="level2">
+<h2 class="anchored" data-anchor-id="know-your-task-and-your-data">4. Know your task and your data</h2>
+<p>Choosing an algorithm comes <em>after</em> these questions. Write the answers down before you start any project.</p>
+<ol type="1">
+<li><strong>What question am I answering, and can this data answer it?</strong> Shoe sizes will not predict exam marks, however clever the model is.</li>
+<li><strong>How do I phrase it as a machine learning problem?</strong> What is one sample? What is the target?</li>
+<li><strong>Do I have enough examples, and do they represent the cases I will meet later?</strong></li>
+<li><strong>Which features did I collect, and are they available at prediction time?</strong> A feature you learn only after the event is useless for prediction.</li>
+<li><strong>How will I measure success?</strong> Agree on a number before you see any results.</li>
+<li><strong>Where will the result be used, and what happens when it is wrong?</strong></li>
+</ol>
+<section id="the-tools" class="level3">
+<h3 class="anchored" data-anchor-id="the-tools">The tools</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Library</th>
+<th>Role in this module</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>scikit-learn</strong></td>
+<td>The algorithms. Every model has the same methods: <code>fit</code> to learn, <code>predict</code> to use, <code>score</code> to test</td>
+</tr>
+<tr class="even">
+<td><strong>NumPy</strong></td>
+<td>The arrays that hold <span class="math inline">\(X\)</span> and <span class="math inline">\(y\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>pandas</strong></td>
+<td>Tables with named columns, for loading and cleaning</td>
+</tr>
+<tr class="even">
+<td><strong>matplotlib</strong></td>
+<td>The plots</td>
+</tr>
+<tr class="odd">
+<td><strong>Jupyter Notebook or Colab</strong></td>
+<td>Where you write notes and run code together</td>
+</tr>
+</tbody>
+</table>
+<p>You will use scikit-learn for speed and reliability, but every algorithm in this module is also explained and computed by hand at least once, so that it never becomes a black box.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled" title="⚠️ Watch out: the target must not sit inside X">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>⚠️ Watch out: the target must not sit inside X
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the answer column is left among the features, the model will copy it and score almost perfectly. In real use the answer is unknown, and the model is worthless. <strong>A score that looks too good to be true usually means the target has leaked into <span class="math inline">\(X\)</span>.</strong> Check <code>X.columns</code> before every fit.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="practice" class="level2">
+<h2 class="anchored" data-anchor-id="practice">✏️ Practice</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="Tasks">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Tasks
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>A hospital table has 800 patients and these columns: age, blood pressure, sugar level, smoker (yes/no), has_diabetes (yes/no). You want to predict diabetes. What are <span class="math inline">\(n\)</span>, <span class="math inline">\(p\)</span>, the features and the target?</li>
+<li>Compute by hand the distance between <span class="math inline">\((2, 3, 6)\)</span> and <span class="math inline">\((0, 0, 0)\)</span>.</li>
+<li>Load <code>load_wine(as_frame=True)</code> from <code>sklearn.datasets</code>. Print its shape, and how many samples belong to each class.</li>
+<li>In the wine data, compare the largest value of <code>proline</code> with the largest value of <code>hue</code>. Which feature would dominate a distance calculation, and why is that a problem?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="Solutions">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solutions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> <span class="math inline">\(n = 800\)</span>. The target is <code>has_diabetes</code>. The other four columns are features, so <span class="math inline">\(p = 4\)</span>.</p>
+<p><strong>2.</strong> <span class="math inline">\(\sqrt{4 + 9 + 36} = \sqrt{49} = 7\)</span>.</p>
+<p><strong>3 and 4.</strong></p>
+<div id="834c7781" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_wine</span>
+<span id="cb7-2"><a href="#cb7-2"></a></span>
+<span id="cb7-3"><a href="#cb7-3"></a>wine <span class="op">=</span> load_wine(as_frame<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-4"><a href="#cb7-4"></a><span class="bu">print</span>(wine.data.shape)</span>
+<span id="cb7-5"><a href="#cb7-5"></a><span class="bu">print</span>(wine.target.value_counts().sort_index())</span>
+<span id="cb7-6"><a href="#cb7-6"></a><span class="bu">print</span>(wine.data[[<span class="st">"proline"</span>, <span class="st">"hue"</span>]].<span class="bu">max</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(178, 13)
+target
+0    59
+1    71
+2    48
+Name: count, dtype: int64
+proline    1680.00
+hue           1.71
+dtype: float64</code></pre>
+</div>
+</div>
+<p><code>proline</code> reaches 1680 while <code>hue</code> never passes 2. A difference of 100 in proline would swamp any possible difference in hue, so distance would effectively ignore hue. The cure is <strong>scaling</strong>, which you will meet in the next lesson.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">❓ Check yourself</h2>
+<p><strong>Q1.</strong> <code>X.shape</code> prints <code>(569, 30)</code>. This means</p>
+<ul>
+<li><ol type="a">
+<li>569 features and 30 samples</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>569 samples and 30 features</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>599 values in total</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>30 classes</li>
+</ol></li>
+</ul>
+<p><strong>Q2.</strong> An 8 × 8 grey image given to a scikit-learn model becomes</p>
+<ul>
+<li><ol type="a">
+<li>1 feature</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>8 features</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>16 features</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>64 features</li>
+</ol></li>
+</ul>
+<p><strong>Q3.</strong> Two rows that are close together in feature space are</p>
+<ul>
+<li><ol type="a">
+<li>always in the same class</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>similar in their measured features</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>duplicates</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>next to each other in the file</li>
+</ol></li>
+</ul>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="Answers">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>A1: (b).</strong> Shape is always (rows, columns), which is (samples, features).</p>
+<p><strong>A2: (d).</strong> Each of the <span class="math inline">\(8\times 8 = 64\)</span> pixels is one feature. Option (c) adds the sides instead of multiplying them.</p>
+<p><strong>A3: (b).</strong> Closeness means similar measurements. It often, but not always, means the same class: look at the boundary between versicolor and virginica in <a href="#fig-iris-points" class="quarto-xref">Figure&nbsp;1</a>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important no-icon callout-titled" title="Key takeaways">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key takeaways
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Rows are samples, columns are features, and the answer column is the target.</li>
+<li>A dataset is a matrix <span class="math inline">\(X\)</span> with <span class="math inline">\(n\)</span> rows and <span class="math inline">\(p\)</span> columns, plus a target vector <span class="math inline">\(\mathbf{y}\)</span>.</li>
+<li>One row is a point in <span class="math inline">\(p\)</span>-dimensional space. Similar samples are nearby points.</li>
+</ul>
+</div>
+</div>
+<div class="next-lesson">
+<p><strong>Next:</strong> how does a whole project run, from the first question to a model in daily use? <a href="../../module-2/unit-2-1/04-ml-workflow.html">2.1.4 The machine learning life cycle</a></p>
+</div>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tech4alltraining\.github\.io\/aiml-developer\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../module-2/unit-2-1/02-types-of-learning.html" class="pagination-link" aria-label="2.1.2 Types of learning">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">2.1.2 Types of learning</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../module-2/unit-2-1/04-ml-workflow.html" class="pagination-link" aria-label="2.1.4 The machine learning workflow">
+        <span class="nav-page-text">2.1.4 The machine learning workflow</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>AI/ML Developer: Fundamentals · ASAP Kerala · 120 hours</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with Quarto</p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2.1.5 Data preprocessing – AI &amp; ML Developer</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../module-2/unit-2-1/04-ml-workflow.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-ec1d5e74ab6dd16e56c9375019d7da10.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">AI &amp; ML Developer</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../setup.html"> 
+<span class="menu-text">Setup</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../module-1/index.html"> 
+<span class="menu-text">Module 1</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../module-2/index.html" aria-current="page"> 
+<span class="menu-text">Module 2</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../module-3/index.html"> 
+<span class="menu-text">Module 3</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../module-2/unit-2-1/index.html">2.1 Introduction to ML</a></li><li class="breadcrumb-item"><a href="../../module-2/unit-2-1/05-data-preprocessing.html">2.1.5 Data preprocessing</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Module 2 overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../module-2/unit-2-1/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1 Introduction to ML</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/01-what-is-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.1 What is machine learning?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/02-types-of-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.2 Types of learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/03-data-and-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.3 Data, features and the matrix X</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/04-ml-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.4 The machine learning workflow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/05-data-preprocessing.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">2.1.5 Data preprocessing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-preprocessing-is-and-why-it-is-needed" id="toc-what-preprocessing-is-and-why-it-is-needed" class="nav-link active" data-scroll-target="#what-preprocessing-is-and-why-it-is-needed">1. What preprocessing is, and why it is needed</a>
+  <ul class="collapse">
+  <li><a href="#the-order-of-the-steps" id="toc-the-order-of-the-steps" class="nav-link" data-scroll-target="#the-order-of-the-steps">The order of the steps</a></li>
+  </ul></li>
+  <li><a href="#a-first-look" id="toc-a-first-look" class="nav-link" data-scroll-target="#a-first-look">2. A first look</a></li>
+  <li><a href="#wrong-formats-and-spellings" id="toc-wrong-formats-and-spellings" class="nav-link" data-scroll-target="#wrong-formats-and-spellings">3. Wrong formats and spellings</a></li>
+  <li><a href="#duplicates" id="toc-duplicates" class="nav-link" data-scroll-target="#duplicates">4. Duplicates</a></li>
+  <li><a href="#impossible-values" id="toc-impossible-values" class="nav-link" data-scroll-target="#impossible-values">5. Impossible values</a></li>
+  <li><a href="#missing-values" id="toc-missing-values" class="nav-link" data-scroll-target="#missing-values">6. Missing values</a>
+  <ul class="collapse">
+  <li><a href="#way-1-drop-the-rows" id="toc-way-1-drop-the-rows" class="nav-link" data-scroll-target="#way-1-drop-the-rows">Way 1: drop the rows</a></li>
+  <li><a href="#way-2-fill-the-gap" id="toc-way-2-fill-the-gap" class="nav-link" data-scroll-target="#way-2-fill-the-gap">Way 2: fill the gap</a></li>
+  </ul></li>
+  <li><a href="#outliers" id="toc-outliers" class="nav-link" data-scroll-target="#outliers">7. Outliers</a>
+  <ul class="collapse">
+  <li><a href="#the-box-plot-and-the-iqr-rule" id="toc-the-box-plot-and-the-iqr-rule" class="nav-link" data-scroll-target="#the-box-plot-and-the-iqr-rule">The box plot and the IQR rule</a></li>
+  <li><a href="#what-to-do-with-an-outlier" id="toc-what-to-do-with-an-outlier" class="nav-link" data-scroll-target="#what-to-do-with-an-outlier">What to do with an outlier</a></li>
+  </ul></li>
+  <li><a href="#from-text-to-numbers" id="toc-from-text-to-numbers" class="nav-link" data-scroll-target="#from-text-to-numbers">8. From text to numbers</a>
+  <ul class="collapse">
+  <li><a href="#label-encoding" id="toc-label-encoding" class="nav-link" data-scroll-target="#label-encoding">Label encoding</a></li>
+  <li><a href="#one-hot-and-dummy-encoding" id="toc-one-hot-and-dummy-encoding" class="nav-link" data-scroll-target="#one-hot-and-dummy-encoding">One-hot and dummy encoding</a></li>
+  </ul></li>
+  <li><a href="#splitting-the-data" id="toc-splitting-the-data" class="nav-link" data-scroll-target="#splitting-the-data">9. Splitting the data</a></li>
+  <li><a href="#scaling" id="toc-scaling" class="nav-link" data-scroll-target="#scaling">10. Scaling</a>
+  <ul class="collapse">
+  <li><a href="#min-max-scaling" id="toc-min-max-scaling" class="nav-link" data-scroll-target="#min-max-scaling">Min-max scaling</a></li>
+  <li><a href="#standardisation" id="toc-standardisation" class="nav-link" data-scroll-target="#standardisation">Standardisation</a></li>
+  <li><a href="#learn-from-the-training-rows-only" id="toc-learn-from-the-training-rows-only" class="nav-link" data-scroll-target="#learn-from-the-training-rows-only">Learn from the training rows only</a></li>
+  </ul></li>
+  <li><a href="#everything-in-one-pipeline" id="toc-everything-in-one-pipeline" class="nav-link" data-scroll-target="#everything-in-one-pipeline">11. Everything in one pipeline</a></li>
+  <li><a href="#pictures-and-texts" id="toc-pictures-and-texts" class="nav-link" data-scroll-target="#pictures-and-texts">12. Pictures and texts</a></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">✏️ Practice</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">❓ Check yourself</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../module-2/unit-2-1/index.html">2.1 Introduction to ML</a></li><li class="breadcrumb-item"><a href="../../module-2/unit-2-1/05-data-preprocessing.html">2.1.5 Data preprocessing</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">2.1.5 Data preprocessing</h1>
+<p class="subtitle lead">Repair, encode, split and scale: from a messy table to numbers a model can use</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="What you will learn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What you will learn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Recognise the usual faults of raw data, and say what each one does to a model</li>
+<li>Repair wrong formats, duplicates, impossible values, missing values and outliers with pandas</li>
+<li>Turn text into numbers without inventing an order</li>
+<li>Split data in three ways, and choose the right one</li>
+<li>Scale by hand and in code, with min-max scaling and standardisation</li>
+<li>Put all the steps into one pipeline, so that nothing leaks from the test set</li>
+</ol>
+</div>
+</div>
+<section id="what-preprocessing-is-and-why-it-is-needed" class="level2">
+<h2 class="anchored" data-anchor-id="what-preprocessing-is-and-why-it-is-needed">1. What preprocessing is, and why it is needed</h2>
+<p><strong>Data preprocessing means repairing raw data and turning them into a complete table of comparable numbers.</strong> An algorithm multiplies and adds. It cannot multiply an empty cell, it cannot add the word “Diesel”, and it believes every number you give it, even an age of 160.</p>
+<p>Here is a table as it often arrives. How many faults can you find before you read the explanation?</p>
+<div id="cell-fig-messy" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-2"><a href="#cb1-2"></a></span>
+<span id="cb1-3"><a href="#cb1-3"></a>head <span class="op">=</span> [<span class="st">"customer"</span>, <span class="st">"town"</span>, <span class="st">"ordered on"</span>, <span class="st">"pieces"</span>, <span class="st">"age"</span>, <span class="st">"paid (Rs)"</span>]</span>
+<span id="cb1-4"><a href="#cb1-4"></a>rows <span class="op">=</span> [</span>
+<span id="cb1-5"><a href="#cb1-5"></a>    [<span class="st">"Meera"</span>, <span class="st">"Kochi"</span>, <span class="st">"02-05-2024"</span>, <span class="st">"4"</span>, <span class="st">"34"</span>, <span class="st">"1,200"</span>],</span>
+<span id="cb1-6"><a href="#cb1-6"></a>    [<span class="st">"Arun"</span>, <span class="st">"Kochii"</span>, <span class="st">"2 May 24"</span>, <span class="st">"4O"</span>, <span class="st">"41"</span>, <span class="st">"12,000"</span>],</span>
+<span id="cb1-7"><a href="#cb1-7"></a>    [<span class="st">"Meera"</span>, <span class="st">"Kochi"</span>, <span class="st">"02-05-2024"</span>, <span class="st">"4"</span>, <span class="st">"34"</span>, <span class="st">"1,200"</span>],</span>
+<span id="cb1-8"><a href="#cb1-8"></a>    [<span class="st">"Fathima"</span>, <span class="st">"Kannur"</span>, <span class="st">"03-05-2024"</span>, <span class="st">"2"</span>, <span class="st">"160"</span>, <span class="st">""</span>],</span>
+<span id="cb1-9"><a href="#cb1-9"></a>    [<span class="st">"Joseph"</span>, <span class="st">"Kollam"</span>, <span class="st">"03-05-2024"</span>, <span class="st">"3"</span>, <span class="st">"29"</span>, <span class="st">"9,00,000"</span>],</span>
+<span id="cb1-10"><a href="#cb1-10"></a>]</span>
+<span id="cb1-11"><a href="#cb1-11"></a>fault <span class="op">=</span> {</span>
+<span id="cb1-12"><a href="#cb1-12"></a>    (<span class="dv">1</span>, <span class="dv">1</span>): (<span class="st">"spelling"</span>, <span class="st">"#D9E8FB"</span>),</span>
+<span id="cb1-13"><a href="#cb1-13"></a>    (<span class="dv">1</span>, <span class="dv">2</span>): (<span class="st">"other format"</span>, <span class="st">"#D9E8FB"</span>),</span>
+<span id="cb1-14"><a href="#cb1-14"></a>    (<span class="dv">1</span>, <span class="dv">3</span>): (<span class="st">"letter O, not zero"</span>, <span class="st">"#D9E8FB"</span>),</span>
+<span id="cb1-15"><a href="#cb1-15"></a>    (<span class="dv">2</span>, <span class="dv">0</span>): (<span class="st">"duplicate row"</span>, <span class="st">"#E4D9F5"</span>),</span>
+<span id="cb1-16"><a href="#cb1-16"></a>    (<span class="dv">3</span>, <span class="dv">4</span>): (<span class="st">"impossible"</span>, <span class="st">"#FAD4D4"</span>),</span>
+<span id="cb1-17"><a href="#cb1-17"></a>    (<span class="dv">3</span>, <span class="dv">5</span>): (<span class="st">"missing"</span>, <span class="st">"#FEE2C2"</span>),</span>
+<span id="cb1-18"><a href="#cb1-18"></a>    (<span class="dv">4</span>, <span class="dv">5</span>): (<span class="st">"outlier"</span>, <span class="st">"#DDEFB8"</span>),</span>
+<span id="cb1-19"><a href="#cb1-19"></a>}</span>
+<span id="cb1-20"><a href="#cb1-20"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="fl">3.6</span>))</span>
+<span id="cb1-21"><a href="#cb1-21"></a><span class="cf">for</span> j, h <span class="kw">in</span> <span class="bu">enumerate</span>(head):</span>
+<span id="cb1-22"><a href="#cb1-22"></a>    ax.add_patch(plt.Rectangle((j, <span class="dv">5</span>), <span class="dv">1</span>, <span class="fl">0.7</span>, fc<span class="op">=</span><span class="st">"#001F46"</span>, ec<span class="op">=</span><span class="st">"white"</span>))</span>
+<span id="cb1-23"><a href="#cb1-23"></a>    ax.text(j <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">5.35</span>, h, color<span class="op">=</span><span class="st">"white"</span>, weight<span class="op">=</span><span class="st">"bold"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb1-24"><a href="#cb1-24"></a><span class="cf">for</span> i, r <span class="kw">in</span> <span class="bu">enumerate</span>(rows):</span>
+<span id="cb1-25"><a href="#cb1-25"></a>    <span class="cf">for</span> j, v <span class="kw">in</span> <span class="bu">enumerate</span>(r):</span>
+<span id="cb1-26"><a href="#cb1-26"></a>        key <span class="op">=</span> (i, j) <span class="cf">if</span> i <span class="op">!=</span> <span class="dv">2</span> <span class="cf">else</span> (<span class="dv">2</span>, <span class="dv">0</span>)</span>
+<span id="cb1-27"><a href="#cb1-27"></a>        note, colour <span class="op">=</span> fault.get(key, (<span class="st">""</span>, <span class="st">"#F6F8FB"</span>))</span>
+<span id="cb1-28"><a href="#cb1-28"></a>        ax.add_patch(plt.Rectangle((j, <span class="dv">4</span> <span class="op">-</span> i), <span class="dv">1</span>, <span class="dv">1</span>, fc<span class="op">=</span>colour, ec<span class="op">=</span><span class="st">"white"</span>, lw<span class="op">=</span><span class="fl">1.5</span>))</span>
+<span id="cb1-29"><a href="#cb1-29"></a>        show <span class="op">=</span> note <span class="cf">if</span> (i, j) <span class="kw">in</span> fault <span class="cf">else</span> <span class="st">""</span></span>
+<span id="cb1-30"><a href="#cb1-30"></a>        ax.text(j <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">4.5</span> <span class="op">-</span> i <span class="op">+</span> (<span class="fl">0.17</span> <span class="cf">if</span> show <span class="cf">else</span> <span class="dv">0</span>), v, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
+<span id="cb1-31"><a href="#cb1-31"></a>        ax.text(j <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">4.5</span> <span class="op">-</span> i <span class="op">-</span> <span class="fl">0.24</span>, show, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">8</span>, color<span class="op">=</span><span class="st">"#8E2B2B"</span>, style<span class="op">=</span><span class="st">"italic"</span>)</span>
+<span id="cb1-32"><a href="#cb1-32"></a>ax.set_xlim(<span class="dv">0</span>, <span class="dv">6</span>)</span>
+<span id="cb1-33"><a href="#cb1-33"></a>ax.set_ylim(<span class="dv">0</span>, <span class="fl">5.75</span>)</span>
+<span id="cb1-34"><a href="#cb1-34"></a>ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb1-35"><a href="#cb1-35"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-messy" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Seven faults in five rows. None of them causes an error message when the file is opened.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-messy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-data-preprocessing_files/figure-html/fig-messy-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Seven faults in five rows. None of them causes an error message when the file is opened."><img src="05-data-preprocessing_files/figure-html/fig-messy-output-1.png" alt="Seven faults in five rows. None of them causes an error message when the file is opened." width="674" height="285" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-messy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Seven faults in five rows. None of them causes an error message when the file is opened.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fault</th>
+<th>Example</th>
+<th>What it does to a model</th>
+<th>Usual remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Wrong format</strong></td>
+<td><code>4O</code> with a letter O, <code>1248 CC</code>, <code>2 May 24</code> next to <code>02-05-2024</code></td>
+<td>The whole column becomes text</td>
+<td>Convert to numbers and dates</td>
+</tr>
+<tr class="even">
+<td><strong>Inconsistent names</strong></td>
+<td><code>Kochi</code>, <code>Kochii</code>, <code>kochi</code></td>
+<td>One town becomes three</td>
+<td>One spelling for each value</td>
+</tr>
+<tr class="odd">
+<td><strong>Duplicate rows</strong></td>
+<td>The same order twice</td>
+<td>Counts twice in training, and can sit in training and test at once</td>
+<td>Remove the copies</td>
+</tr>
+<tr class="even">
+<td><strong>Impossible values</strong></td>
+<td>Age 160, −5 km</td>
+<td>Pulls averages and weights</td>
+<td>Mark as missing</td>
+</tr>
+<tr class="odd">
+<td><strong>Missing values</strong></td>
+<td>An empty cell</td>
+<td>Most algorithms stop with an error</td>
+<td>Fill the gap or drop the row</td>
+</tr>
+<tr class="even">
+<td><strong>Outliers</strong></td>
+<td>₹9,00,000 among bills of ₹1,200</td>
+<td>Dominates averages and distances</td>
+<td>Check, then keep, limit or remove</td>
+</tr>
+<tr class="odd">
+<td><strong>Text</strong></td>
+<td><code>Diesel</code>, <code>Petrol</code></td>
+<td>Cannot be multiplied</td>
+<td>Encode as numbers</td>
+</tr>
+<tr class="even">
+<td><strong>Different scales</strong></td>
+<td>Age 20 to 60, salary up to 1,00,000</td>
+<td>The large numbers decide everything</td>
+<td>Scale</td>
+</tr>
+</tbody>
+</table>
+<p>What you gain is a more accurate model, a faster training, and predictions you can rely on. The saying in the trade is <strong>garbage in, garbage out</strong>.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="🧠 Analogy: doing the accounts from a shoebox of bills">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>🧠 Analogy: doing the accounts from a shoebox of bills
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>The everyday thing.</strong> At the end of the year you empty a box of bills on the table. Some are there twice, some are smudged, one is in dollars, and one says ₹90,000 for a cup of tea. You sort all this out <em>before</em> you add anything up.</p>
+<p><strong>The mapping.</strong> Bills are <strong>rows</strong>. Copies are <strong>duplicates</strong>, smudged amounts are <strong>missing values</strong>, the bill in dollars has a different <strong>scale</strong>, and the expensive tea is an <strong>outlier</strong>.</p>
+<p><strong>Where it breaks down.</strong> You notice that tea cannot cost ₹90,000. An algorithm does not. It adds up whatever is there, without any warning.</p>
+</div>
+</div>
+<section id="the-order-of-the-steps" class="level3">
+<h3 class="anchored" data-anchor-id="the-order-of-the-steps">The order of the steps</h3>
+<div id="cell-fig-order" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>steps <span class="op">=</span> [<span class="st">"look"</span>, <span class="st">"formats"</span>, <span class="st">"duplicates"</span>, <span class="st">"impossible</span><span class="ch">\n</span><span class="st">values"</span>, <span class="st">"missing</span><span class="ch">\n</span><span class="st">values"</span>, <span class="st">"outliers"</span>, <span class="st">"encode"</span>, <span class="st">"SPLIT"</span>, <span class="st">"scale"</span>, <span class="st">"model"</span>]</span>
+<span id="cb2-2"><a href="#cb2-2"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">1.5</span>))</span>
+<span id="cb2-3"><a href="#cb2-3"></a><span class="cf">for</span> i, s <span class="kw">in</span> <span class="bu">enumerate</span>(steps):</span>
+<span id="cb2-4"><a href="#cb2-4"></a>    colour, ink <span class="op">=</span> (<span class="st">"#F28C28"</span>, <span class="st">"#001F46"</span>) <span class="cf">if</span> s <span class="op">==</span> <span class="st">"SPLIT"</span> <span class="cf">else</span> (<span class="st">"#004FB4"</span>, <span class="st">"white"</span>) <span class="cf">if</span> i <span class="op">&gt;</span> <span class="dv">7</span> <span class="cf">else</span> (<span class="st">"#E8F0FB"</span>, <span class="st">"#001F46"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5"></a>    ax.add_patch(plt.Polygon([(i, <span class="dv">0</span>), (i <span class="op">+</span> <span class="fl">0.82</span>, <span class="dv">0</span>), (i <span class="op">+</span> <span class="fl">0.98</span>, <span class="fl">0.5</span>), (i <span class="op">+</span> <span class="fl">0.82</span>, <span class="dv">1</span>), (i, <span class="dv">1</span>), (i <span class="op">+</span> <span class="fl">0.16</span>, <span class="fl">0.5</span>)], fc<span class="op">=</span>colour, ec<span class="op">=</span><span class="st">"none"</span>))</span>
+<span id="cb2-6"><a href="#cb2-6"></a>    ax.text(i <span class="op">+</span> <span class="fl">0.53</span>, <span class="fl">0.5</span>, s, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">8</span>, color<span class="op">=</span>ink, weight<span class="op">=</span><span class="st">"bold"</span> <span class="cf">if</span> s <span class="op">==</span> <span class="st">"SPLIT"</span> <span class="cf">else</span> <span class="st">"normal"</span>)</span>
+<span id="cb2-7"><a href="#cb2-7"></a>ax.set_xlim(<span class="op">-</span><span class="fl">0.05</span>, <span class="fl">10.05</span>)</span>
+<span id="cb2-8"><a href="#cb2-8"></a>ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-order" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The order matters. Everything to the right of the split learns from the training rows only.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-order-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-data-preprocessing_files/figure-html/fig-order-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: The order matters. Everything to the right of the split learns from the training rows only."><img src="05-data-preprocessing_files/figure-html/fig-order-output-1.png" alt="The order matters. Everything to the right of the split learns from the training rows only." width="689" height="130" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-order-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The order matters. Everything to the right of the split learns from the training rows only.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Three reasons for this order:</p>
+<ul>
+<li><strong>Formats before duplicates.</strong> <code>Kochi</code> and <code>kochi</code> are the same town, but the computer finds the copy only after the spelling is repaired.</li>
+<li><strong>Impossible values before missing values.</strong> An age of 160 becomes a gap first. Otherwise it would take part in the average that fills the other gaps.</li>
+<li><strong>The split before scaling.</strong> The test set must not influence anything the model learns. Section 11 shows how to do this strictly for <em>every</em> step that learns something from the data, filling gaps included.</li>
+</ul>
+</section>
+</section>
+<section id="a-first-look" class="level2">
+<h2 class="anchored" data-anchor-id="a-first-look">2. A first look</h2>
+<p>The table below describes customers of a shop: country, age, salary, and whether they bought the product. It has only 12 rows, so you can check every step by eye.</p>
+<div id="4c7d28f9" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-2"><a href="#cb3-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb3-3"><a href="#cb3-3"></a></span>
+<span id="cb3-4"><a href="#cb3-4"></a>df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb3-5"><a href="#cb3-5"></a>    <span class="st">"Country"</span>:   [<span class="st">"France"</span>, <span class="st">"Spain"</span>, <span class="va">None</span>, <span class="st">"Spain"</span>, <span class="st">"Germany"</span>, <span class="st">"France"</span>,</span>
+<span id="cb3-6"><a href="#cb3-6"></a>                  <span class="st">"Spain"</span>, <span class="st">"France"</span>, <span class="st">"Germany"</span>, <span class="st">"France"</span>, <span class="st">"Germany"</span>, <span class="st">"Spain"</span>],</span>
+<span id="cb3-7"><a href="#cb3-7"></a>    <span class="st">"Age"</span>:       [<span class="dv">44</span>, <span class="dv">27</span>, <span class="dv">30</span>, <span class="dv">38</span>, <span class="dv">40</span>, <span class="dv">35</span>, np.nan, <span class="dv">48</span>, <span class="dv">50</span>, <span class="dv">37</span>, <span class="dv">50</span>, <span class="dv">50</span>],</span>
+<span id="cb3-8"><a href="#cb3-8"></a>    <span class="st">"Salary"</span>:    [<span class="dv">72000</span>, <span class="dv">48000</span>, <span class="dv">54000</span>, <span class="dv">61000</span>, np.nan, <span class="dv">58000</span>,</span>
+<span id="cb3-9"><a href="#cb3-9"></a>                  <span class="dv">52000</span>, <span class="dv">79000</span>, <span class="dv">83000</span>, <span class="dv">67000</span>, <span class="dv">83000</span>, <span class="dv">1500000</span>],</span>
+<span id="cb3-10"><a href="#cb3-10"></a>    <span class="st">"Purchased"</span>: [<span class="st">"No"</span>, <span class="st">"Yes"</span>, <span class="st">"No"</span>, <span class="st">"No"</span>, <span class="st">"Yes"</span>, <span class="st">"Yes"</span>,</span>
+<span id="cb3-11"><a href="#cb3-11"></a>                  <span class="st">"No"</span>, <span class="st">"Yes"</span>, <span class="st">"No"</span>, <span class="st">"Yes"</span>, <span class="st">"No"</span>, <span class="st">"No"</span>],</span>
+<span id="cb3-12"><a href="#cb3-12"></a>})</span>
+<span id="cb3-13"><a href="#cb3-13"></a>df</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Country</th>
+<th data-quarto-table-cell-role="th">Age</th>
+<th data-quarto-table-cell-role="th">Salary</th>
+<th data-quarto-table-cell-role="th">Purchased</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>France</td>
+<td>44.0</td>
+<td>72000.0</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Spain</td>
+<td>27.0</td>
+<td>48000.0</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>NaN</td>
+<td>30.0</td>
+<td>54000.0</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Spain</td>
+<td>38.0</td>
+<td>61000.0</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Germany</td>
+<td>40.0</td>
+<td>NaN</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>France</td>
+<td>35.0</td>
+<td>58000.0</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>Spain</td>
+<td>NaN</td>
+<td>52000.0</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>France</td>
+<td>48.0</td>
+<td>79000.0</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>Germany</td>
+<td>50.0</td>
+<td>83000.0</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>France</td>
+<td>37.0</td>
+<td>67000.0</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">10</th>
+<td>Germany</td>
+<td>50.0</td>
+<td>83000.0</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">11</th>
+<td>Spain</td>
+<td>50.0</td>
+<td>1500000.0</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Usually a table comes from a file or from the web. The same table is on the internet, and one line loads it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"https://raw.githubusercontent.com/tech4alltraining/aiml/refs/heads/main/datasets/prepreprocessing/pre_data.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>With a real table of thousands of rows you cannot look at everything. Four commands give you the overview:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>df.head()</code> and <code>df.tail()</code></td>
+<td>The first and the last five rows: does it look as expected?</td>
+</tr>
+<tr class="even">
+<td><code>df.info()</code></td>
+<td>The type of each column, and how many values are present</td>
+</tr>
+<tr class="odd">
+<td><code>df.describe(include="all")</code></td>
+<td>Count, mean, spread, smallest and largest value</td>
+</tr>
+<tr class="even">
+<td><code>df.isna().sum()</code></td>
+<td>The number of missing values in each column</td>
+</tr>
+</tbody>
+</table>
+<div id="b0a4d5b7" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>df.info()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;class 'pandas.DataFrame'&gt;
+RangeIndex: 12 entries, 0 to 11
+Data columns (total 4 columns):
+ #   Column     Non-Null Count  Dtype  
+---  ------     --------------  -----  
+ 0   Country    11 non-null     str    
+ 1   Age        11 non-null     float64
+ 2   Salary     11 non-null     float64
+ 3   Purchased  12 non-null     str    
+dtypes: float64(2), str(2)
+memory usage: 516.0 bytes</code></pre>
+</div>
+</div>
+<p>12 rows, but only 11 values in three of the columns: there are gaps. Now the numbers:</p>
+<div id="ec3720ee" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Country</th>
+<th data-quarto-table-cell-role="th">Age</th>
+<th data-quarto-table-cell-role="th">Salary</th>
+<th data-quarto-table-cell-role="th">Purchased</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">count</th>
+<td>11</td>
+<td>11.0</td>
+<td>11.0</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">unique</th>
+<td>3</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">top</th>
+<td>France</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">freq</th>
+<td>4</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">mean</th>
+<td>NaN</td>
+<td>40.8</td>
+<td>196090.9</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">std</th>
+<td>NaN</td>
+<td>8.2</td>
+<td>432635.3</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">min</th>
+<td>NaN</td>
+<td>27.0</td>
+<td>48000.0</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">25%</th>
+<td>NaN</td>
+<td>36.0</td>
+<td>56000.0</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">50%</th>
+<td>NaN</td>
+<td>40.0</td>
+<td>67000.0</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">75%</th>
+<td>NaN</td>
+<td>49.0</td>
+<td>81000.0</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">max</th>
+<td>NaN</td>
+<td>50.0</td>
+<td>1500000.0</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>Learn to read this table with suspicion.</strong> The mean salary is 196,091, but the median (the row <code>50%</code>) is 67,000. When the two are so far apart, a few extreme values are pulling the mean. The largest salary is 1,500,000. We will return to it.</p>
+<div class="worked">
+<p><strong>Worked by hand: four ways to describe a column.</strong> The values are 1, 3, 4, 6, 6, 7, 8.</p>
+<ul>
+<li><strong>Mean</strong>: the sum divided by the count. <span class="math inline">\(35/7 = 5\)</span>.</li>
+<li><strong>Median</strong>: the value in the middle when they are sorted. The fourth of seven is <span class="math inline">\(6\)</span>.</li>
+<li><strong>Mode</strong>: the most frequent value, <span class="math inline">\(6\)</span>.</li>
+<li><strong>Range</strong>: the largest minus the smallest, <span class="math inline">\(8-1=7\)</span>.</li>
+</ul>
+<p>Now replace the 8 by 800. The mean jumps to <span class="math inline">\(827/7=118\)</span>. <strong>The median is still 6.</strong></p>
+</div>
+</section>
+<section id="wrong-formats-and-spellings" class="level2">
+<h2 class="anchored" data-anchor-id="wrong-formats-and-spellings">3. Wrong formats and spellings</h2>
+<p>Our shop table has no such fault, so here is a small table of used cars that is full of them:</p>
+<div id="ccdaf2df" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>cars <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb8-2"><a href="#cb8-2"></a>    <span class="st">"model"</span>:  [<span class="st">"Swift"</span>, <span class="st">"i20"</span>, <span class="st">"Nexon"</span>, <span class="st">"Swift"</span>, <span class="st">"i20"</span>, <span class="st">"Alto"</span>],</span>
+<span id="cb8-3"><a href="#cb8-3"></a>    <span class="st">"fuel"</span>:   [<span class="st">"Diesel"</span>, <span class="st">"petrol"</span>, <span class="st">"Petrol "</span>, <span class="st">"DIESEL"</span>, <span class="st">"Petrol"</span>, <span class="st">"Petorl"</span>],</span>
+<span id="cb8-4"><a href="#cb8-4"></a>    <span class="st">"engine"</span>: [<span class="st">"1248 CC"</span>, <span class="st">"1197 CC"</span>, <span class="st">"1199 CC"</span>, <span class="st">"1248 CC"</span>, <span class="st">"1197 CC"</span>, <span class="st">"796 CC"</span>],</span>
+<span id="cb8-5"><a href="#cb8-5"></a>    <span class="st">"km"</span>:     [<span class="st">"145,000"</span>, <span class="st">"4O000"</span>, <span class="st">"27,000"</span>, <span class="st">"-5"</span>, <span class="st">"4O000"</span>, <span class="st">"120,000"</span>],</span>
+<span id="cb8-6"><a href="#cb8-6"></a>    <span class="st">"sold"</span>:   [<span class="st">"25-12-2023"</span>, <span class="st">"05 Dec 2023"</span>, <span class="st">"25 Dec 23"</span>, <span class="st">"7-12-2023"</span>, <span class="st">"5-12-2023"</span>, <span class="st">"1 Dec 2023"</span>],</span>
+<span id="cb8-7"><a href="#cb8-7"></a>})</span>
+<span id="cb8-8"><a href="#cb8-8"></a><span class="bu">print</span>(cars[<span class="st">"fuel"</span>].value_counts())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>fuel
+Diesel     1
+petrol     1
+Petrol     1
+DIESEL     1
+Petrol     1
+Petorl     1
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<p>Two kinds of fuel became six, because the computer compares letter by letter. Two of the lines even look the same: one of them has a space at the end. Repair one column at a time:</p>
+<div id="9a2dc5e6" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a><span class="co"># text: remove spaces at the ends, use one style of capital letters, repair typing errors</span></span>
+<span id="cb10-2"><a href="#cb10-2"></a>cars[<span class="st">"fuel"</span>] <span class="op">=</span> cars[<span class="st">"fuel"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.capitalize().replace({<span class="st">"Petorl"</span>: <span class="st">"Petrol"</span>})</span>
+<span id="cb10-3"><a href="#cb10-3"></a></span>
+<span id="cb10-4"><a href="#cb10-4"></a><span class="co"># number with a unit: take the unit away, then convert</span></span>
+<span id="cb10-5"><a href="#cb10-5"></a>cars[<span class="st">"engine"</span>] <span class="op">=</span> cars[<span class="st">"engine"</span>].<span class="bu">str</span>.replace(<span class="st">" CC"</span>, <span class="st">""</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb10-6"><a href="#cb10-6"></a></span>
+<span id="cb10-7"><a href="#cb10-7"></a><span class="co"># number with commas and a letter O in place of a zero</span></span>
+<span id="cb10-8"><a href="#cb10-8"></a>cars[<span class="st">"km"</span>] <span class="op">=</span> cars[<span class="st">"km"</span>].<span class="bu">str</span>.replace(<span class="st">","</span>, <span class="st">""</span>).<span class="bu">str</span>.replace(<span class="st">"O"</span>, <span class="st">"0"</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb10-9"><a href="#cb10-9"></a></span>
+<span id="cb10-10"><a href="#cb10-10"></a><span class="co"># dates in several styles: tell pandas that the day comes first</span></span>
+<span id="cb10-11"><a href="#cb10-11"></a>cars[<span class="st">"sold"</span>] <span class="op">=</span> pd.to_datetime(cars[<span class="st">"sold"</span>], <span class="bu">format</span><span class="op">=</span><span class="st">"mixed"</span>, dayfirst<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-12"><a href="#cb10-12"></a>cars</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">model</th>
+<th data-quarto-table-cell-role="th">fuel</th>
+<th data-quarto-table-cell-role="th">engine</th>
+<th data-quarto-table-cell-role="th">km</th>
+<th data-quarto-table-cell-role="th">sold</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Swift</td>
+<td>Diesel</td>
+<td>1248</td>
+<td>145000</td>
+<td>2023-12-25</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>i20</td>
+<td>Petrol</td>
+<td>1197</td>
+<td>40000</td>
+<td>2023-12-05</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Nexon</td>
+<td>Petrol</td>
+<td>1199</td>
+<td>27000</td>
+<td>2023-12-25</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Swift</td>
+<td>Diesel</td>
+<td>1248</td>
+<td>-5</td>
+<td>2023-12-07</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>i20</td>
+<td>Petrol</td>
+<td>1197</td>
+<td>40000</td>
+<td>2023-12-05</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>Alto</td>
+<td>Petrol</td>
+<td>796</td>
+<td>120000</td>
+<td>2023-12-01</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>How do you find the faulty cells in a long column? Let pandas try to convert, and ask it to write <code>NaN</code> (“not a number”) wherever it fails:</p>
+<div id="b3a88749" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>column <span class="op">=</span> pd.Series([<span class="st">"145000"</span>, <span class="st">"4O000"</span>, <span class="st">"27000"</span>])</span>
+<span id="cb11-2"><a href="#cb11-2"></a>numbers <span class="op">=</span> pd.to_numeric(column, errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3"></a><span class="bu">print</span>(<span class="st">"cannot be converted:"</span>, column[numbers.isna()].tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>cannot be converted: ['4O000']</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled" title="⚠️ Watch out: 5-12 is not the same day everywhere">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>⚠️ Watch out: 5-12 is not the same day everywhere
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In India <code>5-12-2023</code> is the 5th of December. American programs, and pandas without <code>dayfirst=True</code>, read it as the 12th of May. <strong>There is no error message, only wrong dates.</strong> Always check a few dates by eye.</p>
+</div>
+</div>
+</section>
+<section id="duplicates" class="level2">
+<h2 class="anchored" data-anchor-id="duplicates">4. Duplicates</h2>
+<p><strong>A duplicate is a row that repeats another row completely.</strong> It often appears when two files are joined, or when somebody presses “save” twice. A copy counts twice in the training. Worse, one copy can land in the training set and the other in the test set, and then the test contains a question whose answer the model has already seen.</p>
+<div id="9f1189ec" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a><span class="bu">print</span>(<span class="st">"duplicates among the customers:"</span>, df.duplicated().<span class="bu">sum</span>())</span>
+<span id="cb13-2"><a href="#cb13-2"></a><span class="bu">print</span>(df[df.duplicated(keep<span class="op">=</span><span class="va">False</span>)])          <span class="co"># keep=False shows both copies</span></span>
+<span id="cb13-3"><a href="#cb13-3"></a></span>
+<span id="cb13-4"><a href="#cb13-4"></a>df <span class="op">=</span> df.drop_duplicates()</span>
+<span id="cb13-5"><a href="#cb13-5"></a><span class="bu">print</span>(<span class="st">"rows left:"</span>, <span class="bu">len</span>(df))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>duplicates among the customers: 1
+    Country   Age   Salary Purchased
+8   Germany  50.0  83000.0        No
+10  Germany  50.0  83000.0        No
+rows left: 11</code></pre>
+</div>
+</div>
+<p>Rows 8 and 10 were identical, and row 10 is gone. The cars show why formats come first. Rows 1 and 4 are the same car, but they were written differently, so the copy is found only now:</p>
+<div id="b5a490bd" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a><span class="bu">print</span>(<span class="st">"duplicates among the cars:"</span>, cars.duplicated().<span class="bu">sum</span>())</span>
+<span id="cb15-2"><a href="#cb15-2"></a>cars <span class="op">=</span> cars.drop_duplicates().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>duplicates among the cars: 1</code></pre>
+</div>
+</div>
+<p><code>reset_index</code> gives the remaining rows new numbers without gaps.</p>
+<p><strong>Not every repetition is an error.</strong> Two customers can really have the same age, salary and country. If the table has a customer number or a time, compare that. Remove rows only if you believe that they describe the same event.</p>
+</section>
+<section id="impossible-values" class="level2">
+<h2 class="anchored" data-anchor-id="impossible-values">5. Impossible values</h2>
+<p><strong>An impossible value cannot be true, whatever the case.</strong> An age of 160, a distance of −5 km, 31 hours in a day. It is a typing error or a broken sensor, not an unusual customer. The true value is unknown, so mark the cell as missing:</p>
+<div id="85b68380" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1"></a><span class="bu">print</span>(<span class="st">"before:"</span>, cars[<span class="st">"km"</span>].tolist())</span>
+<span id="cb17-2"><a href="#cb17-2"></a>cars.loc[cars[<span class="st">"km"</span>] <span class="op">&lt;</span> <span class="dv">0</span>, <span class="st">"km"</span>] <span class="op">=</span> np.nan</span>
+<span id="cb17-3"><a href="#cb17-3"></a><span class="bu">print</span>(<span class="st">"after :"</span>, cars[<span class="st">"km"</span>].tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>before: [145000, 40000, 27000, -5, 120000]
+after : [145000.0, 40000.0, 27000.0, nan, 120000.0]</code></pre>
+</div>
+</div>
+<p>You need knowledge of the subject here. A computer cannot know that nobody is 160 years old. For every column ask: <em>what is the smallest and the largest value that can be true?</em> Then compare with the rows <code>min</code> and <code>max</code> of <code>describe()</code>.</p>
+</section>
+<section id="missing-values" class="level2">
+<h2 class="anchored" data-anchor-id="missing-values">6. Missing values</h2>
+<div id="68d3cee2" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1"></a><span class="bu">print</span>(df.isna().<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Country      1
+Age          1
+Salary       1
+Purchased    0
+dtype: int64</code></pre>
+</div>
+</div>
+<p>Three cells are empty, one in each of the first three columns. Before you repair them, ask <em>why</em> they are empty. If a sensor failed at random, a typical value is a fair guess. If people with a high income refuse to state it, the gap itself is information, and it is worth adding a column “income not stated: yes or no”.</p>
+<section id="way-1-drop-the-rows" class="level3">
+<h3 class="anchored" data-anchor-id="way-1-drop-the-rows">Way 1: drop the rows</h3>
+<div id="44bd397e" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1"></a><span class="bu">print</span>(<span class="st">"rows before:"</span>, <span class="bu">len</span>(df), <span class="st">"  after dropna():"</span>, <span class="bu">len</span>(df.dropna()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>rows before: 11   after dropna(): 8</code></pre>
+</div>
+</div>
+<p>Only 3 of 44 cells are empty, but we would lose 3 of 11 rows. <strong>Drop rows only if there are few of them and you have plenty of data.</strong> Drop a whole column if most of it is empty.</p>
+</section>
+<section id="way-2-fill-the-gap" class="level3">
+<h3 class="anchored" data-anchor-id="way-2-fill-the-gap">Way 2: fill the gap</h3>
+<p><strong>Imputation means filling a gap with a plausible value.</strong> Which value is plausible depends on the column:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Fill with</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Numbers without extreme values</td>
+<td><strong>Mean</strong></td>
+<td>It is the centre of the values</td>
+</tr>
+<tr class="even">
+<td>Numbers with extreme values</td>
+<td><strong>Median</strong></td>
+<td>One extreme value cannot move it</td>
+</tr>
+<tr class="odd">
+<td>Categories</td>
+<td><strong>Mode</strong></td>
+<td>“The average of France and Spain” does not exist</td>
+</tr>
+</tbody>
+</table>
+<div id="cell-fig-mean-median" class="cell" data-execution_count="15">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1"></a>s <span class="op">=</span> df[<span class="st">"Salary"</span>].dropna()</span>
+<span id="cb23-2"><a href="#cb23-2"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">8.6</span>, <span class="fl">2.1</span>))</span>
+<span id="cb23-3"><a href="#cb23-3"></a>ax.scatter(s, np.zeros(<span class="bu">len</span>(s)), s<span class="op">=</span><span class="dv">60</span>, color<span class="op">=</span><span class="st">"#004FB4"</span>, alpha<span class="op">=</span><span class="fl">0.65</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb23-4"><a href="#cb23-4"></a>ax.axvline(s.median(), color<span class="op">=</span><span class="st">"#2E9E6B"</span>, lw<span class="op">=</span><span class="fl">2.2</span>)</span>
+<span id="cb23-5"><a href="#cb23-5"></a>ax.axvline(s.mean(), color<span class="op">=</span><span class="st">"#F28C28"</span>, lw<span class="op">=</span><span class="fl">2.2</span>)</span>
+<span id="cb23-6"><a href="#cb23-6"></a>ax.text(s.median() <span class="op">-</span> <span class="dv">15000</span>, <span class="fl">0.62</span>, <span class="st">"median 64,000"</span>, ha<span class="op">=</span><span class="st">"right"</span>, color<span class="op">=</span><span class="st">"#1F7A50"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>, weight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb23-7"><a href="#cb23-7"></a>ax.text(s.mean() <span class="op">+</span> <span class="dv">15000</span>, <span class="fl">0.62</span>, <span class="st">"mean 207,400"</span>, color<span class="op">=</span><span class="st">"#B25900"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>, weight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb23-8"><a href="#cb23-8"></a>ax.annotate(<span class="st">"1,500,000"</span>, (<span class="dv">1_500_000</span>, <span class="dv">0</span>), (<span class="dv">1_330_000</span>, <span class="fl">0.45</span>), color<span class="op">=</span><span class="st">"#001F46"</span>, fontsize<span class="op">=</span><span class="dv">10</span>, arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">"-"</span>, color<span class="op">=</span><span class="st">"#748394"</span>))</span>
+<span id="cb23-9"><a href="#cb23-9"></a>ax.set_ylim(<span class="op">-</span><span class="fl">0.4</span>, <span class="dv">1</span>)</span>
+<span id="cb23-10"><a href="#cb23-10"></a>ax.set_xlim(<span class="op">-</span><span class="dv">330_000</span>, <span class="dv">1_560_000</span>)</span>
+<span id="cb23-11"><a href="#cb23-11"></a>ax.set_yticks([])</span>
+<span id="cb23-12"><a href="#cb23-12"></a>ax.spines[<span class="st">"left"</span>].set_visible(<span class="va">False</span>)</span>
+<span id="cb23-13"><a href="#cb23-13"></a>ax.set_xticks([<span class="dv">0</span>, <span class="dv">500_000</span>, <span class="dv">1_000_000</span>, <span class="dv">1_500_000</span>], [<span class="st">"0"</span>, <span class="st">"500,000"</span>, <span class="st">"1,000,000"</span>, <span class="st">"1,500,000"</span>])</span>
+<span id="cb23-14"><a href="#cb23-14"></a>ax.set_xlabel(<span class="st">"salary"</span>)</span>
+<span id="cb23-15"><a href="#cb23-15"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-mean-median" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The eleven salaries. A single extreme value drags the mean to a place where nobody is. The median stays in the crowd.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mean-median-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-data-preprocessing_files/figure-html/fig-mean-median-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: The eleven salaries. A single extreme value drags the mean to a place where nobody is. The median stays in the crowd."><img src="05-data-preprocessing_files/figure-html/fig-mean-median-output-1.png" alt="The eleven salaries. A single extreme value drags the mean to a place where nobody is. The median stays in the crowd." width="674" height="217" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mean-median-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: The eleven salaries. A single extreme value drags the mean to a place where nobody is. The median stays in the crowd.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>So we use the mean for the age, the median for the salary, and the mode for the country:</p>
+<div id="b7466ae5" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1"></a>df[<span class="st">"Age"</span>] <span class="op">=</span> df[<span class="st">"Age"</span>].fillna(df[<span class="st">"Age"</span>].mean())</span>
+<span id="cb24-2"><a href="#cb24-2"></a>df[<span class="st">"Salary"</span>] <span class="op">=</span> df[<span class="st">"Salary"</span>].fillna(df[<span class="st">"Salary"</span>].median())</span>
+<span id="cb24-3"><a href="#cb24-3"></a>df[<span class="st">"Country"</span>] <span class="op">=</span> df[<span class="st">"Country"</span>].fillna(df[<span class="st">"Country"</span>].mode()[<span class="dv">0</span>])   <span class="co"># mode() returns a list</span></span>
+<span id="cb24-4"><a href="#cb24-4"></a><span class="bu">print</span>(df.loc[[<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>]].<span class="bu">round</span>(<span class="dv">1</span>))                               <span class="co"># the three repaired rows</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Country   Age   Salary Purchased
+2   France  30.0  54000.0        No
+4  Germany  40.0  64000.0       Yes
+6    Spain  39.9  52000.0        No</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="📌 If you compare with the class notebook">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>📌 If you compare with the class notebook
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The notebook fills the missing salary with the <strong>mean</strong>, at a moment when the salary of 1,500,000 is still in the table. The mean is then 196,091, about three times a normal salary. In the next step the box plot rule throws this row out <em>as an outlier</em>, although we had put the value in ourselves. With the median the repaired row survives. <strong>The method you choose for one step can undo another step.</strong></p>
+</div>
+</div>
+</section>
+</section>
+<section id="outliers" class="level2">
+<h2 class="anchored" data-anchor-id="outliers">7. Outliers</h2>
+<p><strong>An outlier is a value far away from all the others.</strong> Unlike an impossible value it <em>could</em> be true. The salary of 1,500,000 may be a typing error for 150,000, or it may belong to a film star.</p>
+<section id="the-box-plot-and-the-iqr-rule" class="level3">
+<h3 class="anchored" data-anchor-id="the-box-plot-and-the-iqr-rule">The box plot and the IQR rule</h3>
+<p>A <strong>box plot</strong> draws a column in five numbers. Sort the values. The <strong>first quartile</strong> <span class="math inline">\(Q_1\)</span> has a quarter of the values below it, the <strong>median</strong> has half, and the <strong>third quartile</strong> <span class="math inline">\(Q_3\)</span> has three quarters. The box runs from <span class="math inline">\(Q_1\)</span> to <span class="math inline">\(Q_3\)</span>. Its width is the <strong>interquartile range</strong>, <span class="math inline">\(\text{IQR} = Q_3 - Q_1\)</span>, the space that the middle half of the data needs. A value is called an outlier if it lies outside</p>
+<p><span class="math display">\[Q_1 - 1.5\times\text{IQR} \qquad\text{to}\qquad Q_3 + 1.5\times\text{IQR}\]</span></p>
+<div id="cell-fig-boxplot" class="cell" data-execution_count="17">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb26-2"><a href="#cb26-2"></a></span>
+<span id="cb26-3"><a href="#cb26-3"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">3</span>)</span>
+<span id="cb26-4"><a href="#cb26-4"></a>v <span class="op">=</span> np.r_[rng.normal(<span class="dv">50</span>, <span class="dv">9</span>, <span class="dv">60</span>), <span class="dv">92</span>, <span class="dv">97</span>]</span>
+<span id="cb26-5"><a href="#cb26-5"></a>q1, med, q3 <span class="op">=</span> np.percentile(v, [<span class="dv">25</span>, <span class="dv">50</span>, <span class="dv">75</span>])</span>
+<span id="cb26-6"><a href="#cb26-6"></a>iqr <span class="op">=</span> q3 <span class="op">-</span> q1</span>
+<span id="cb26-7"><a href="#cb26-7"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="fl">2.9</span>))</span>
+<span id="cb26-8"><a href="#cb26-8"></a>sns.boxplot(x<span class="op">=</span>v, ax<span class="op">=</span>ax, width<span class="op">=</span><span class="fl">0.42</span>, color<span class="op">=</span><span class="st">"#BFD6F5"</span>, linecolor<span class="op">=</span><span class="st">"#001F46"</span>, linewidth<span class="op">=</span><span class="fl">1.6</span>, fliersize<span class="op">=</span><span class="dv">8</span>, flierprops<span class="op">=</span><span class="bu">dict</span>(markerfacecolor<span class="op">=</span><span class="st">"#F28C28"</span>, markeredgecolor<span class="op">=</span><span class="st">"#F28C28"</span>, marker<span class="op">=</span><span class="st">"o"</span>))</span>
+<span id="cb26-9"><a href="#cb26-9"></a><span class="cf">for</span> x, t, side <span class="kw">in</span> ((q1 <span class="op">-</span> <span class="fl">0.6</span>, <span class="st">"Q1"</span>, <span class="st">"right"</span>), (med, <span class="st">"median"</span>, <span class="st">"center"</span>), (q3 <span class="op">+</span> <span class="fl">0.6</span>, <span class="st">"Q3"</span>, <span class="st">"left"</span>)):</span>
+<span id="cb26-10"><a href="#cb26-10"></a>    ax.text(x, <span class="fl">0.42</span>, t, ha<span class="op">=</span>side, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
+<span id="cb26-11"><a href="#cb26-11"></a>ax.annotate(<span class="st">""</span>, (q1, <span class="op">-</span><span class="fl">0.34</span>), (q3, <span class="op">-</span><span class="fl">0.34</span>), arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">"&lt;-&gt;"</span>, color<span class="op">=</span><span class="st">"#004FB4"</span>, lw<span class="op">=</span><span class="fl">1.6</span>))</span>
+<span id="cb26-12"><a href="#cb26-12"></a>ax.text(med, <span class="op">-</span><span class="fl">0.42</span>, <span class="st">"IQR: the middle half"</span>, ha<span class="op">=</span><span class="st">"center"</span>, color<span class="op">=</span><span class="st">"#004FB4"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>)</span>
+<span id="cb26-13"><a href="#cb26-13"></a><span class="cf">for</span> x, t, h <span class="kw">in</span> ((q1 <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> iqr, <span class="st">"Q1 − 1.5 × IQR"</span>, <span class="st">"center"</span>), (q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> iqr, <span class="st">"Q3 + 1.5 × IQR"</span>, <span class="st">"center"</span>)):</span>
+<span id="cb26-14"><a href="#cb26-14"></a>    ax.axvline(x, color<span class="op">=</span><span class="st">"#D9730B"</span>, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="fl">1.4</span>)</span>
+<span id="cb26-15"><a href="#cb26-15"></a>    ax.text(x, <span class="op">-</span><span class="fl">0.62</span>, t, ha<span class="op">=</span>h, color<span class="op">=</span><span class="st">"#B25900"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>, bbox<span class="op">=</span><span class="bu">dict</span>(fc<span class="op">=</span><span class="st">"white"</span>, ec<span class="op">=</span><span class="st">"none"</span>, pad<span class="op">=</span><span class="fl">1.5</span>))</span>
+<span id="cb26-16"><a href="#cb26-16"></a><span class="cf">for</span> x <span class="kw">in</span> (<span class="dv">26</span>, <span class="dv">89</span>):</span>
+<span id="cb26-17"><a href="#cb26-17"></a>    ax.text(x, <span class="fl">0.24</span>, <span class="st">"outliers"</span>, ha<span class="op">=</span><span class="st">"center"</span>, color<span class="op">=</span><span class="st">"#B25900"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>)</span>
+<span id="cb26-18"><a href="#cb26-18"></a>ax.set_ylim(<span class="fl">0.6</span>, <span class="op">-</span><span class="fl">0.75</span>)</span>
+<span id="cb26-19"><a href="#cb26-19"></a>ax.set_yticks([])</span>
+<span id="cb26-20"><a href="#cb26-20"></a>ax.spines[<span class="st">"left"</span>].set_visible(<span class="va">False</span>)</span>
+<span id="cb26-21"><a href="#cb26-21"></a>ax.set_xlabel(<span class="st">"value"</span>)</span>
+<span id="cb26-22"><a href="#cb26-22"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-boxplot" class="quarto-float quarto-figure quarto-figure-center anchored" alt="How to read a box plot. The whiskers end at the last value inside the limits, and points beyond the limits are drawn one by one.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-boxplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-data-preprocessing_files/figure-html/fig-boxplot-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: How to read a box plot. The whiskers end at the last value inside the limits, and points beyond the limits are drawn one by one."><img src="05-data-preprocessing_files/figure-html/fig-boxplot-output-1.png" alt="How to read a box plot. The whiskers end at the last value inside the limits, and points beyond the limits are drawn one by one." width="682" height="276" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boxplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: How to read a box plot. The whiskers end at the last value inside the limits, and points beyond the limits are drawn one by one.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="worked">
+<p><strong>Worked by hand: the salaries, in thousands.</strong> Sorted: 48, 52, 54, 58, 61, 64, 67, 72, 79, 83, 1500.</p>
+<ul>
+<li><span class="math inline">\(Q_1\)</span> lies halfway between the 3rd and the 4th value: <span class="math inline">\((54+58)/2 = 56\)</span>.</li>
+<li><span class="math inline">\(Q_3\)</span> lies halfway between the 8th and the 9th value: <span class="math inline">\((72+79)/2=75.5\)</span>.</li>
+<li><span class="math inline">\(\text{IQR} = 75.5-56=19.5\)</span>, and <span class="math inline">\(1.5\times19.5=29.25\)</span>.</li>
+<li>The limits are <span class="math inline">\(56-29.25=26.75\)</span> and <span class="math inline">\(75.5+29.25=104.75\)</span>.</li>
+</ul>
+<p>Only 1,500 lies outside.</p>
+</div>
+<div id="cell-fig-salary-box" class="cell" data-execution_count="18">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="fl">1.9</span>))</span>
+<span id="cb27-2"><a href="#cb27-2"></a><span class="cf">for</span> ax, c <span class="kw">in</span> <span class="bu">zip</span>(axes, (<span class="st">"Age"</span>, <span class="st">"Salary"</span>)):</span>
+<span id="cb27-3"><a href="#cb27-3"></a>    sns.boxplot(x<span class="op">=</span>df[c], ax<span class="op">=</span>ax, color<span class="op">=</span><span class="st">"#BFD6F5"</span>, linecolor<span class="op">=</span><span class="st">"#001F46"</span>, fliersize<span class="op">=</span><span class="dv">8</span>, flierprops<span class="op">=</span><span class="bu">dict</span>(markerfacecolor<span class="op">=</span><span class="st">"#F28C28"</span>, markeredgecolor<span class="op">=</span><span class="st">"#F28C28"</span>, marker<span class="op">=</span><span class="st">"o"</span>))</span>
+<span id="cb27-4"><a href="#cb27-4"></a>axes[<span class="dv">1</span>].set_xticks([<span class="dv">0</span>, <span class="dv">500_000</span>, <span class="dv">1_000_000</span>, <span class="dv">1_500_000</span>], [<span class="st">"0"</span>, <span class="st">"500,000"</span>, <span class="st">"1,000,000"</span>, <span class="st">"1,500,000"</span>])</span>
+<span id="cb27-5"><a href="#cb27-5"></a>plt.tight_layout()</span>
+<span id="cb27-6"><a href="#cb27-6"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-salary-box" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The age has no outlier. The salary has one, so extreme that the box itself can hardly be seen.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-salary-box-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-data-preprocessing_files/figure-html/fig-salary-box-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: The age has no outlier. The salary has one, so extreme that the box itself can hardly be seen."><img src="05-data-preprocessing_files/figure-html/fig-salary-box-output-1.png" alt="The age has no outlier. The salary has one, so extreme that the box itself can hardly be seen." width="830" height="171" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-salary-box-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: The age has no outlier. The salary has one, so extreme that the box itself can hardly be seen.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The same rule in code:</p>
+<div id="0acdb545" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1"></a>q1, q3 <span class="op">=</span> np.percentile(df[<span class="st">"Salary"</span>], [<span class="dv">25</span>, <span class="dv">75</span>])</span>
+<span id="cb28-2"><a href="#cb28-2"></a>iqr <span class="op">=</span> q3 <span class="op">-</span> q1</span>
+<span id="cb28-3"><a href="#cb28-3"></a>low, high <span class="op">=</span> q1 <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> iqr, q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
+<span id="cb28-4"><a href="#cb28-4"></a><span class="bu">print</span>(<span class="st">"limits:"</span>, low, <span class="st">"to"</span>, high)</span>
+<span id="cb28-5"><a href="#cb28-5"></a></span>
+<span id="cb28-6"><a href="#cb28-6"></a>outlier <span class="op">=</span> (df[<span class="st">"Salary"</span>] <span class="op">&lt;</span> low) <span class="op">|</span> (df[<span class="st">"Salary"</span>] <span class="op">&gt;</span> high)</span>
+<span id="cb28-7"><a href="#cb28-7"></a><span class="bu">print</span>(df[outlier])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>limits: 26750.0 to 104750.0
+   Country   Age     Salary Purchased
+11   Spain  50.0  1500000.0        No</code></pre>
+</div>
+</div>
+</section>
+<section id="what-to-do-with-an-outlier" class="level3">
+<h3 class="anchored" data-anchor-id="what-to-do-with-an-outlier">What to do with an outlier</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>It is an error, and you can find the true value</td>
+<td>Correct it</td>
+</tr>
+<tr class="even">
+<td>It is an error, and the true value is unknown</td>
+<td>Treat it as missing</td>
+</tr>
+<tr class="odd">
+<td>It is true, but you do not want to predict such cases</td>
+<td>Remove the row, and say so in your report</td>
+</tr>
+<tr class="even">
+<td>It is true and important (fraud, a flood, a rare illness)</td>
+<td><strong>Keep it. It may be the reason for the whole project</strong></td>
+</tr>
+<tr class="odd">
+<td>It is true, but it disturbs the model</td>
+<td>Limit it to the border (<em>capping</em>), take the logarithm, or use a robust method</td>
+</tr>
+</tbody>
+</table>
+<p>Our shop sells to ordinary customers, so we remove the row:</p>
+<div id="58ff7b53" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1"></a>df <span class="op">=</span> df[<span class="op">~</span>outlier].copy()          <span class="co"># ~ means "not"</span></span>
+<span id="cb30-2"><a href="#cb30-2"></a><span class="bu">print</span>(<span class="st">"rows left:"</span>, <span class="bu">len</span>(df))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>rows left: 10</code></pre>
+</div>
+</div>
+<p><code>.copy()</code> makes a separate table. Without it, older versions of pandas print a <code>SettingWithCopyWarning</code> as soon as you change something in the filtered table.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled" title="⚠️ Watch out: do not remove outliers by habit">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>⚠️ Watch out: do not remove outliers by habit
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The IQR rule only says “look here”. In a table of 1,000 perfectly normal values it still marks about 7. <strong>Deleting the cases that do not fit makes every model look better than it is.</strong></p>
+</div>
+</div>
+</section>
+</section>
+<section id="from-text-to-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="from-text-to-numbers">8. From text to numbers</h2>
+<p><strong>Encoding means replacing categories by numbers.</strong> The right way depends on one question: <em>do the categories have a natural order?</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Example</th>
+<th>Encoding</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Ordered</strong> (ordinal)</td>
+<td>none &lt; low &lt; medium &lt; high &lt; very high</td>
+<td>Numbers in that order: 0, 1, 2, 3, 4</td>
+</tr>
+<tr class="even">
+<td><strong>Not ordered</strong> (nominal)</td>
+<td>France, Spain, Germany</td>
+<td>One column for each category</td>
+</tr>
+<tr class="odd">
+<td><strong>Two values</strong></td>
+<td>No, Yes</td>
+<td>0 and 1</td>
+</tr>
+</tbody>
+</table>
+<section id="label-encoding" class="level3">
+<h3 class="anchored" data-anchor-id="label-encoding">Label encoding</h3>
+<p><code>LabelEncoder</code> gives each category a number, in alphabetical order. For a yes/no target this is just right:</p>
+<div id="db07ade5" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> LabelEncoder</span>
+<span id="cb32-2"><a href="#cb32-2"></a></span>
+<span id="cb32-3"><a href="#cb32-3"></a>encoder <span class="op">=</span> LabelEncoder()</span>
+<span id="cb32-4"><a href="#cb32-4"></a>df[<span class="st">"Purchased"</span>] <span class="op">=</span> encoder.fit_transform(df[<span class="st">"Purchased"</span>])</span>
+<span id="cb32-5"><a href="#cb32-5"></a><span class="bu">print</span>(<span class="st">"0 and 1 stand for"</span>, <span class="bu">list</span>(encoder.classes_))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0 and 1 stand for ['No', 'Yes']</code></pre>
+</div>
+</div>
+<p>Look what happens with the countries:</p>
+<div id="faaa6db9" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1"></a><span class="bu">print</span>(df[<span class="st">"Country"</span>].value_counts())</span>
+<span id="cb34-2"><a href="#cb34-2"></a>codes <span class="op">=</span> LabelEncoder().fit_transform(df[<span class="st">"Country"</span>])</span>
+<span id="cb34-3"><a href="#cb34-3"></a><span class="bu">print</span>(<span class="st">"codes:"</span>, codes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Country
+France     5
+Spain      3
+Germany    2
+Name: count, dtype: int64
+codes: [0 2 0 2 1 0 2 0 1 0]</code></pre>
+</div>
+</div>
+<p>France became 0, Germany 1 and Spain 2, only because of the alphabet. But now <span class="math inline">\(2 - 0\)</span> is twice <span class="math inline">\(1-0\)</span>, so for the model Spain is “twice as far” from France as Germany, and Germany is “the average of France and Spain”. <strong>We have invented an order that does not exist.</strong></p>
+<p>If the categories do have an order, the alphabet is wrong too (“high” would come before “low”). Then write the order yourself:</p>
+<div id="b3d329a3" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1"></a>safety <span class="op">=</span> pd.Series([<span class="st">"low"</span>, <span class="st">"high"</span>, <span class="st">"none"</span>, <span class="st">"medium"</span>])</span>
+<span id="cb36-2"><a href="#cb36-2"></a><span class="bu">print</span>(safety.<span class="bu">map</span>({<span class="st">"none"</span>: <span class="dv">0</span>, <span class="st">"low"</span>: <span class="dv">1</span>, <span class="st">"medium"</span>: <span class="dv">2</span>, <span class="st">"high"</span>: <span class="dv">3</span>}).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1, 3, 0, 2]</code></pre>
+</div>
+</div>
+</section>
+<section id="one-hot-and-dummy-encoding" class="level3">
+<h3 class="anchored" data-anchor-id="one-hot-and-dummy-encoding">One-hot and dummy encoding</h3>
+<p><strong>One-hot encoding makes a new column for each category, with a 1 in the column that applies and 0 in the others.</strong> All countries are now equally far apart.</p>
+<div id="cell-fig-encoding" class="cell" data-execution_count="24">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1"></a><span class="kw">def</span> draw(ax, title, head, rows, colours):</span>
+<span id="cb38-2"><a href="#cb38-2"></a>    n <span class="op">=</span> <span class="bu">len</span>(head)</span>
+<span id="cb38-3"><a href="#cb38-3"></a>    <span class="cf">for</span> j, h <span class="kw">in</span> <span class="bu">enumerate</span>(head):</span>
+<span id="cb38-4"><a href="#cb38-4"></a>        ax.add_patch(plt.Rectangle((j, <span class="dv">4</span>), <span class="dv">1</span>, <span class="dv">1</span>, fc<span class="op">=</span><span class="st">"#001F46"</span>, ec<span class="op">=</span><span class="st">"white"</span>))</span>
+<span id="cb38-5"><a href="#cb38-5"></a>        ax.text(j <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">4.5</span>, h, color<span class="op">=</span><span class="st">"white"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">9.5</span>, weight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb38-6"><a href="#cb38-6"></a>        <span class="cf">for</span> i, r <span class="kw">in</span> <span class="bu">enumerate</span>(rows):</span>
+<span id="cb38-7"><a href="#cb38-7"></a>            on <span class="op">=</span> r[j] <span class="op">==</span> <span class="dv">1</span> <span class="kw">and</span> n <span class="op">&gt;</span> <span class="dv">1</span></span>
+<span id="cb38-8"><a href="#cb38-8"></a>            ax.add_patch(plt.Rectangle((j, <span class="dv">3</span> <span class="op">-</span> i), <span class="dv">1</span>, <span class="dv">1</span>, fc<span class="op">=</span><span class="st">"#F9C98F"</span> <span class="cf">if</span> on <span class="cf">else</span> <span class="st">"#EEF3FA"</span>, ec<span class="op">=</span><span class="st">"white"</span>))</span>
+<span id="cb38-9"><a href="#cb38-9"></a>            ax.text(j <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">3.5</span> <span class="op">-</span> i, r[j], ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">11</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
+<span id="cb38-10"><a href="#cb38-10"></a>    ax.set_xlim(<span class="dv">0</span>, n)</span>
+<span id="cb38-11"><a href="#cb38-11"></a>    ax.set_ylim(<span class="dv">0</span>, <span class="dv">5</span>)</span>
+<span id="cb38-12"><a href="#cb38-12"></a>    ax.set_title(title, fontsize<span class="op">=</span><span class="fl">10.5</span>)</span>
+<span id="cb38-13"><a href="#cb38-13"></a>    ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb38-14"><a href="#cb38-14"></a></span>
+<span id="cb38-15"><a href="#cb38-15"></a></span>
+<span id="cb38-16"><a href="#cb38-16"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">4</span>, figsize<span class="op">=</span>(<span class="fl">9.2</span>, <span class="fl">2.6</span>), gridspec_kw<span class="op">=</span><span class="bu">dict</span>(width_ratios<span class="op">=</span>[<span class="fl">1.2</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>], wspace<span class="op">=</span><span class="fl">0.25</span>))</span>
+<span id="cb38-17"><a href="#cb38-17"></a>names <span class="op">=</span> [<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>, <span class="st">"red"</span>]</span>
+<span id="cb38-18"><a href="#cb38-18"></a>draw(axes[<span class="dv">0</span>], <span class="st">"raw"</span>, [<span class="st">"colour"</span>], [[c] <span class="cf">for</span> c <span class="kw">in</span> names], <span class="va">None</span>)</span>
+<span id="cb38-19"><a href="#cb38-19"></a>draw(axes[<span class="dv">1</span>], <span class="st">"label"</span>, [<span class="st">"code"</span>], [[<span class="st">"2"</span>], [<span class="st">"1"</span>], [<span class="st">"0"</span>], [<span class="st">"2"</span>]], <span class="va">None</span>)</span>
+<span id="cb38-20"><a href="#cb38-20"></a>draw(axes[<span class="dv">2</span>], <span class="st">"one-hot: k columns"</span>, [<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>], [[<span class="bu">int</span>(c <span class="op">==</span> h) <span class="cf">for</span> h <span class="kw">in</span> (<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>)] <span class="cf">for</span> c <span class="kw">in</span> names], <span class="va">None</span>)</span>
+<span id="cb38-21"><a href="#cb38-21"></a>draw(axes[<span class="dv">3</span>], <span class="st">"dummy: k − 1 columns"</span>, [<span class="st">"red"</span>, <span class="st">"green"</span>], [[<span class="bu">int</span>(c <span class="op">==</span> h) <span class="cf">for</span> h <span class="kw">in</span> (<span class="st">"red"</span>, <span class="st">"green"</span>)] <span class="cf">for</span> c <span class="kw">in</span> names], <span class="va">None</span>)</span>
+<span id="cb38-22"><a href="#cb38-22"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-encoding" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three ways to write the same column. Label encoding invents an order. One-hot needs one column for each value, and dummy encoding one fewer.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-encoding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-data-preprocessing_files/figure-html/fig-encoding-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;6: Three ways to write the same column. Label encoding invents an order. One-hot needs one column for each value, and dummy encoding one fewer."><img src="05-data-preprocessing_files/figure-html/fig-encoding-output-1.png" alt="Three ways to write the same column. Label encoding invents an order. One-hot needs one column for each value, and dummy encoding one fewer." width="714" height="230" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-encoding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Three ways to write the same column. Label encoding invents an order. One-hot needs one column for each value, and dummy encoding one fewer.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Dummy encoding</strong> leaves out one column. Nothing is lost: if a row is neither red nor green, it must be blue. So blue is written as 0, 0. In our table below the column for France is left out, so France is 0, 0. Some linear models need this, because with all the columns their sum is always 1, and one column then repeats what the others say. For trees and for k-nearest neighbours the full one-hot version is fine.</p>
+<div id="413fea11" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1"></a><span class="bu">print</span>(pd.get_dummies(df, columns<span class="op">=</span>[<span class="st">"Country"</span>], drop_first<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="bu">int</span>).head(<span class="dv">3</span>))   <span class="co"># dummy</span></span>
+<span id="cb39-2"><a href="#cb39-2"></a>df <span class="op">=</span> pd.get_dummies(df, columns<span class="op">=</span>[<span class="st">"Country"</span>], dtype<span class="op">=</span><span class="bu">int</span>)                              <span class="co"># one-hot</span></span>
+<span id="cb39-3"><a href="#cb39-3"></a>df.<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    Age   Salary  Purchased  Country_Germany  Country_Spain
+0  44.0  72000.0          0                0              0
+1  27.0  48000.0          1                0              1
+2  30.0  54000.0          0                0              0</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="25">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Age</th>
+<th data-quarto-table-cell-role="th">Salary</th>
+<th data-quarto-table-cell-role="th">Purchased</th>
+<th data-quarto-table-cell-role="th">Country_France</th>
+<th data-quarto-table-cell-role="th">Country_Germany</th>
+<th data-quarto-table-cell-role="th">Country_Spain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>44.0</td>
+<td>72000.0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>27.0</td>
+<td>48000.0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>30.0</td>
+<td>54000.0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>38.0</td>
+<td>61000.0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>40.0</td>
+<td>64000.0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>35.0</td>
+<td>58000.0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>39.9</td>
+<td>52000.0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>48.0</td>
+<td>79000.0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>50.0</td>
+<td>83000.0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>37.0</td>
+<td>67000.0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>This is the finished table: 10 complete rows, and nothing but numbers.</p>
+<p><strong>What about 500 towns?</strong> One-hot would make 500 columns. Group the rare ones under “other”, or use a number that describes the town, such as its population.</p>
+</section>
+</section>
+<section id="splitting-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="splitting-the-data">9. Splitting the data</h2>
+<p>The <a href="../../module-2/unit-2-1/04-ml-workflow.html">previous lesson</a> explained why we keep a test set. Now the details: <em>which</em> rows go where?</p>
+<div id="cell-fig-split-ways" class="cell" data-execution_count="26">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb41-2"><a href="#cb41-2"></a></span>
+<span id="cb41-3"><a href="#cb41-3"></a>animal <span class="op">=</span> np.array([<span class="st">"tiger"</span>] <span class="op">*</span> <span class="dv">40</span> <span class="op">+</span> [<span class="st">"lion"</span>] <span class="op">*</span> <span class="dv">60</span>)</span>
+<span id="cb41-4"><a href="#cb41-4"></a>numbers <span class="op">=</span> np.arange(<span class="dv">100</span>)</span>
+<span id="cb41-5"><a href="#cb41-5"></a>picks <span class="op">=</span> {</span>
+<span id="cb41-6"><a href="#cb41-6"></a>    <span class="st">"Serial: the last ten"</span>: np.arange(<span class="dv">90</span>, <span class="dv">100</span>),</span>
+<span id="cb41-7"><a href="#cb41-7"></a>    <span class="st">"Random"</span>: train_test_split(numbers, test_size<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">3</span>)[<span class="dv">1</span>],</span>
+<span id="cb41-8"><a href="#cb41-8"></a>    <span class="st">"Stratified"</span>: train_test_split(numbers, test_size<span class="op">=</span><span class="dv">10</span>, stratify<span class="op">=</span>animal, random_state<span class="op">=</span><span class="dv">3</span>)[<span class="dv">1</span>],</span>
+<span id="cb41-9"><a href="#cb41-9"></a>}</span>
+<span id="cb41-10"><a href="#cb41-10"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="fl">3.5</span>))</span>
+<span id="cb41-11"><a href="#cb41-11"></a><span class="cf">for</span> ax, (name, test) <span class="kw">in</span> <span class="bu">zip</span>(axes, picks.items()):</span>
+<span id="cb41-12"><a href="#cb41-12"></a>    <span class="cf">for</span> i <span class="kw">in</span> numbers:</span>
+<span id="cb41-13"><a href="#cb41-13"></a>        hit <span class="op">=</span> i <span class="kw">in</span> test</span>
+<span id="cb41-14"><a href="#cb41-14"></a>        ax.add_patch(plt.Rectangle((i, <span class="fl">0.18</span> <span class="cf">if</span> hit <span class="cf">else</span> <span class="dv">0</span>), <span class="fl">0.86</span>, <span class="dv">1</span>, fc<span class="op">=</span><span class="st">"#F28C28"</span> <span class="cf">if</span> hit <span class="kw">and</span> animal[i] <span class="op">==</span> <span class="st">"tiger"</span> <span class="cf">else</span> <span class="st">"#2E9E6B"</span> <span class="cf">if</span> hit <span class="cf">else</span> <span class="st">"#BFD6F5"</span> <span class="cf">if</span> animal[i] <span class="op">==</span> <span class="st">"tiger"</span> <span class="cf">else</span> <span class="st">"#DCE3EB"</span>, ec<span class="op">=</span><span class="st">"none"</span>))</span>
+<span id="cb41-15"><a href="#cb41-15"></a>    ax.text(<span class="dv">0</span>, <span class="fl">1.42</span>, <span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">sum</span>(animal[test] <span class="op">==</span> <span class="st">'tiger'</span>)<span class="sc">}</span><span class="ss"> tigers, </span><span class="sc">{</span><span class="bu">sum</span>(animal[test] <span class="op">==</span> <span class="st">'lion'</span>)<span class="sc">}</span><span class="ss"> lions in the test"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
+<span id="cb41-16"><a href="#cb41-16"></a>    ax.set_xlim(<span class="dv">0</span>, <span class="dv">100</span>)</span>
+<span id="cb41-17"><a href="#cb41-17"></a>    ax.set_ylim(<span class="dv">0</span>, <span class="fl">1.9</span>)</span>
+<span id="cb41-18"><a href="#cb41-18"></a>    ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb41-19"><a href="#cb41-19"></a>plt.tight_layout()</span>
+<span id="cb41-20"><a href="#cb41-20"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-split-ways" class="quarto-float quarto-figure quarto-figure-center anchored" alt="100 photos, 40 tigers and then 60 lions. The raised bars are the ten test photos, orange for a tiger and green for a lion. In file order the test has no tiger at all. Drawn at random, the mix is left to chance. Stratified, it is exactly 4 to 6.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-split-ways-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-data-preprocessing_files/figure-html/fig-split-ways-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: 100 photos, 40 tigers and then 60 lions. The raised bars are the ten test photos, orange for a tiger and green for a lion. In file order the test has no tiger at all. Drawn at random, the mix is left to chance. Stratified, it is exactly 4 to 6."><img src="05-data-preprocessing_files/figure-html/fig-split-ways-output-1.png" alt="100 photos, 40 tigers and then 60 lions. The raised bars are the ten test photos, orange for a tiger and green for a lion. In file order the test has no tiger at all. Drawn at random, the mix is left to chance. Stratified, it is exactly 4 to 6." width="834" height="325" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-split-ways-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: 100 photos, 40 tigers and then 60 lions. The raised bars are the ten test photos, orange for a tiger and green for a lion. In file order the test has no tiger at all. Drawn at random, the mix is left to chance. Stratified, it is exactly 4 to 6.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Way</th>
+<th>How</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Serial</strong></td>
+<td>Cut the table at one place</td>
+<td>The rows are ordered in time: train on the past, test on the future</td>
+</tr>
+<tr class="even">
+<td><strong>Random</strong></td>
+<td>Shuffle, then cut</td>
+<td>Regression, or classes of similar size in a large table</td>
+</tr>
+<tr class="odd">
+<td><strong>Stratified</strong></td>
+<td>Shuffle within each class</td>
+<td>Classification. It keeps the share of each class</td>
+</tr>
+</tbody>
+</table>
+<p><code>train_test_split</code> shuffles by itself. Its arguments:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>X, y</code></td>
+<td>The features and the target. Their rows stay together</td>
+</tr>
+<tr class="even">
+<td><code>test_size=0.2</code></td>
+<td>The share of the test set. 20% to 30% is usual</td>
+</tr>
+<tr class="odd">
+<td><code>stratify=y</code></td>
+<td>Keep the class shares equal</td>
+</tr>
+<tr class="even">
+<td><code>random_state=0</code></td>
+<td>Fix the shuffle, so that the split can be repeated</td>
+</tr>
+</tbody>
+</table>
+<p>It returns four parts, always in this order: <code>X_train, X_test, y_train, y_test</code>.</p>
+<div id="92936b32" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb42-2"><a href="#cb42-2"></a></span>
+<span id="cb42-3"><a href="#cb42-3"></a>X <span class="op">=</span> df.drop(columns<span class="op">=</span><span class="st">"Purchased"</span>)</span>
+<span id="cb42-4"><a href="#cb42-4"></a>y <span class="op">=</span> df[<span class="st">"Purchased"</span>]</span>
+<span id="cb42-5"><a href="#cb42-5"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb42-6"><a href="#cb42-6"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb42-7"><a href="#cb42-7"></a><span class="bu">print</span>(X_train.shape, X_test.shape, y_train.shape, y_test.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(8, 5) (2, 5) (8,) (2,)</code></pre>
+</div>
+</div>
+<p><strong>A validation set</strong> is needed as soon as you compare models or settings. Split twice. For 60, 20 and 20 percent, first take 20% for the test. Then take a quarter of the remaining 80%, because <span class="math inline">\(0.25\times0.8=0.2\)</span>:</p>
+<div id="7782a26a" class="cell" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1"></a>rows <span class="op">=</span> np.arange(<span class="dv">1000</span>)</span>
+<span id="cb44-2"><a href="#cb44-2"></a>rest, test <span class="op">=</span> train_test_split(rows, test_size<span class="op">=</span><span class="fl">0.20</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb44-3"><a href="#cb44-3"></a>train, validation <span class="op">=</span> train_test_split(rest, test_size<span class="op">=</span><span class="fl">0.25</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb44-4"><a href="#cb44-4"></a><span class="bu">print</span>(<span class="bu">len</span>(train), <span class="bu">len</span>(validation), <span class="bu">len</span>(test))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>600 200 200</code></pre>
+</div>
+</div>
+</section>
+<section id="scaling" class="level2">
+<h2 class="anchored" data-anchor-id="scaling">10. Scaling</h2>
+<p><strong>Scaling brings all features to a similar range, so that none of them wins only because its numbers are large.</strong></p>
+<div class="worked">
+<p><strong>Worked by hand: who decides the distance?</strong> Customer A is 44 years old and earns 72,000. Customer B is 27 and earns 48,000.</p>
+<p><span class="math display">\[d = \sqrt{(44-27)^2 + (72{,}000-48{,}000)^2} = \sqrt{289 + 576{,}000{,}000} = 24{,}000.006\]</span></p>
+<p>The 17 years of age change the distance by 0.006. <strong>For a method that compares distances, the age does not exist.</strong> If the salary were written in lakhs, the age would decide instead. The unit must not have this power.</p>
+</div>
+<p>There are two common ways.</p>
+<section id="min-max-scaling" class="level3">
+<h3 class="anchored" data-anchor-id="min-max-scaling">Min-max scaling</h3>
+<p>Subtract the smallest value of the column and divide by the range. The result lies between 0 and 1:</p>
+<p><span class="math display">\[x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}}\]</span></p>
+</section>
+<section id="standardisation" class="level3">
+<h3 class="anchored" data-anchor-id="standardisation">Standardisation</h3>
+<p>Subtract the mean <span class="math inline">\(\mu\)</span> (“mu”) and divide by the <strong>standard deviation</strong> <span class="math inline">\(\sigma\)</span> (“sigma”), the typical distance from the mean:</p>
+<p><span class="math display">\[z = \frac{x - \mu}{\sigma} \qquad\qquad \sigma = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(x_i-\mu)^2}\]</span></p>
+<p>Now the column has mean 0 and standard deviation 1. A value of <span class="math inline">\(z=2\)</span> means “two typical steps above the average”, whatever the unit was.</p>
+<div class="worked">
+<p><strong>Worked by hand: seven employees.</strong> Their ages are 44, 27, 30, 38, 40, 35, 48. We scale the age 35.</p>
+<ul>
+<li><strong>Min-max.</strong> The smallest is 27, the largest 48. <span class="math inline">\(x' = (35-27)/(48-27) = 8/21 = 0.381\)</span>. The person is a little more than a third of the way from the youngest to the oldest.</li>
+<li><strong>Standardisation.</strong> The sum is 262, so <span class="math inline">\(\mu = 262/7 = 37.43\)</span>. The squared distances add up to 331.7, so <span class="math inline">\(\sigma = \sqrt{331.7/7} = 6.88\)</span>. Then <span class="math inline">\(z = (35-37.43)/6.88 = -0.353\)</span>: about a third of a step below the average.</li>
+</ul>
+</div>
+<div id="e6c9c48d" class="cell" data-execution_count="29">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> MinMaxScaler, StandardScaler</span>
+<span id="cb46-2"><a href="#cb46-2"></a></span>
+<span id="cb46-3"><a href="#cb46-3"></a>staff <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb46-4"><a href="#cb46-4"></a>    <span class="st">"age"</span>:    [<span class="dv">44</span>, <span class="dv">27</span>, <span class="dv">30</span>, <span class="dv">38</span>, <span class="dv">40</span>, <span class="dv">35</span>, <span class="dv">48</span>],</span>
+<span id="cb46-5"><a href="#cb46-5"></a>    <span class="st">"salary"</span>: [<span class="dv">73000</span>, <span class="dv">47000</span>, <span class="dv">53000</span>, <span class="dv">62000</span>, <span class="dv">57000</span>, <span class="dv">53000</span>, <span class="dv">78000</span>],</span>
+<span id="cb46-6"><a href="#cb46-6"></a>})</span>
+<span id="cb46-7"><a href="#cb46-7"></a>minmax <span class="op">=</span> MinMaxScaler().fit_transform(staff)</span>
+<span id="cb46-8"><a href="#cb46-8"></a>standard <span class="op">=</span> StandardScaler().fit_transform(staff)</span>
+<span id="cb46-9"><a href="#cb46-9"></a>table <span class="op">=</span> pd.DataFrame(np.c_[staff, minmax, standard],</span>
+<span id="cb46-10"><a href="#cb46-10"></a>                     columns<span class="op">=</span>[<span class="st">"age"</span>, <span class="st">"salary"</span>, <span class="st">"age 0-1"</span>, <span class="st">"salary 0-1"</span>, <span class="st">"age z"</span>, <span class="st">"salary z"</span>])</span>
+<span id="cb46-11"><a href="#cb46-11"></a><span class="bu">print</span>(table.<span class="bu">round</span>(<span class="dv">3</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> age  salary  age 0-1  salary 0-1  age z  salary z
+44.0 73000.0    0.810       0.839  0.955     1.197
+27.0 47000.0    0.000       0.000 -1.515    -1.279
+30.0 53000.0    0.143       0.194 -1.079    -0.707
+38.0 62000.0    0.524       0.484  0.083     0.150
+40.0 57000.0    0.619       0.323  0.374    -0.327
+35.0 53000.0    0.381       0.194 -0.353    -0.707
+48.0 78000.0    1.000       1.000  1.536     1.674</code></pre>
+</div>
+</div>
+<div id="cell-fig-scaling" class="cell" data-execution_count="30">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="fl">9.2</span>, <span class="dv">3</span>))</span>
+<span id="cb48-2"><a href="#cb48-2"></a><span class="cf">for</span> ax, data, name <span class="kw">in</span> <span class="bu">zip</span>(axes, (staff.to_numpy(), minmax, standard), (<span class="st">"raw"</span>, <span class="st">"min-max: 0 to 1"</span>, <span class="st">"standardised: mean 0"</span>)):</span>
+<span id="cb48-3"><a href="#cb48-3"></a>    ax.scatter(data[:, <span class="dv">0</span>], data[:, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">55</span>, color<span class="op">=</span>[<span class="st">"#F28C28"</span> <span class="cf">if</span> a <span class="op">==</span> <span class="dv">35</span> <span class="cf">else</span> <span class="st">"#004FB4"</span> <span class="cf">for</span> a <span class="kw">in</span> staff[<span class="st">"age"</span>]])</span>
+<span id="cb48-4"><a href="#cb48-4"></a>    ax.set_title(name)</span>
+<span id="cb48-5"><a href="#cb48-5"></a>    ax.set_xlabel(<span class="st">"age"</span>)</span>
+<span id="cb48-6"><a href="#cb48-6"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"salary"</span>)</span>
+<span id="cb48-7"><a href="#cb48-7"></a>axes[<span class="dv">2</span>].axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"#B9C2CC"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb48-8"><a href="#cb48-8"></a>axes[<span class="dv">2</span>].axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"#B9C2CC"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb48-9"><a href="#cb48-9"></a>plt.tight_layout()</span>
+<span id="cb48-10"><a href="#cb48-10"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-scaling" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The seven employees before and after scaling. The pattern of the points is the same in all three pictures. Only the ruler changes.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-data-preprocessing_files/figure-html/fig-scaling-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: The seven employees before and after scaling. The pattern of the points is the same in all three pictures. Only the ruler changes."><img src="05-data-preprocessing_files/figure-html/fig-scaling-output-1.png" alt="The seven employees before and after scaling. The pattern of the points is the same in all three pictures. Only the ruler changes." width="873" height="277" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: The seven employees before and after scaling. The pattern of the points is the same in all three pictures. Only the ruler changes.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Min-max</th>
+<th>Standardisation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Result</strong></td>
+<td>Exactly 0 to 1</td>
+<td>Mean 0, spread 1, no fixed limits</td>
+</tr>
+<tr class="even">
+<td><strong>One extreme value</strong></td>
+<td>Squeezes all the others together</td>
+<td>Disturbs less, but still disturbs</td>
+</tr>
+<tr class="odd">
+<td><strong>Use it for</strong></td>
+<td>Pixels, neural networks, values with natural limits</td>
+<td>The usual first choice</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Who needs scaling?</strong> Methods that compare distances or the sizes of weights: k-nearest neighbours, support vector machines, k-means, PCA, regularised linear models and neural networks. <strong>Who does not?</strong> Decision trees and forests, because they ask about one feature at a time (“is the salary above 60,000?”), and naive Bayes.</p>
+</section>
+<section id="learn-from-the-training-rows-only" class="level3">
+<h3 class="anchored" data-anchor-id="learn-from-the-training-rows-only">Learn from the training rows only</h3>
+<p>A scaler <em>learns</em> something: the smallest value, the mean, the spread. <strong>It has to learn from the training set, and then apply the same numbers to the test set.</strong></p>
+<div id="40be05e6" class="cell" data-execution_count="31">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1"></a>scaler <span class="op">=</span> StandardScaler()</span>
+<span id="cb49-2"><a href="#cb49-2"></a>numbers <span class="op">=</span> [<span class="st">"Age"</span>, <span class="st">"Salary"</span>]</span>
+<span id="cb49-3"><a href="#cb49-3"></a>X_train_s <span class="op">=</span> scaler.fit_transform(X_train[numbers])     <span class="co"># learn from the training rows, and apply</span></span>
+<span id="cb49-4"><a href="#cb49-4"></a>X_test_s <span class="op">=</span> scaler.transform(X_test[numbers])           <span class="co"># only apply</span></span>
+<span id="cb49-5"><a href="#cb49-5"></a><span class="bu">print</span>(<span class="st">"learned means:"</span>, scaler.mean_.<span class="bu">round</span>(<span class="dv">1</span>).tolist())</span>
+<span id="cb49-6"><a href="#cb49-6"></a><span class="bu">print</span>(<span class="st">"test rows    :"</span>, X_test_s.<span class="bu">round</span>(<span class="dv">2</span>).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>learned means: [38.6, 65250.0]
+test rows    : [[0.18, -0.11], [0.17, -1.16]]</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled" title="⚠️ Watch out: data leakage">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>⚠️ Watch out: data leakage
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If you scale the whole table before the split, or call <code>fit_transform</code> on the test set, information from the test rows reaches the model. This is called <strong>data leakage</strong>. Nothing fails. The score simply looks better than the truth, and you find out when the model is in use. <strong>Rule: <code>fit</code> touches training data only.</strong> Strictly, this also holds for the mean that fills a gap and for the limits that define an outlier.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="everything-in-one-pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="everything-in-one-pipeline">11. Everything in one pipeline</h2>
+<p>By hand you learn what each step does. In a real project you put the steps into one object, a <strong>pipeline</strong>. It learns every number from the training rows, and it repeats exactly the same steps for every new case.</p>
+<p>Here are 1,000 invented loan applications with gaps in two columns, and one column of text:</p>
+<div id="4ea1778c" class="cell" data-execution_count="32">
+<details class="code-fold">
+<summary>Show the code that invents the applications</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
+<span id="cb51-2"><a href="#cb51-2"></a>n <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb51-3"><a href="#cb51-3"></a>income <span class="op">=</span> rng.lognormal(<span class="fl">10.6</span>, <span class="fl">0.45</span>, n).<span class="bu">round</span>(<span class="op">-</span><span class="dv">2</span>)</span>
+<span id="cb51-4"><a href="#cb51-4"></a>score <span class="op">=</span> rng.normal(<span class="dv">700</span>, <span class="dv">75</span>, n).clip(<span class="dv">300</span>, <span class="dv">900</span>).<span class="bu">round</span>(<span class="dv">0</span>)</span>
+<span id="cb51-5"><a href="#cb51-5"></a>job <span class="op">=</span> rng.choice([<span class="st">"salaried"</span>, <span class="st">"business"</span>, <span class="st">"farmer"</span>], n, p<span class="op">=</span>[<span class="fl">0.55</span>, <span class="fl">0.3</span>, <span class="fl">0.15</span>])</span>
+<span id="cb51-6"><a href="#cb51-6"></a>risk <span class="op">=</span> <span class="op">-</span><span class="fl">0.028</span> <span class="op">*</span> (score <span class="op">-</span> <span class="dv">690</span>) <span class="op">-</span> <span class="fl">1.6</span> <span class="op">*</span> (np.log(income) <span class="op">-</span> <span class="fl">10.6</span>) <span class="op">+</span> np.select([job <span class="op">==</span> <span class="st">"salaried"</span>, job <span class="op">==</span> <span class="st">"farmer"</span>], [<span class="op">-</span><span class="fl">0.9</span>, <span class="fl">0.9</span>])</span>
+<span id="cb51-7"><a href="#cb51-7"></a>repaid <span class="op">=</span> (rng.random(n) <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>risk))).astype(<span class="bu">int</span>)</span>
+<span id="cb51-8"><a href="#cb51-8"></a>apps <span class="op">=</span> pd.DataFrame({<span class="st">"income"</span>: income, <span class="st">"cibil"</span>: score, <span class="st">"job"</span>: job, <span class="st">"repaid"</span>: repaid})</span>
+<span id="cb51-9"><a href="#cb51-9"></a>apps.loc[rng.random(n) <span class="op">&lt;</span> <span class="fl">0.08</span>, <span class="st">"income"</span>] <span class="op">=</span> np.nan</span>
+<span id="cb51-10"><a href="#cb51-10"></a>apps.loc[rng.random(n) <span class="op">&lt;</span> <span class="fl">0.05</span>, <span class="st">"job"</span>] <span class="op">=</span> np.nan</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="c9ca8ffe" class="cell" data-execution_count="33">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1"></a><span class="bu">print</span>(apps.head(<span class="dv">4</span>))</span>
+<span id="cb52-2"><a href="#cb52-2"></a><span class="bu">print</span>(apps.isna().<span class="bu">sum</span>().to_dict())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    income  cibil       job  repaid
+0  46900.0  715.0    farmer       1
+1  58100.0  763.0  salaried       1
+2  46600.0  698.0  business       0
+3  22300.0  759.0  salaried       1
+{'income': 75, 'cibil': 0, 'job': 40, 'repaid': 0}</code></pre>
+</div>
+</div>
+<p>Numbers and text need different treatment. <code>ColumnTransformer</code> sends each column to the right steps:</p>
+<div id="3d78745c" class="cell" data-execution_count="34">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1"></a><span class="im">from</span> sklearn.compose <span class="im">import</span> ColumnTransformer</span>
+<span id="cb54-2"><a href="#cb54-2"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
+<span id="cb54-3"><a href="#cb54-3"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
+<span id="cb54-4"><a href="#cb54-4"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb54-5"><a href="#cb54-5"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> OneHotEncoder, StandardScaler</span>
+<span id="cb54-6"><a href="#cb54-6"></a></span>
+<span id="cb54-7"><a href="#cb54-7"></a>X, y <span class="op">=</span> apps.drop(columns<span class="op">=</span><span class="st">"repaid"</span>), apps[<span class="st">"repaid"</span>]</span>
+<span id="cb54-8"><a href="#cb54-8"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb54-9"><a href="#cb54-9"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb54-10"><a href="#cb54-10"></a></span>
+<span id="cb54-11"><a href="#cb54-11"></a>prepare <span class="op">=</span> ColumnTransformer([</span>
+<span id="cb54-12"><a href="#cb54-12"></a>    (<span class="st">"numbers"</span>, make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>), StandardScaler()),</span>
+<span id="cb54-13"><a href="#cb54-13"></a>     [<span class="st">"income"</span>, <span class="st">"cibil"</span>]),</span>
+<span id="cb54-14"><a href="#cb54-14"></a>    (<span class="st">"text"</span>, make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"most_frequent"</span>),</span>
+<span id="cb54-15"><a href="#cb54-15"></a>                           OneHotEncoder(handle_unknown<span class="op">=</span><span class="st">"ignore"</span>)),</span>
+<span id="cb54-16"><a href="#cb54-16"></a>     [<span class="st">"job"</span>]),</span>
+<span id="cb54-17"><a href="#cb54-17"></a>])</span>
+<span id="cb54-18"><a href="#cb54-18"></a>model <span class="op">=</span> make_pipeline(prepare, KNeighborsClassifier(n_neighbors<span class="op">=</span><span class="dv">15</span>))</span>
+<span id="cb54-19"><a href="#cb54-19"></a>model.fit(X_train, y_train)</span>
+<span id="cb54-20"><a href="#cb54-20"></a><span class="bu">print</span>(<span class="st">"with preprocessing:"</span>, <span class="bu">round</span>(model.score(X_test, y_test), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>with preprocessing: 0.81</code></pre>
+</div>
+</div>
+<ul>
+<li><code>SimpleImputer</code> fills the gaps, with the median of the training rows or with the most frequent word.</li>
+<li><code>OneHotEncoder</code> does the same as <code>get_dummies</code>, and it also remembers the categories. <code>handle_unknown="ignore"</code> keeps it calm when a new job type appears later.</li>
+<li><code>model.fit</code> runs all the steps, and <code>model.score</code> and <code>model.predict</code> repeat them.</li>
+</ul>
+<p>What was the preprocessing worth? The same algorithm on the raw numbers, with the gaps filled, but without scaling and without the text column:</p>
+<div id="0ca43398" class="cell" data-execution_count="35">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1"></a>raw <span class="op">=</span> make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>), KNeighborsClassifier(n_neighbors<span class="op">=</span><span class="dv">15</span>))</span>
+<span id="cb56-2"><a href="#cb56-2"></a>raw.fit(X_train[[<span class="st">"income"</span>, <span class="st">"cibil"</span>]], y_train)</span>
+<span id="cb56-3"><a href="#cb56-3"></a><span class="bu">print</span>(<span class="st">"raw numbers       :"</span>, <span class="bu">round</span>(raw.score(X_test[[<span class="st">"income"</span>, <span class="st">"cibil"</span>]], y_test), <span class="dv">3</span>))</span>
+<span id="cb56-4"><a href="#cb56-4"></a><span class="bu">print</span>(<span class="st">"always 'repaid'   :"</span>, <span class="bu">round</span>(y_test.mean(), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>raw numbers       : 0.61
+always 'repaid'   : 0.595</code></pre>
+</div>
+</div>
+<p>The same algorithm, the same rows, and a clear difference. Without scaling, the income in rupees decides which neighbours are near, and the CIBIL score is ignored.</p>
+<p>A new applicant can now arrive exactly as the form was filled in, with a gap and with text:</p>
+<div id="b2e0039f" class="cell" data-execution_count="36">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1"></a>new <span class="op">=</span> pd.DataFrame({<span class="st">"income"</span>: [np.nan], <span class="st">"cibil"</span>: [<span class="dv">760</span>], <span class="st">"job"</span>: [<span class="st">"farmer"</span>]})</span>
+<span id="cb58-2"><a href="#cb58-2"></a><span class="bu">print</span>(<span class="st">"probability of repaying:"</span>, model.predict_proba(new)[<span class="dv">0</span>, <span class="dv">1</span>].<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>probability of repaying: 0.6</code></pre>
+</div>
+</div>
+</section>
+<section id="pictures-and-texts" class="level2">
+<h2 class="anchored" data-anchor-id="pictures-and-texts">12. Pictures and texts</h2>
+<p>The idea is the same for data that are not tables: <strong>clean, bring to one form, turn into numbers.</strong></p>
+<p><strong>Pictures</strong>, for example photos from a camera that checks for helmets:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>What happens</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Resize</td>
+<td>Every photo becomes, say, 224 × 224 pixels</td>
+<td>The model needs the same number of features each time</td>
+</tr>
+<tr class="even">
+<td>Normalise</td>
+<td>Divide the pixel values, 0 to 255, by 255</td>
+<td>This is min-max scaling: 0 to 1</td>
+</tr>
+<tr class="odd">
+<td>Augment</td>
+<td>Add copies that are turned, mirrored or darker</td>
+<td>More training examples, and the model learns that light and angle do not matter</td>
+</tr>
+</tbody>
+</table>
+<p>Augment the training photos only, and only in ways that keep the meaning. A mirrored helmet is still a helmet, but a mirrored digit 2 is not a 2.</p>
+<p><strong>Texts</strong>, for example comments from customers:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Raw text</td>
+<td><code>The staff were REALLY helpful!!! See www.shop.in</code></td>
+</tr>
+<tr class="even">
+<td>Clean: remove links and signs</td>
+<td><code>The staff were REALLY helpful See</code></td>
+</tr>
+<tr class="odd">
+<td>Lower case</td>
+<td><code>the staff were really helpful see</code></td>
+</tr>
+<tr class="even">
+<td><strong>Tokenise</strong>: cut into words</td>
+<td><code>the</code> · <code>staff</code> · <code>were</code> · <code>really</code> · <code>helpful</code> · <code>see</code></td>
+</tr>
+<tr class="odd">
+<td>Remove <strong>stop words</strong>, which carry little meaning</td>
+<td><code>staff</code> · <code>really</code> · <code>helpful</code></td>
+</tr>
+<tr class="even">
+<td><strong>Stem</strong> or <strong>lemmatise</strong>: cut words back to their base</td>
+<td><code>staff</code> · <code>real</code> · <code>help</code></td>
+</tr>
+<tr class="odd">
+<td><strong>Vectorise</strong>: count the words</td>
+<td>a row of numbers</td>
+</tr>
+</tbody>
+</table>
+<div id="d741089f" class="cell" data-execution_count="37">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> CountVectorizer</span>
+<span id="cb60-2"><a href="#cb60-2"></a></span>
+<span id="cb60-3"><a href="#cb60-3"></a>comments <span class="op">=</span> [<span class="st">"The staff were REALLY helpful!!!"</span>, <span class="st">"helpful staff, slow delivery"</span>, <span class="st">"Slow, slow, SLOW"</span>]</span>
+<span id="cb60-4"><a href="#cb60-4"></a>counter <span class="op">=</span> CountVectorizer(stop_words<span class="op">=</span><span class="st">"english"</span>)</span>
+<span id="cb60-5"><a href="#cb60-5"></a>counts <span class="op">=</span> counter.fit_transform(comments).toarray()</span>
+<span id="cb60-6"><a href="#cb60-6"></a><span class="bu">print</span>(pd.DataFrame(counts, columns<span class="op">=</span>counter.get_feature_names_out()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   delivery  helpful  really  slow  staff
+0         0        1       1     0      1
+1         1        1       0     1      1
+2         0        0       0     3      0</code></pre>
+</div>
+</div>
+<p>Three comments have become three rows of numbers. From here on they are treated like any other table.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled" title="⚠️ Watch out: stop words can carry the meaning">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>⚠️ Watch out: stop words can carry the meaning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Many lists of stop words contain “not”. Remove it, and <em>not helpful</em> becomes <em>helpful</em>. <strong>Look at the result of every cleaning step before you go on.</strong></p>
+</div>
+</div>
+</section>
+<section id="practice" class="level2">
+<h2 class="anchored" data-anchor-id="practice">✏️ Practice</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="Tasks">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Tasks
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><p>The marks 40, 50, 60, 70, 80. Scale the mark 80 by hand in both ways.</p></li>
+<li><p>The waiting times in minutes are 5, 6, 7, 8, 9, 10, 60. Find <span class="math inline">\(Q_1\)</span>, <span class="math inline">\(Q_3\)</span> and the limits of the IQR rule. Is 60 an outlier? (With seven sorted values <span class="math inline">\(Q_1\)</span> lies halfway between the 2nd and the 3rd, and <span class="math inline">\(Q_3\)</span> halfway between the 5th and the 6th.)</p></li>
+<li><p>Clean this table with pandas. Use the order of the lesson:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1"></a>df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb62-2"><a href="#cb62-2"></a>    <span class="st">"age"</span>:       [<span class="dv">25</span>, <span class="dv">32</span>, <span class="dv">47</span>, <span class="dv">32</span>, <span class="dv">160</span>, <span class="dv">51</span>, np.nan, <span class="dv">29</span>],</span>
+<span id="cb62-3"><a href="#cb62-3"></a>    <span class="st">"income"</span>:    [<span class="dv">30</span>, <span class="dv">48</span>, <span class="dv">85</span>, <span class="dv">48</span>, <span class="dv">52</span>, np.nan, <span class="dv">61</span>, <span class="dv">35</span>],</span>
+<span id="cb62-4"><a href="#cb62-4"></a>    <span class="st">"education"</span>: [<span class="st">"school"</span>, <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"degree"</span>,</span>
+<span id="cb62-5"><a href="#cb62-5"></a>                  <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"school"</span>, <span class="st">"degree"</span>],</span>
+<span id="cb62-6"><a href="#cb62-6"></a>    <span class="st">"city"</span>:      [<span class="st">"Kochi"</span>, <span class="st">"Kollam"</span>, <span class="st">"Kochi"</span>, <span class="st">"kollam "</span>,</span>
+<span id="cb62-7"><a href="#cb62-7"></a>                  <span class="st">"Kannur"</span>, <span class="st">"Kochi"</span>, <span class="st">"Kannur"</span>, <span class="st">"Kollam"</span>],</span>
+<span id="cb62-8"><a href="#cb62-8"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p>In the <a href="../../module-2/unit-2-1/04-ml-workflow.html">last task of the previous lesson</a> k-nearest neighbours was weak on the wine data. Put a <code>StandardScaler</code> in front of it. What changes, and why?</p></li>
+<li><p>A classmate fills the missing ages with the mean of the <em>whole</em> table and splits it afterwards. What is wrong, and what is the remedy?</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="Solutions">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solutions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> Min-max: <span class="math inline">\((80-40)/(80-40) = 1\)</span>. Standardisation: the mean is 60, the squared distances are 400, 100, 0, 100, 400, so <span class="math inline">\(\sigma = \sqrt{1000/5} = 14.14\)</span> and <span class="math inline">\(z = 20/14.14 = 1.41\)</span>.</p>
+<p><strong>2.</strong> <span class="math inline">\(Q_1 = (6+7)/2 = 6.5\)</span> and <span class="math inline">\(Q_3 = (9+10)/2=9.5\)</span>, so the IQR is 3. The limits are <span class="math inline">\(6.5-4.5 = 2\)</span> and <span class="math inline">\(9.5+4.5=14\)</span>. Yes, 60 is an outlier. Ask first what happened on that day.</p>
+<p><strong>3.</strong></p>
+<div id="f7806fe2" class="cell" data-execution_count="38">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb63-2"><a href="#cb63-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb63-3"><a href="#cb63-3"></a></span>
+<span id="cb63-4"><a href="#cb63-4"></a>df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb63-5"><a href="#cb63-5"></a>    <span class="st">"age"</span>:       [<span class="dv">25</span>, <span class="dv">32</span>, <span class="dv">47</span>, <span class="dv">32</span>, <span class="dv">160</span>, <span class="dv">51</span>, np.nan, <span class="dv">29</span>],</span>
+<span id="cb63-6"><a href="#cb63-6"></a>    <span class="st">"income"</span>:    [<span class="dv">30</span>, <span class="dv">48</span>, <span class="dv">85</span>, <span class="dv">48</span>, <span class="dv">52</span>, np.nan, <span class="dv">61</span>, <span class="dv">35</span>],</span>
+<span id="cb63-7"><a href="#cb63-7"></a>    <span class="st">"education"</span>: [<span class="st">"school"</span>, <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"degree"</span>,</span>
+<span id="cb63-8"><a href="#cb63-8"></a>                  <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"school"</span>, <span class="st">"degree"</span>],</span>
+<span id="cb63-9"><a href="#cb63-9"></a>    <span class="st">"city"</span>:      [<span class="st">"Kochi"</span>, <span class="st">"Kollam"</span>, <span class="st">"Kochi"</span>, <span class="st">"kollam "</span>,</span>
+<span id="cb63-10"><a href="#cb63-10"></a>                  <span class="st">"Kannur"</span>, <span class="st">"Kochi"</span>, <span class="st">"Kannur"</span>, <span class="st">"Kollam"</span>],</span>
+<span id="cb63-11"><a href="#cb63-11"></a>})</span>
+<span id="cb63-12"><a href="#cb63-12"></a>df[<span class="st">"city"</span>] <span class="op">=</span> df[<span class="st">"city"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.capitalize()                   <span class="co"># formats</span></span>
+<span id="cb63-13"><a href="#cb63-13"></a>df <span class="op">=</span> df.drop_duplicates().reset_index(drop<span class="op">=</span><span class="va">True</span>)                       <span class="co"># duplicates</span></span>
+<span id="cb63-14"><a href="#cb63-14"></a>df.loc[df[<span class="st">"age"</span>] <span class="op">&gt;</span> <span class="dv">110</span>, <span class="st">"age"</span>] <span class="op">=</span> np.nan                                <span class="co"># impossible values</span></span>
+<span id="cb63-15"><a href="#cb63-15"></a><span class="cf">for</span> c <span class="kw">in</span> (<span class="st">"age"</span>, <span class="st">"income"</span>):</span>
+<span id="cb63-16"><a href="#cb63-16"></a>    df[c] <span class="op">=</span> df[c].fillna(df[c].median())                               <span class="co"># missing values</span></span>
+<span id="cb63-17"><a href="#cb63-17"></a>df[<span class="st">"education"</span>] <span class="op">=</span> df[<span class="st">"education"</span>].<span class="bu">map</span>({<span class="st">"school"</span>: <span class="dv">0</span>, <span class="st">"degree"</span>: <span class="dv">1</span>, <span class="st">"masters"</span>: <span class="dv">2</span>})   <span class="co"># ordered</span></span>
+<span id="cb63-18"><a href="#cb63-18"></a>df <span class="op">=</span> pd.get_dummies(df, columns<span class="op">=</span>[<span class="st">"city"</span>], dtype<span class="op">=</span><span class="bu">int</span>)                   <span class="co"># not ordered</span></span>
+<span id="cb63-19"><a href="#cb63-19"></a><span class="bu">print</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    age  income  education  city_Kannur  city_Kochi  city_Kollam
+0  25.0    30.0          0            0           1            0
+1  32.0    48.0          1            0           0            1
+2  47.0    85.0          2            0           1            0
+3  32.0    52.0          1            1           0            0
+4  51.0    50.0          2            0           1            0
+5  32.0    61.0          0            1           0            0
+6  29.0    35.0          1            0           0            1</code></pre>
+</div>
+</div>
+<p>The copy of the second row was hidden behind <code>kollam</code>. If you look for duplicates before you repair the spelling, you find none.</p>
+<p><strong>4.</strong></p>
+<div id="d7d75d0f" class="cell" data-execution_count="39">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb65-1"><a href="#cb65-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_wine</span>
+<span id="cb65-2"><a href="#cb65-2"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb65-3"><a href="#cb65-3"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
+<span id="cb65-4"><a href="#cb65-4"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb65-5"><a href="#cb65-5"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb65-6"><a href="#cb65-6"></a></span>
+<span id="cb65-7"><a href="#cb65-7"></a>X, y <span class="op">=</span> load_wine(return_X_y<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb65-8"><a href="#cb65-8"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb65-9"><a href="#cb65-9"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb65-10"><a href="#cb65-10"></a>raw <span class="op">=</span> KNeighborsClassifier(<span class="dv">3</span>).fit(X_train, y_train)</span>
+<span id="cb65-11"><a href="#cb65-11"></a>scaled <span class="op">=</span> make_pipeline(StandardScaler(), KNeighborsClassifier(<span class="dv">3</span>)).fit(X_train, y_train)</span>
+<span id="cb65-12"><a href="#cb65-12"></a><span class="bu">print</span>(<span class="st">"raw   :"</span>, <span class="bu">round</span>(raw.score(X_test, y_test), <span class="dv">3</span>))</span>
+<span id="cb65-13"><a href="#cb65-13"></a><span class="bu">print</span>(<span class="st">"scaled:"</span>, <span class="bu">round</span>(scaled.score(X_test, y_test), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>raw   : 0.556
+scaled: 1.0</code></pre>
+</div>
+</div>
+<p>Without scaling the column <code>proline</code>, with values up to 1,680, decides almost every distance. The other twelve columns are ignored.</p>
+<p><strong>5.</strong> The mean was computed with the test rows, so information has leaked. Split first, compute the mean of the training rows, and fill both parts with this number. A <code>SimpleImputer</code> inside a pipeline does exactly that.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">❓ Check yourself</h2>
+<p><strong>Q1.</strong> The salaries contain one value of 1,500,000. With what do you fill a missing salary?</p>
+<ul>
+<li><ol type="a">
+<li>The mean</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>The median</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>Zero</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>The largest value</li>
+</ol></li>
+</ul>
+<p><strong>Q2.</strong> The best encoding for <code>blood_group</code> (A, B, AB, O) is</p>
+<ul>
+<li><ol type="a">
+<li>1, 2, 3, 4</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>alphabetical order</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>one-hot columns</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>dropping the column</li>
+</ol></li>
+</ul>
+<p><strong>Q3.</strong> Which line is a mistake?</p>
+<ul>
+<li><ol type="a">
+<li><code>scaler.fit(X_train)</code></li>
+</ol></li>
+<li><ol start="2" type="a">
+<li><code>scaler.transform(X_train)</code></li>
+</ol></li>
+<li><ol start="3" type="a">
+<li><code>scaler.transform(X_test)</code></li>
+</ol></li>
+<li><ol start="4" type="a">
+<li><code>scaler.fit_transform(X_test)</code></li>
+</ol></li>
+</ul>
+<p><strong>Q4.</strong> 1,000 transactions, 20 of them are fraud. Which split do you use?</p>
+<ul>
+<li><ol type="a">
+<li>Stratified</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>The last 200 rows</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>Random, without any argument</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>No split</li>
+</ol></li>
+</ul>
+<p><strong>Q5.</strong> Which model does not need scaled features?</p>
+<ul>
+<li><ol type="a">
+<li>k-nearest neighbours</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>k-means</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>A decision tree</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>A support vector machine</li>
+</ol></li>
+</ul>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="Answers">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>A1: (b).</strong> The mean is pulled up by the extreme value. Zero would invent a person without any income.</p>
+<p><strong>A2: (c).</strong> Blood groups have no order. Numbers, as in (a) and (b), would invent one.</p>
+<p><strong>A3: (d).</strong> It learns the mean and spread of the <em>test</em> rows. That is leakage. (c) is the correct call.</p>
+<p><strong>A4: (a).</strong> With only 20 cases of fraud, a random test set could have far too few of them. (If the rows are ordered in time and you want to predict the future, a serial split is right, but check that it contains enough fraud.)</p>
+<p><strong>A5: (c).</strong> A tree asks about one feature at a time. The unit does not matter for the question “is it above or below?”.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important no-icon callout-titled" title="Key takeaways">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key takeaways
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Order: look, formats, duplicates, impossible values, missing values, outliers, encoding, split, scaling.</li>
+<li>Median for numbers with extreme values, mean for the others, mode for categories.</li>
+<li>The IQR rule says “look here”. You decide what happens to an outlier.</li>
+<li>Number only categories that have an order. For all others use one-hot columns.</li>
+<li>Stratify when you classify. Whatever learns from data is fitted on the training rows only, best inside a pipeline.</li>
+</ul>
+</div>
+</div>
+<div class="next-lesson">
+<p><strong>Unit 2.1 complete.</strong> You know the whole cycle, and you can prepare a table and train a first model. Next: what does a good test score really tell you? Unit 2.2 Regression</p>
+</div>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tech4alltraining\.github\.io\/aiml-developer\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../module-2/unit-2-1/04-ml-workflow.html" class="pagination-link" aria-label="2.1.4 The machine learning workflow">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">2.1.4 The machine learning workflow</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>AI/ML Developer: Fundamentals · ASAP Kerala · 120 hours</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with Quarto</p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
