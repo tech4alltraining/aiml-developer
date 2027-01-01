@@ -454,27 +454,67 @@ Only 1,500 lies outside.
 #| code-fold: true
 #| code-summary: "Show the plotting code"
 fig, axes = plt.subplots(1, 2, figsize=(8.8, 1.9))
-for ax, c in zip(axes, ("Age", "Salary")):
-    sns.boxplot(x=df[c], ax=ax, color="#BFD6F5", linecolor="#001F46", fliersize=8, flierprops=dict(markerfacecolor="#F28C28", markeredgecolor="#F28C28", marker="o"))
+points = dict(marker="o", markerfacecolor="#F28C28",
+              markeredgecolor="#F28C28")
+style = dict(color="#BFD6F5", linecolor="#001F46", fliersize=8,
+             flierprops=points)
+sns.boxplot(x=df["Age"], ax=axes[0], **style)
+sns.boxplot(x=df["Salary"], ax=axes[1], **style)
 axes[1].set_xticks([0, 500_000, 1_000_000, 1_500_000], ["0", "500,000", "1,000,000", "1,500,000"])
 plt.tight_layout()
 plt.show()
 ```
 
-The same rule in code. We need it for two columns, so we write it as a function:
+### The rule in code, step by step
+
+The code follows the calculation by hand, one line for each step. **First the age:**
 
 ```{python}
-def limits(column):
-    q1, q3 = np.percentile(column, [25, 75])
-    iqr = q3 - q1
-    return q1 - 1.5 * iqr, q3 + 1.5 * iqr
+q1, q3 = np.percentile(df["Age"], [25, 75])
+iqr = q3 - q1
+age_low = q1 - 1.5 * iqr
+age_high = q3 + 1.5 * iqr
 
-
-for name in ["Age", "Salary"]:
-    low, high = limits(df[name])
-    print(name, "limits:", low, "to", high)
-    print(df[(df[name] < low) | (df[name] > high)])
+print("Q1 =", q1, "  Q3 =", q3, "  IQR =", iqr)
+print("limits:", age_low, "to", age_high)
 ```
+
+These are the numbers that we found by hand. Now we ask for the rows that lie outside. The sign `|` means "or": below the lower limit, *or* above the upper limit.
+
+```{python}
+print(df[(df["Age"] < age_low) | (df["Age"] > age_high)])
+```
+
+**Then the salary.** The lines are the same. Only the name of the column changes:
+
+```{python}
+q1, q3 = np.percentile(df["Salary"], [25, 75])
+iqr = q3 - q1
+salary_low = q1 - 1.5 * iqr
+salary_high = q3 + 1.5 * iqr
+
+print("Q1 =", q1, "  Q3 =", q3, "  IQR =", iqr)
+print("limits:", salary_low, "to", salary_high)
+```
+
+```{python}
+print(df[(df["Salary"] < salary_low)
+         | (df["Salary"] > salary_high)])
+```
+
+::: {.callout-tip collapse="true" title="Optional: one loop for both columns"}
+The two blocks above differ only in the name of the column. If you are at home with loops, you can write the lines once and let Python repeat them. The result is the same. You can skip this box: nothing later in the lesson needs it.
+
+```{python}
+for column in ["Age", "Salary"]:
+    q1, q3 = np.percentile(df[column], [25, 75])
+    iqr = q3 - q1
+    low = q1 - 1.5 * iqr
+    high = q3 + 1.5 * iqr
+    print(column, "limits:", low, "to", high)
+    print(df[(df[column] < low) | (df[column] > high)])
+```
+:::
 
 The rule only compares numbers. It does not know what an age is, so it can miss an impossible value (you will meet one among the used cars). For this reason also ask for every column: *what is the smallest and the largest value that can be true?* Then compare with the rows `min` and `max` of `describe()`.
 
@@ -506,16 +546,14 @@ The box holds the middle half of the **distribution**. If the values follow the 
 **The age of 160** is an error, and nobody knows the true age. The rest of the row is fine, so we keep the row and replace only the age. We take the median, 40, because an outlier hardly moves it:
 
 ```{python}
-low, high = limits(df["Age"])
-df.loc[df["Age"] > high, "Age"] = df["Age"].median()
+df.loc[df["Age"] > age_high, "Age"] = df["Age"].median()
 print(df.loc[[6]])
 ```
 
 **The salary of 1,500,000** can be true. But our shop sells to ordinary customers, so we remove the row:
 
 ```{python}
-low, high = limits(df["Salary"])
-df = df[df["Salary"] <= high].copy()
+df = df[df["Salary"] <= salary_high].copy()
 print("rows left:", len(df))
 ```
 
@@ -1030,7 +1068,10 @@ cars["fuel"] = cars["fuel"].fillna("Petrol")
 **2. Outliers.**
 
 ```{python}
-low, high = limits(cars["km"])
+q1, q3 = np.percentile(cars["km"], [25, 75])
+iqr = q3 - q1
+low = q1 - 1.5 * iqr
+high = q3 + 1.5 * iqr
 print("limits:", low, "to", high)
 print(cars[(cars["km"] < low) | (cars["km"] > high)])
 print("smallest distance:", cars["km"].min())
@@ -1264,8 +1305,8 @@ df["city"] = df["city"].str.strip().str.capitalize()
 # duplicates
 df = df.drop_duplicates().reset_index(drop=True)
 # missing values
-for c in ("age", "income"):
-    df[c] = df[c].fillna(df[c].median())
+df["age"] = df["age"].fillna(df["age"].median())
+df["income"] = df["income"].fillna(df["income"].median())
 # outliers: nobody is 160 years old
 q1, q3 = np.percentile(df["age"], [25, 75])
 high = q3 + 1.5 * (q3 - q1)
