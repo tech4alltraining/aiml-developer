@@ -284,6 +284,7 @@ window.Quarto = {
   <li><a href="#outliers" id="toc-outliers" class="nav-link" data-scroll-target="#outliers">6. Outliers</a>
   <ul class="collapse">
   <li><a href="#the-box-plot-and-the-iqr-rule" id="toc-the-box-plot-and-the-iqr-rule" class="nav-link" data-scroll-target="#the-box-plot-and-the-iqr-rule">The box plot and the IQR rule</a></li>
+  <li><a href="#the-rule-in-code-step-by-step" id="toc-the-rule-in-code-step-by-step" class="nav-link" data-scroll-target="#the-rule-in-code-step-by-step">The rule in code, step by step</a></li>
   <li><a href="#what-to-do-with-an-outlier" id="toc-what-to-do-with-an-outlier" class="nav-link" data-scroll-target="#what-to-do-with-an-outlier">What to do with an outlier</a></li>
   </ul></li>
   <li><a href="#from-text-to-numbers" id="toc-from-text-to-numbers" class="nav-link" data-scroll-target="#from-text-to-numbers">7. From text to numbers</a>
@@ -612,7 +613,7 @@ Figure&nbsp;2: The order matters. Everything to the right of the split learns fr
 <section id="a-first-look" class="level2">
 <h2 class="anchored" data-anchor-id="a-first-look">2. A first look</h2>
 <p>The table describes customers of a shop: their country, age and salary, and whether they bought the product. <code>Purchased</code> is the target. It has only 12 rows, so you can check every step by eye.</p>
-<div id="b97793c8" class="cell" data-execution_count="4">
+<div id="f2f808da" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb3-2"><a href="#cb3-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb3-3"><a href="#cb3-3"></a></span>
@@ -767,7 +768,7 @@ Figure&nbsp;2: The order matters. Everything to the right of the split learns fr
 </tr>
 </tbody>
 </table>
-<div id="4b05baed" class="cell" data-execution_count="5">
+<div id="e92c3dcd" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>df.info()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>&lt;class 'pandas.DataFrame'&gt;
@@ -784,7 +785,7 @@ memory usage: 516.0 bytes</code></pre>
 </div>
 </div>
 <p>Read the last column, <code>Dtype</code>. Only the age is a number (<code>int64</code>). <strong>The salary is listed as text</strong> (<code>str</code>, or <code>object</code> in older versions of pandas), although we see numbers in it. That is the first alarm. Now the summary:</p>
-<div id="561c3d39" class="cell" data-execution_count="6">
+<div id="cbb921d5" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>df.describe().<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="6">
 <div>
@@ -837,7 +838,7 @@ memory usage: 516.0 bytes</code></pre>
 </div>
 </div>
 <p>There are two alarms in this small table. The salary does not appear at all, because pandas cannot compute the mean of a text. And the largest age is 160.</p>
-<div id="2a2b5ecb" class="cell" data-execution_count="7">
+<div id="2b5889f8" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a><span class="bu">print</span>(df.isna().<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Country      1
@@ -863,7 +864,7 @@ dtype: int64</code></pre>
 <h2 class="anchored" data-anchor-id="wrong-formats-and-spellings">3. Wrong formats and spellings</h2>
 <p>The salary should be a number, but pandas stores it as text. <strong>One faulty cell is enough to turn a whole column into text.</strong> Which cell is it?</p>
 <p>In a long column you cannot search by eye. Let pandas try to convert, and ask it to write <code>NaN</code> (“not a number”) wherever it fails:</p>
-<div id="cae5a98d" class="cell" data-execution_count="8">
+<div id="c0c323dd" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>numbers <span class="op">=</span> pd.to_numeric(df[<span class="st">"Salary"</span>], errors<span class="op">=</span><span class="st">"coerce"</span>)</span>
 <span id="cb10-2"><a href="#cb10-2"></a><span class="bu">print</span>(df[<span class="st">"Salary"</span>][numbers.isna()])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -874,7 +875,7 @@ Name: Salary, dtype: str</code></pre>
 </div>
 <p>Two cells could not be converted. Row 4 is simply empty. Row 3 contains <code>61O00</code>: somebody typed the <strong>letter O</strong> in place of a <strong>zero</strong>. To us the two look almost the same. To a computer <code>O</code> is a letter like A or B.</p>
 <p>We know what was meant, so we can repair the cell, and nothing is lost:</p>
-<div id="5ed9df35" class="cell" data-execution_count="9">
+<div id="54590174" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>salary <span class="op">=</span> df[<span class="st">"Salary"</span>].<span class="bu">str</span>.replace(<span class="st">"O"</span>, <span class="st">"0"</span>)   <span class="co"># 61O00 -&gt; 61000</span></span>
 <span id="cb12-2"><a href="#cb12-2"></a>df[<span class="st">"Salary"</span>] <span class="op">=</span> salary.astype(<span class="bu">float</span>)</span>
 <span id="cb12-3"><a href="#cb12-3"></a>df</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1004,7 +1005,7 @@ Name: Salary, dtype: str</code></pre>
 <section id="a-second-look" class="level3">
 <h3 class="anchored" data-anchor-id="a-second-look">A second look</h3>
 <p>The salary consists of numbers now, so we can ask for the summary again:</p>
-<div id="0e88ccb3" class="cell" data-execution_count="10">
+<div id="c26b88a4" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>df[[<span class="st">"Age"</span>, <span class="st">"Salary"</span>]].describe().<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="10">
 <div>
@@ -1071,7 +1072,7 @@ Name: Salary, dtype: str</code></pre>
 <section id="duplicates" class="level2">
 <h2 class="anchored" data-anchor-id="duplicates">4. Duplicates</h2>
 <p><strong>A duplicate is a row that repeats another row completely.</strong> It often appears when two files are joined, or when somebody presses “save” twice. A copy counts twice in the training. Worse, one copy can land in the training set and the other in the test set, and then the test contains a question whose answer the model has already seen.</p>
-<div id="197e602d" class="cell" data-execution_count="11">
+<div id="59048ec2" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a><span class="bu">print</span>(<span class="st">"duplicates:"</span>, df.duplicated().<span class="bu">sum</span>())</span>
 <span id="cb14-2"><a href="#cb14-2"></a><span class="bu">print</span>(df[df.duplicated(keep<span class="op">=</span><span class="va">False</span>)])   <span class="co"># keep=False: both copies</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1082,7 +1083,7 @@ Name: Salary, dtype: str</code></pre>
 </div>
 </div>
 <p>Rows 8 and 10 are the same in every column. We keep the first one and remove the second:</p>
-<div id="aedb2618" class="cell" data-execution_count="12">
+<div id="c89b6185" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a>df <span class="op">=</span> df.drop_duplicates()</span>
 <span id="cb16-2"><a href="#cb16-2"></a><span class="bu">print</span>(<span class="st">"rows and columns left:"</span>, df.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1111,7 +1112,7 @@ Name: Salary, dtype: str</code></pre>
 </section>
 <section id="missing-values" class="level2">
 <h2 class="anchored" data-anchor-id="missing-values">5. Missing values</h2>
-<div id="15abeddc" class="cell" data-execution_count="13">
+<div id="87718397" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1"></a><span class="bu">print</span>(df.isna().<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Country      1
@@ -1124,7 +1125,7 @@ dtype: int64</code></pre>
 <p>Two cells are empty: one country and one salary. Before you repair them, ask <em>why</em> they are empty. If a sensor failed at random, a typical value is a fair guess. If people with a high income refuse to state it, the gap itself is information, and it is worth adding a column “income not stated: yes or no”.</p>
 <section id="way-1-drop-the-rows" class="level3">
 <h3 class="anchored" data-anchor-id="way-1-drop-the-rows">Way 1: drop the rows</h3>
-<div id="4bb160a4" class="cell" data-execution_count="14">
+<div id="8498481e" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1"></a><span class="bu">print</span>(<span class="st">"rows before   :"</span>, <span class="bu">len</span>(df))</span>
 <span id="cb20-2"><a href="#cb20-2"></a><span class="bu">print</span>(<span class="st">"after dropna():"</span>, <span class="bu">len</span>(df.dropna()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1201,7 +1202,7 @@ Figure&nbsp;3: The ten known salaries. A single extreme value drags the mean to 
 </div>
 </div>
 <p>So we use the median for the salary and the mode for the country. The age has no gap. If it had one, we would take the median there too, because of the age of 160.</p>
-<div id="8f4171b1" class="cell" data-execution_count="16">
+<div id="d604d90e" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1"></a>df[<span class="st">"Salary"</span>] <span class="op">=</span> df[<span class="st">"Salary"</span>].fillna(df[<span class="st">"Salary"</span>].median())</span>
 <span id="cb23-2"><a href="#cb23-2"></a>df[<span class="st">"Country"</span>] <span class="op">=</span> df[<span class="st">"Country"</span>].fillna(df[<span class="st">"Country"</span>].mode()[<span class="dv">0</span>])</span>
 <span id="cb23-3"><a href="#cb23-3"></a><span class="bu">print</span>(df.loc[[<span class="dv">2</span>, <span class="dv">4</span>]])     <span class="co"># the two repaired rows</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1398,11 +1399,15 @@ Figure&nbsp;5: How to read a box plot. The whiskers end at the last value inside
 <details class="code-fold">
 <summary>Show the plotting code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="fl">1.9</span>))</span>
-<span id="cb27-2"><a href="#cb27-2"></a><span class="cf">for</span> ax, c <span class="kw">in</span> <span class="bu">zip</span>(axes, (<span class="st">"Age"</span>, <span class="st">"Salary"</span>)):</span>
-<span id="cb27-3"><a href="#cb27-3"></a>    sns.boxplot(x<span class="op">=</span>df[c], ax<span class="op">=</span>ax, color<span class="op">=</span><span class="st">"#BFD6F5"</span>, linecolor<span class="op">=</span><span class="st">"#001F46"</span>, fliersize<span class="op">=</span><span class="dv">8</span>, flierprops<span class="op">=</span><span class="bu">dict</span>(markerfacecolor<span class="op">=</span><span class="st">"#F28C28"</span>, markeredgecolor<span class="op">=</span><span class="st">"#F28C28"</span>, marker<span class="op">=</span><span class="st">"o"</span>))</span>
-<span id="cb27-4"><a href="#cb27-4"></a>axes[<span class="dv">1</span>].set_xticks([<span class="dv">0</span>, <span class="dv">500_000</span>, <span class="dv">1_000_000</span>, <span class="dv">1_500_000</span>], [<span class="st">"0"</span>, <span class="st">"500,000"</span>, <span class="st">"1,000,000"</span>, <span class="st">"1,500,000"</span>])</span>
-<span id="cb27-5"><a href="#cb27-5"></a>plt.tight_layout()</span>
-<span id="cb27-6"><a href="#cb27-6"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb27-2"><a href="#cb27-2"></a>points <span class="op">=</span> <span class="bu">dict</span>(marker<span class="op">=</span><span class="st">"o"</span>, markerfacecolor<span class="op">=</span><span class="st">"#F28C28"</span>,</span>
+<span id="cb27-3"><a href="#cb27-3"></a>              markeredgecolor<span class="op">=</span><span class="st">"#F28C28"</span>)</span>
+<span id="cb27-4"><a href="#cb27-4"></a>style <span class="op">=</span> <span class="bu">dict</span>(color<span class="op">=</span><span class="st">"#BFD6F5"</span>, linecolor<span class="op">=</span><span class="st">"#001F46"</span>, fliersize<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb27-5"><a href="#cb27-5"></a>             flierprops<span class="op">=</span>points)</span>
+<span id="cb27-6"><a href="#cb27-6"></a>sns.boxplot(x<span class="op">=</span>df[<span class="st">"Age"</span>], ax<span class="op">=</span>axes[<span class="dv">0</span>], <span class="op">**</span>style)</span>
+<span id="cb27-7"><a href="#cb27-7"></a>sns.boxplot(x<span class="op">=</span>df[<span class="st">"Salary"</span>], ax<span class="op">=</span>axes[<span class="dv">1</span>], <span class="op">**</span>style)</span>
+<span id="cb27-8"><a href="#cb27-8"></a>axes[<span class="dv">1</span>].set_xticks([<span class="dv">0</span>, <span class="dv">500_000</span>, <span class="dv">1_000_000</span>, <span class="dv">1_500_000</span>], [<span class="st">"0"</span>, <span class="st">"500,000"</span>, <span class="st">"1,000,000"</span>, <span class="st">"1,500,000"</span>])</span>
+<span id="cb27-9"><a href="#cb27-9"></a>plt.tight_layout()</span>
+<span id="cb27-10"><a href="#cb27-10"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-salary-box" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Each column has one outlier. The salary is so extreme that the box itself can hardly be seen.">
@@ -1417,18 +1422,74 @@ Figure&nbsp;6: Each column has one outlier. The salary is so extreme that the bo
 </div>
 </div>
 </div>
-<p>The same rule in code. We need it for two columns, so we write it as a function:</p>
-<div id="db3c64f4" class="cell" data-execution_count="20">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1"></a><span class="kw">def</span> limits(column):</span>
-<span id="cb28-2"><a href="#cb28-2"></a>    q1, q3 <span class="op">=</span> np.percentile(column, [<span class="dv">25</span>, <span class="dv">75</span>])</span>
-<span id="cb28-3"><a href="#cb28-3"></a>    iqr <span class="op">=</span> q3 <span class="op">-</span> q1</span>
-<span id="cb28-4"><a href="#cb28-4"></a>    <span class="cf">return</span> q1 <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> iqr, q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
+</section>
+<section id="the-rule-in-code-step-by-step" class="level3">
+<h3 class="anchored" data-anchor-id="the-rule-in-code-step-by-step">The rule in code, step by step</h3>
+<p>The code follows the calculation by hand, one line for each step. <strong>First the age:</strong></p>
+<div id="37b15a1e" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1"></a>q1, q3 <span class="op">=</span> np.percentile(df[<span class="st">"Age"</span>], [<span class="dv">25</span>, <span class="dv">75</span>])</span>
+<span id="cb28-2"><a href="#cb28-2"></a>iqr <span class="op">=</span> q3 <span class="op">-</span> q1</span>
+<span id="cb28-3"><a href="#cb28-3"></a>age_low <span class="op">=</span> q1 <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
+<span id="cb28-4"><a href="#cb28-4"></a>age_high <span class="op">=</span> q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
 <span id="cb28-5"><a href="#cb28-5"></a></span>
-<span id="cb28-6"><a href="#cb28-6"></a></span>
-<span id="cb28-7"><a href="#cb28-7"></a><span class="cf">for</span> name <span class="kw">in</span> [<span class="st">"Age"</span>, <span class="st">"Salary"</span>]:</span>
-<span id="cb28-8"><a href="#cb28-8"></a>    low, high <span class="op">=</span> limits(df[name])</span>
-<span id="cb28-9"><a href="#cb28-9"></a>    <span class="bu">print</span>(name, <span class="st">"limits:"</span>, low, <span class="st">"to"</span>, high)</span>
-<span id="cb28-10"><a href="#cb28-10"></a>    <span class="bu">print</span>(df[(df[name] <span class="op">&lt;</span> low) <span class="op">|</span> (df[name] <span class="op">&gt;</span> high)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb28-6"><a href="#cb28-6"></a><span class="bu">print</span>(<span class="st">"Q1 ="</span>, q1, <span class="st">"  Q3 ="</span>, q3, <span class="st">"  IQR ="</span>, iqr)</span>
+<span id="cb28-7"><a href="#cb28-7"></a><span class="bu">print</span>(<span class="st">"limits:"</span>, age_low, <span class="st">"to"</span>, age_high)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Q1 = 36.0   Q3 = 49.0   IQR = 13.0
+limits: 16.5 to 68.5</code></pre>
+</div>
+</div>
+<p>These are the numbers that we found by hand. Now we ask for the rows that lie outside. The sign <code>|</code> means “or”: below the lower limit, <em>or</em> above the upper limit.</p>
+<div id="e10bb05c" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1"></a><span class="bu">print</span>(df[(df[<span class="st">"Age"</span>] <span class="op">&lt;</span> age_low) <span class="op">|</span> (df[<span class="st">"Age"</span>] <span class="op">&gt;</span> age_high)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Country  Age   Salary Purchased
+6   Spain  160  52000.0        No</code></pre>
+</div>
+</div>
+<p><strong>Then the salary.</strong> The lines are the same. Only the name of the column changes:</p>
+<div id="5fd3d23a" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1"></a>q1, q3 <span class="op">=</span> np.percentile(df[<span class="st">"Salary"</span>], [<span class="dv">25</span>, <span class="dv">75</span>])</span>
+<span id="cb32-2"><a href="#cb32-2"></a>iqr <span class="op">=</span> q3 <span class="op">-</span> q1</span>
+<span id="cb32-3"><a href="#cb32-3"></a>salary_low <span class="op">=</span> q1 <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
+<span id="cb32-4"><a href="#cb32-4"></a>salary_high <span class="op">=</span> q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
+<span id="cb32-5"><a href="#cb32-5"></a></span>
+<span id="cb32-6"><a href="#cb32-6"></a><span class="bu">print</span>(<span class="st">"Q1 ="</span>, q1, <span class="st">"  Q3 ="</span>, q3, <span class="st">"  IQR ="</span>, iqr)</span>
+<span id="cb32-7"><a href="#cb32-7"></a><span class="bu">print</span>(<span class="st">"limits:"</span>, salary_low, <span class="st">"to"</span>, salary_high)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Q1 = 56000.0   Q3 = 75500.0   IQR = 19500.0
+limits: 26750.0 to 104750.0</code></pre>
+</div>
+</div>
+<div id="21247ee2" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1"></a><span class="bu">print</span>(df[(df[<span class="st">"Salary"</span>] <span class="op">&lt;</span> salary_low)</span>
+<span id="cb34-2"><a href="#cb34-2"></a>         <span class="op">|</span> (df[<span class="st">"Salary"</span>] <span class="op">&gt;</span> salary_high)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Country  Age     Salary Purchased
+11   Spain   50  1500000.0        No</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="Optional: one loop for both columns">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Optional: one loop for both columns
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The two blocks above differ only in the name of the column. If you are at home with loops, you can write the lines once and let Python repeat them. The result is the same. You can skip this box: nothing later in the lesson needs it.</p>
+<div id="caafde06" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1"></a><span class="cf">for</span> column <span class="kw">in</span> [<span class="st">"Age"</span>, <span class="st">"Salary"</span>]:</span>
+<span id="cb36-2"><a href="#cb36-2"></a>    q1, q3 <span class="op">=</span> np.percentile(df[column], [<span class="dv">25</span>, <span class="dv">75</span>])</span>
+<span id="cb36-3"><a href="#cb36-3"></a>    iqr <span class="op">=</span> q3 <span class="op">-</span> q1</span>
+<span id="cb36-4"><a href="#cb36-4"></a>    low <span class="op">=</span> q1 <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
+<span id="cb36-5"><a href="#cb36-5"></a>    high <span class="op">=</span> q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
+<span id="cb36-6"><a href="#cb36-6"></a>    <span class="bu">print</span>(column, <span class="st">"limits:"</span>, low, <span class="st">"to"</span>, high)</span>
+<span id="cb36-7"><a href="#cb36-7"></a>    <span class="bu">print</span>(df[(df[column] <span class="op">&lt;</span> low) <span class="op">|</span> (df[column] <span class="op">&gt;</span> high)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Age limits: 16.5 to 68.5
   Country  Age   Salary Purchased
@@ -1436,6 +1497,9 @@ Figure&nbsp;6: Each column has one outlier. The salary is so extreme that the bo
 Salary limits: 26750.0 to 104750.0
    Country  Age     Salary Purchased
 11   Spain   50  1500000.0        No</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <p>The rule only compares numbers. It does not know what an age is, so it can miss an impossible value (you will meet one among the used cars). For this reason also ask for every column: <em>what is the smallest and the largest value that can be true?</em> Then compare with the rows <code>min</code> and <code>max</code> of <code>describe()</code>.</p>
@@ -1505,20 +1569,18 @@ Salary limits: 26750.0 to 104750.0
 </tbody>
 </table>
 <p><strong>The age of 160</strong> is an error, and nobody knows the true age. The rest of the row is fine, so we keep the row and replace only the age. We take the median, 40, because an outlier hardly moves it:</p>
-<div id="2fbe6699" class="cell" data-execution_count="21">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1"></a>low, high <span class="op">=</span> limits(df[<span class="st">"Age"</span>])</span>
-<span id="cb30-2"><a href="#cb30-2"></a>df.loc[df[<span class="st">"Age"</span>] <span class="op">&gt;</span> high, <span class="st">"Age"</span>] <span class="op">=</span> df[<span class="st">"Age"</span>].median()</span>
-<span id="cb30-3"><a href="#cb30-3"></a><span class="bu">print</span>(df.loc[[<span class="dv">6</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="07d4b688" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1"></a>df.loc[df[<span class="st">"Age"</span>] <span class="op">&gt;</span> age_high, <span class="st">"Age"</span>] <span class="op">=</span> df[<span class="st">"Age"</span>].median()</span>
+<span id="cb38-2"><a href="#cb38-2"></a><span class="bu">print</span>(df.loc[[<span class="dv">6</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Country  Age   Salary Purchased
 6   Spain   40  52000.0        No</code></pre>
 </div>
 </div>
 <p><strong>The salary of 1,500,000</strong> can be true. But our shop sells to ordinary customers, so we remove the row:</p>
-<div id="af32dfbb" class="cell" data-execution_count="22">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1"></a>low, high <span class="op">=</span> limits(df[<span class="st">"Salary"</span>])</span>
-<span id="cb32-2"><a href="#cb32-2"></a>df <span class="op">=</span> df[df[<span class="st">"Salary"</span>] <span class="op">&lt;=</span> high].copy()</span>
-<span id="cb32-3"><a href="#cb32-3"></a><span class="bu">print</span>(<span class="st">"rows left:"</span>, <span class="bu">len</span>(df))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="bfccd6f3" class="cell" data-execution_count="26">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1"></a>df <span class="op">=</span> df[df[<span class="st">"Salary"</span>] <span class="op">&lt;=</span> salary_high].copy()</span>
+<span id="cb40-2"><a href="#cb40-2"></a><span class="bu">print</span>(<span class="st">"rows left:"</span>, <span class="bu">len</span>(df))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>rows left: 10</code></pre>
 </div>
@@ -1576,21 +1638,21 @@ Salary limits: 26750.0 to 104750.0
 <section id="label-encoding" class="level3">
 <h3 class="anchored" data-anchor-id="label-encoding">Label encoding</h3>
 <p><code>LabelEncoder</code> gives each category a number, in alphabetical order. For a yes/no target this is just right:</p>
-<div id="f38bf9db" class="cell" data-execution_count="23">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> LabelEncoder</span>
-<span id="cb34-2"><a href="#cb34-2"></a></span>
-<span id="cb34-3"><a href="#cb34-3"></a>encoder <span class="op">=</span> LabelEncoder()</span>
-<span id="cb34-4"><a href="#cb34-4"></a>df[<span class="st">"Purchased"</span>] <span class="op">=</span> encoder.fit_transform(df[<span class="st">"Purchased"</span>])</span>
-<span id="cb34-5"><a href="#cb34-5"></a><span class="bu">print</span>(<span class="st">"0 and 1 stand for"</span>, <span class="bu">list</span>(encoder.classes_))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="cde9ce6b" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> LabelEncoder</span>
+<span id="cb42-2"><a href="#cb42-2"></a></span>
+<span id="cb42-3"><a href="#cb42-3"></a>encoder <span class="op">=</span> LabelEncoder()</span>
+<span id="cb42-4"><a href="#cb42-4"></a>df[<span class="st">"Purchased"</span>] <span class="op">=</span> encoder.fit_transform(df[<span class="st">"Purchased"</span>])</span>
+<span id="cb42-5"><a href="#cb42-5"></a><span class="bu">print</span>(<span class="st">"0 and 1 stand for"</span>, <span class="bu">list</span>(encoder.classes_))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>0 and 1 stand for ['No', 'Yes']</code></pre>
 </div>
 </div>
 <p>Look what happens with the countries:</p>
-<div id="55b1228f" class="cell" data-execution_count="24">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1"></a><span class="bu">print</span>(df[<span class="st">"Country"</span>].value_counts())</span>
-<span id="cb36-2"><a href="#cb36-2"></a>codes <span class="op">=</span> LabelEncoder().fit_transform(df[<span class="st">"Country"</span>])</span>
-<span id="cb36-3"><a href="#cb36-3"></a><span class="bu">print</span>(<span class="st">"codes:"</span>, codes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="a4fa5c4c" class="cell" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1"></a><span class="bu">print</span>(df[<span class="st">"Country"</span>].value_counts())</span>
+<span id="cb44-2"><a href="#cb44-2"></a>codes <span class="op">=</span> LabelEncoder().fit_transform(df[<span class="st">"Country"</span>])</span>
+<span id="cb44-3"><a href="#cb44-3"></a><span class="bu">print</span>(<span class="st">"codes:"</span>, codes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Country
 France     5
@@ -1602,10 +1664,10 @@ codes: [0 2 0 2 1 0 2 0 1 0]</code></pre>
 </div>
 <p>France became 0, Germany 1 and Spain 2, only because of the alphabet. But now <span class="math inline">\(2 - 0\)</span> is twice <span class="math inline">\(1-0\)</span>, so for the model Spain is “twice as far” from France as Germany, and Germany is “the average of France and Spain”. <strong>We have invented an order that does not exist.</strong></p>
 <p>If the categories do have an order, the alphabet is wrong too (“high” would come before “low”). Then write the order yourself:</p>
-<div id="b4b7a415" class="cell" data-execution_count="25">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1"></a>safety <span class="op">=</span> pd.Series([<span class="st">"low"</span>, <span class="st">"high"</span>, <span class="st">"none"</span>, <span class="st">"medium"</span>])</span>
-<span id="cb38-2"><a href="#cb38-2"></a>order <span class="op">=</span> {<span class="st">"none"</span>: <span class="dv">0</span>, <span class="st">"low"</span>: <span class="dv">1</span>, <span class="st">"medium"</span>: <span class="dv">2</span>, <span class="st">"high"</span>: <span class="dv">3</span>}</span>
-<span id="cb38-3"><a href="#cb38-3"></a><span class="bu">print</span>(safety.<span class="bu">map</span>(order).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="a77216fb" class="cell" data-execution_count="29">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1"></a>safety <span class="op">=</span> pd.Series([<span class="st">"low"</span>, <span class="st">"high"</span>, <span class="st">"none"</span>, <span class="st">"medium"</span>])</span>
+<span id="cb46-2"><a href="#cb46-2"></a>order <span class="op">=</span> {<span class="st">"none"</span>: <span class="dv">0</span>, <span class="st">"low"</span>: <span class="dv">1</span>, <span class="st">"medium"</span>: <span class="dv">2</span>, <span class="st">"high"</span>: <span class="dv">3</span>}</span>
+<span id="cb46-3"><a href="#cb46-3"></a><span class="bu">print</span>(safety.<span class="bu">map</span>(order).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1, 3, 0, 2]</code></pre>
 </div>
@@ -1614,31 +1676,31 @@ codes: [0 2 0 2 1 0 2 0 1 0]</code></pre>
 <section id="one-hot-and-dummy-encoding" class="level3">
 <h3 class="anchored" data-anchor-id="one-hot-and-dummy-encoding">One-hot and dummy encoding</h3>
 <p><strong>One-hot encoding makes a new column for each category, with a 1 in the column that applies and 0 in the others.</strong> All countries are now equally far apart.</p>
-<div id="cell-fig-encoding" class="cell" data-execution_count="26">
+<div id="cell-fig-encoding" class="cell" data-execution_count="30">
 <details class="code-fold">
 <summary>Show the plotting code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1"></a><span class="kw">def</span> draw(ax, title, head, rows, colours):</span>
-<span id="cb40-2"><a href="#cb40-2"></a>    n <span class="op">=</span> <span class="bu">len</span>(head)</span>
-<span id="cb40-3"><a href="#cb40-3"></a>    <span class="cf">for</span> j, h <span class="kw">in</span> <span class="bu">enumerate</span>(head):</span>
-<span id="cb40-4"><a href="#cb40-4"></a>        ax.add_patch(plt.Rectangle((j, <span class="dv">4</span>), <span class="dv">1</span>, <span class="dv">1</span>, fc<span class="op">=</span><span class="st">"#001F46"</span>, ec<span class="op">=</span><span class="st">"white"</span>))</span>
-<span id="cb40-5"><a href="#cb40-5"></a>        ax.text(j <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">4.5</span>, h, color<span class="op">=</span><span class="st">"white"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">9.5</span>, weight<span class="op">=</span><span class="st">"bold"</span>)</span>
-<span id="cb40-6"><a href="#cb40-6"></a>        <span class="cf">for</span> i, r <span class="kw">in</span> <span class="bu">enumerate</span>(rows):</span>
-<span id="cb40-7"><a href="#cb40-7"></a>            on <span class="op">=</span> r[j] <span class="op">==</span> <span class="dv">1</span> <span class="kw">and</span> n <span class="op">&gt;</span> <span class="dv">1</span></span>
-<span id="cb40-8"><a href="#cb40-8"></a>            ax.add_patch(plt.Rectangle((j, <span class="dv">3</span> <span class="op">-</span> i), <span class="dv">1</span>, <span class="dv">1</span>, fc<span class="op">=</span><span class="st">"#F9C98F"</span> <span class="cf">if</span> on <span class="cf">else</span> <span class="st">"#EEF3FA"</span>, ec<span class="op">=</span><span class="st">"white"</span>))</span>
-<span id="cb40-9"><a href="#cb40-9"></a>            ax.text(j <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">3.5</span> <span class="op">-</span> i, r[j], ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">11</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
-<span id="cb40-10"><a href="#cb40-10"></a>    ax.set_xlim(<span class="dv">0</span>, n)</span>
-<span id="cb40-11"><a href="#cb40-11"></a>    ax.set_ylim(<span class="dv">0</span>, <span class="dv">5</span>)</span>
-<span id="cb40-12"><a href="#cb40-12"></a>    ax.set_title(title, fontsize<span class="op">=</span><span class="fl">10.5</span>)</span>
-<span id="cb40-13"><a href="#cb40-13"></a>    ax.axis(<span class="st">"off"</span>)</span>
-<span id="cb40-14"><a href="#cb40-14"></a></span>
-<span id="cb40-15"><a href="#cb40-15"></a></span>
-<span id="cb40-16"><a href="#cb40-16"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">4</span>, figsize<span class="op">=</span>(<span class="fl">9.2</span>, <span class="fl">2.6</span>), gridspec_kw<span class="op">=</span><span class="bu">dict</span>(width_ratios<span class="op">=</span>[<span class="fl">1.2</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>], wspace<span class="op">=</span><span class="fl">0.25</span>))</span>
-<span id="cb40-17"><a href="#cb40-17"></a>names <span class="op">=</span> [<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>, <span class="st">"red"</span>]</span>
-<span id="cb40-18"><a href="#cb40-18"></a>draw(axes[<span class="dv">0</span>], <span class="st">"raw"</span>, [<span class="st">"colour"</span>], [[c] <span class="cf">for</span> c <span class="kw">in</span> names], <span class="va">None</span>)</span>
-<span id="cb40-19"><a href="#cb40-19"></a>draw(axes[<span class="dv">1</span>], <span class="st">"label"</span>, [<span class="st">"code"</span>], [[<span class="st">"2"</span>], [<span class="st">"1"</span>], [<span class="st">"0"</span>], [<span class="st">"2"</span>]], <span class="va">None</span>)</span>
-<span id="cb40-20"><a href="#cb40-20"></a>draw(axes[<span class="dv">2</span>], <span class="st">"one-hot: k columns"</span>, [<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>], [[<span class="bu">int</span>(c <span class="op">==</span> h) <span class="cf">for</span> h <span class="kw">in</span> (<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>)] <span class="cf">for</span> c <span class="kw">in</span> names], <span class="va">None</span>)</span>
-<span id="cb40-21"><a href="#cb40-21"></a>draw(axes[<span class="dv">3</span>], <span class="st">"dummy: k − 1 columns"</span>, [<span class="st">"red"</span>, <span class="st">"green"</span>], [[<span class="bu">int</span>(c <span class="op">==</span> h) <span class="cf">for</span> h <span class="kw">in</span> (<span class="st">"red"</span>, <span class="st">"green"</span>)] <span class="cf">for</span> c <span class="kw">in</span> names], <span class="va">None</span>)</span>
-<span id="cb40-22"><a href="#cb40-22"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1"></a><span class="kw">def</span> draw(ax, title, head, rows, colours):</span>
+<span id="cb48-2"><a href="#cb48-2"></a>    n <span class="op">=</span> <span class="bu">len</span>(head)</span>
+<span id="cb48-3"><a href="#cb48-3"></a>    <span class="cf">for</span> j, h <span class="kw">in</span> <span class="bu">enumerate</span>(head):</span>
+<span id="cb48-4"><a href="#cb48-4"></a>        ax.add_patch(plt.Rectangle((j, <span class="dv">4</span>), <span class="dv">1</span>, <span class="dv">1</span>, fc<span class="op">=</span><span class="st">"#001F46"</span>, ec<span class="op">=</span><span class="st">"white"</span>))</span>
+<span id="cb48-5"><a href="#cb48-5"></a>        ax.text(j <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">4.5</span>, h, color<span class="op">=</span><span class="st">"white"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">9.5</span>, weight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb48-6"><a href="#cb48-6"></a>        <span class="cf">for</span> i, r <span class="kw">in</span> <span class="bu">enumerate</span>(rows):</span>
+<span id="cb48-7"><a href="#cb48-7"></a>            on <span class="op">=</span> r[j] <span class="op">==</span> <span class="dv">1</span> <span class="kw">and</span> n <span class="op">&gt;</span> <span class="dv">1</span></span>
+<span id="cb48-8"><a href="#cb48-8"></a>            ax.add_patch(plt.Rectangle((j, <span class="dv">3</span> <span class="op">-</span> i), <span class="dv">1</span>, <span class="dv">1</span>, fc<span class="op">=</span><span class="st">"#F9C98F"</span> <span class="cf">if</span> on <span class="cf">else</span> <span class="st">"#EEF3FA"</span>, ec<span class="op">=</span><span class="st">"white"</span>))</span>
+<span id="cb48-9"><a href="#cb48-9"></a>            ax.text(j <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">3.5</span> <span class="op">-</span> i, r[j], ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">11</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
+<span id="cb48-10"><a href="#cb48-10"></a>    ax.set_xlim(<span class="dv">0</span>, n)</span>
+<span id="cb48-11"><a href="#cb48-11"></a>    ax.set_ylim(<span class="dv">0</span>, <span class="dv">5</span>)</span>
+<span id="cb48-12"><a href="#cb48-12"></a>    ax.set_title(title, fontsize<span class="op">=</span><span class="fl">10.5</span>)</span>
+<span id="cb48-13"><a href="#cb48-13"></a>    ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb48-14"><a href="#cb48-14"></a></span>
+<span id="cb48-15"><a href="#cb48-15"></a></span>
+<span id="cb48-16"><a href="#cb48-16"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">4</span>, figsize<span class="op">=</span>(<span class="fl">9.2</span>, <span class="fl">2.6</span>), gridspec_kw<span class="op">=</span><span class="bu">dict</span>(width_ratios<span class="op">=</span>[<span class="fl">1.2</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>], wspace<span class="op">=</span><span class="fl">0.25</span>))</span>
+<span id="cb48-17"><a href="#cb48-17"></a>names <span class="op">=</span> [<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>, <span class="st">"red"</span>]</span>
+<span id="cb48-18"><a href="#cb48-18"></a>draw(axes[<span class="dv">0</span>], <span class="st">"raw"</span>, [<span class="st">"colour"</span>], [[c] <span class="cf">for</span> c <span class="kw">in</span> names], <span class="va">None</span>)</span>
+<span id="cb48-19"><a href="#cb48-19"></a>draw(axes[<span class="dv">1</span>], <span class="st">"label"</span>, [<span class="st">"code"</span>], [[<span class="st">"2"</span>], [<span class="st">"1"</span>], [<span class="st">"0"</span>], [<span class="st">"2"</span>]], <span class="va">None</span>)</span>
+<span id="cb48-20"><a href="#cb48-20"></a>draw(axes[<span class="dv">2</span>], <span class="st">"one-hot: k columns"</span>, [<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>], [[<span class="bu">int</span>(c <span class="op">==</span> h) <span class="cf">for</span> h <span class="kw">in</span> (<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>)] <span class="cf">for</span> c <span class="kw">in</span> names], <span class="va">None</span>)</span>
+<span id="cb48-21"><a href="#cb48-21"></a>draw(axes[<span class="dv">3</span>], <span class="st">"dummy: k − 1 columns"</span>, [<span class="st">"red"</span>, <span class="st">"green"</span>], [[<span class="bu">int</span>(c <span class="op">==</span> h) <span class="cf">for</span> h <span class="kw">in</span> (<span class="st">"red"</span>, <span class="st">"green"</span>)] <span class="cf">for</span> c <span class="kw">in</span> names], <span class="va">None</span>)</span>
+<span id="cb48-22"><a href="#cb48-22"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-encoding" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three ways to write the same column. Label encoding invents an order. One-hot needs one column for each value, and dummy encoding one fewer.">
@@ -1654,21 +1716,21 @@ Figure&nbsp;7: Three ways to write the same column. Label encoding invents an or
 </div>
 </div>
 <p><strong>Dummy encoding</strong> leaves out one column. Nothing is lost: if a row is neither red nor green, it must be blue. So blue is written as 0, 0. In our table below the column for France is left out, so France is 0, 0. Some linear models need this, because with all the columns their sum is always 1, and one column then repeats what the others say. For trees and for k-nearest neighbours the full one-hot version is fine.</p>
-<div id="f326d239" class="cell" data-execution_count="27">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1"></a><span class="co"># dummy encoding: the first column is left out</span></span>
-<span id="cb41-2"><a href="#cb41-2"></a>dummy <span class="op">=</span> pd.get_dummies(df, columns<span class="op">=</span>[<span class="st">"Country"</span>],</span>
-<span id="cb41-3"><a href="#cb41-3"></a>                       drop_first<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="bu">int</span>)</span>
-<span id="cb41-4"><a href="#cb41-4"></a><span class="bu">print</span>(dummy.head(<span class="dv">3</span>))</span>
-<span id="cb41-5"><a href="#cb41-5"></a><span class="co"># one-hot encoding: one column for each country</span></span>
-<span id="cb41-6"><a href="#cb41-6"></a>df <span class="op">=</span> pd.get_dummies(df, columns<span class="op">=</span>[<span class="st">"Country"</span>], dtype<span class="op">=</span><span class="bu">int</span>)</span>
-<span id="cb41-7"><a href="#cb41-7"></a>df.<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="2eab9c9b" class="cell" data-execution_count="31">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1"></a><span class="co"># dummy encoding: the first column is left out</span></span>
+<span id="cb49-2"><a href="#cb49-2"></a>dummy <span class="op">=</span> pd.get_dummies(df, columns<span class="op">=</span>[<span class="st">"Country"</span>],</span>
+<span id="cb49-3"><a href="#cb49-3"></a>                       drop_first<span class="op">=</span><span class="va">True</span>, dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb49-4"><a href="#cb49-4"></a><span class="bu">print</span>(dummy.head(<span class="dv">3</span>))</span>
+<span id="cb49-5"><a href="#cb49-5"></a><span class="co"># one-hot encoding: one column for each country</span></span>
+<span id="cb49-6"><a href="#cb49-6"></a>df <span class="op">=</span> pd.get_dummies(df, columns<span class="op">=</span>[<span class="st">"Country"</span>], dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb49-7"><a href="#cb49-7"></a>df.<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   Age   Salary  Purchased  Country_Germany  Country_Spain
 0   44  72000.0          0                0              0
 1   27  48000.0          1                0              1
 2   30  54000.0          0                0              0</code></pre>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="27">
+<div class="cell-output cell-output-display" data-execution_count="31">
 <div>
 
 
@@ -1831,11 +1893,11 @@ Figure&nbsp;7: Three ways to write the same column. Label encoding invents an or
 </tr>
 </tbody>
 </table>
-<div id="077907ef" class="cell" data-execution_count="28">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1"></a>france, germany, spain <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>]])</span>
-<span id="cb43-2"><a href="#cb43-2"></a>length <span class="op">=</span> np.linalg.norm           <span class="co"># the length of a vector</span></span>
-<span id="cb43-3"><a href="#cb43-3"></a><span class="bu">print</span>(<span class="st">"France to Germany:"</span>, length(france <span class="op">-</span> germany).<span class="bu">round</span>(<span class="dv">2</span>))</span>
-<span id="cb43-4"><a href="#cb43-4"></a><span class="bu">print</span>(<span class="st">"France to Spain  :"</span>, length(france <span class="op">-</span> spain).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="6c5a7850" class="cell" data-execution_count="32">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1"></a>france, germany, spain <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>]])</span>
+<span id="cb51-2"><a href="#cb51-2"></a>length <span class="op">=</span> np.linalg.norm           <span class="co"># the length of a vector</span></span>
+<span id="cb51-3"><a href="#cb51-3"></a><span class="bu">print</span>(<span class="st">"France to Germany:"</span>, length(france <span class="op">-</span> germany).<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb51-4"><a href="#cb51-4"></a><span class="bu">print</span>(<span class="st">"France to Spain  :"</span>, length(france <span class="op">-</span> spain).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>France to Germany: 1.41
 France to Spain  : 1.41</code></pre>
@@ -1851,29 +1913,29 @@ France to Spain  : 1.41</code></pre>
 <section id="splitting-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="splitting-the-data">8. Splitting the data</h2>
 <p>The <a href="../../module-2/unit-2-1/04-ml-workflow.html">previous lesson</a> explained why we keep a test set. Now the details: <em>which</em> rows go where?</p>
-<div id="cell-fig-split-ways" class="cell" data-execution_count="29">
+<div id="cell-fig-split-ways" class="cell" data-execution_count="33">
 <details class="code-fold">
 <summary>Show the plotting code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
-<span id="cb45-2"><a href="#cb45-2"></a></span>
-<span id="cb45-3"><a href="#cb45-3"></a>animal <span class="op">=</span> np.array([<span class="st">"tiger"</span>] <span class="op">*</span> <span class="dv">40</span> <span class="op">+</span> [<span class="st">"lion"</span>] <span class="op">*</span> <span class="dv">60</span>)</span>
-<span id="cb45-4"><a href="#cb45-4"></a>numbers <span class="op">=</span> np.arange(<span class="dv">100</span>)</span>
-<span id="cb45-5"><a href="#cb45-5"></a>picks <span class="op">=</span> {</span>
-<span id="cb45-6"><a href="#cb45-6"></a>    <span class="st">"Serial: the last ten"</span>: np.arange(<span class="dv">90</span>, <span class="dv">100</span>),</span>
-<span id="cb45-7"><a href="#cb45-7"></a>    <span class="st">"Random"</span>: train_test_split(numbers, test_size<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">3</span>)[<span class="dv">1</span>],</span>
-<span id="cb45-8"><a href="#cb45-8"></a>    <span class="st">"Stratified"</span>: train_test_split(numbers, test_size<span class="op">=</span><span class="dv">10</span>, stratify<span class="op">=</span>animal, random_state<span class="op">=</span><span class="dv">3</span>)[<span class="dv">1</span>],</span>
-<span id="cb45-9"><a href="#cb45-9"></a>}</span>
-<span id="cb45-10"><a href="#cb45-10"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="fl">3.5</span>))</span>
-<span id="cb45-11"><a href="#cb45-11"></a><span class="cf">for</span> ax, (name, test) <span class="kw">in</span> <span class="bu">zip</span>(axes, picks.items()):</span>
-<span id="cb45-12"><a href="#cb45-12"></a>    <span class="cf">for</span> i <span class="kw">in</span> numbers:</span>
-<span id="cb45-13"><a href="#cb45-13"></a>        hit <span class="op">=</span> i <span class="kw">in</span> test</span>
-<span id="cb45-14"><a href="#cb45-14"></a>        ax.add_patch(plt.Rectangle((i, <span class="fl">0.18</span> <span class="cf">if</span> hit <span class="cf">else</span> <span class="dv">0</span>), <span class="fl">0.86</span>, <span class="dv">1</span>, fc<span class="op">=</span><span class="st">"#F28C28"</span> <span class="cf">if</span> hit <span class="kw">and</span> animal[i] <span class="op">==</span> <span class="st">"tiger"</span> <span class="cf">else</span> <span class="st">"#2E9E6B"</span> <span class="cf">if</span> hit <span class="cf">else</span> <span class="st">"#BFD6F5"</span> <span class="cf">if</span> animal[i] <span class="op">==</span> <span class="st">"tiger"</span> <span class="cf">else</span> <span class="st">"#DCE3EB"</span>, ec<span class="op">=</span><span class="st">"none"</span>))</span>
-<span id="cb45-15"><a href="#cb45-15"></a>    ax.text(<span class="dv">0</span>, <span class="fl">1.42</span>, <span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">sum</span>(animal[test] <span class="op">==</span> <span class="st">'tiger'</span>)<span class="sc">}</span><span class="ss"> tigers, </span><span class="sc">{</span><span class="bu">sum</span>(animal[test] <span class="op">==</span> <span class="st">'lion'</span>)<span class="sc">}</span><span class="ss"> lions in the test"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
-<span id="cb45-16"><a href="#cb45-16"></a>    ax.set_xlim(<span class="dv">0</span>, <span class="dv">100</span>)</span>
-<span id="cb45-17"><a href="#cb45-17"></a>    ax.set_ylim(<span class="dv">0</span>, <span class="fl">1.9</span>)</span>
-<span id="cb45-18"><a href="#cb45-18"></a>    ax.axis(<span class="st">"off"</span>)</span>
-<span id="cb45-19"><a href="#cb45-19"></a>plt.tight_layout()</span>
-<span id="cb45-20"><a href="#cb45-20"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb53-2"><a href="#cb53-2"></a></span>
+<span id="cb53-3"><a href="#cb53-3"></a>animal <span class="op">=</span> np.array([<span class="st">"tiger"</span>] <span class="op">*</span> <span class="dv">40</span> <span class="op">+</span> [<span class="st">"lion"</span>] <span class="op">*</span> <span class="dv">60</span>)</span>
+<span id="cb53-4"><a href="#cb53-4"></a>numbers <span class="op">=</span> np.arange(<span class="dv">100</span>)</span>
+<span id="cb53-5"><a href="#cb53-5"></a>picks <span class="op">=</span> {</span>
+<span id="cb53-6"><a href="#cb53-6"></a>    <span class="st">"Serial: the last ten"</span>: np.arange(<span class="dv">90</span>, <span class="dv">100</span>),</span>
+<span id="cb53-7"><a href="#cb53-7"></a>    <span class="st">"Random"</span>: train_test_split(numbers, test_size<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">3</span>)[<span class="dv">1</span>],</span>
+<span id="cb53-8"><a href="#cb53-8"></a>    <span class="st">"Stratified"</span>: train_test_split(numbers, test_size<span class="op">=</span><span class="dv">10</span>, stratify<span class="op">=</span>animal, random_state<span class="op">=</span><span class="dv">3</span>)[<span class="dv">1</span>],</span>
+<span id="cb53-9"><a href="#cb53-9"></a>}</span>
+<span id="cb53-10"><a href="#cb53-10"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="fl">3.5</span>))</span>
+<span id="cb53-11"><a href="#cb53-11"></a><span class="cf">for</span> ax, (name, test) <span class="kw">in</span> <span class="bu">zip</span>(axes, picks.items()):</span>
+<span id="cb53-12"><a href="#cb53-12"></a>    <span class="cf">for</span> i <span class="kw">in</span> numbers:</span>
+<span id="cb53-13"><a href="#cb53-13"></a>        hit <span class="op">=</span> i <span class="kw">in</span> test</span>
+<span id="cb53-14"><a href="#cb53-14"></a>        ax.add_patch(plt.Rectangle((i, <span class="fl">0.18</span> <span class="cf">if</span> hit <span class="cf">else</span> <span class="dv">0</span>), <span class="fl">0.86</span>, <span class="dv">1</span>, fc<span class="op">=</span><span class="st">"#F28C28"</span> <span class="cf">if</span> hit <span class="kw">and</span> animal[i] <span class="op">==</span> <span class="st">"tiger"</span> <span class="cf">else</span> <span class="st">"#2E9E6B"</span> <span class="cf">if</span> hit <span class="cf">else</span> <span class="st">"#BFD6F5"</span> <span class="cf">if</span> animal[i] <span class="op">==</span> <span class="st">"tiger"</span> <span class="cf">else</span> <span class="st">"#DCE3EB"</span>, ec<span class="op">=</span><span class="st">"none"</span>))</span>
+<span id="cb53-15"><a href="#cb53-15"></a>    ax.text(<span class="dv">0</span>, <span class="fl">1.42</span>, <span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">sum</span>(animal[test] <span class="op">==</span> <span class="st">'tiger'</span>)<span class="sc">}</span><span class="ss"> tigers, </span><span class="sc">{</span><span class="bu">sum</span>(animal[test] <span class="op">==</span> <span class="st">'lion'</span>)<span class="sc">}</span><span class="ss"> lions in the test"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
+<span id="cb53-16"><a href="#cb53-16"></a>    ax.set_xlim(<span class="dv">0</span>, <span class="dv">100</span>)</span>
+<span id="cb53-17"><a href="#cb53-17"></a>    ax.set_ylim(<span class="dv">0</span>, <span class="fl">1.9</span>)</span>
+<span id="cb53-18"><a href="#cb53-18"></a>    ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb53-19"><a href="#cb53-19"></a>plt.tight_layout()</span>
+<span id="cb53-20"><a href="#cb53-20"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-split-ways" class="quarto-float quarto-figure quarto-figure-center anchored" alt="100 photos, 40 tigers and then 60 lions. The raised bars are the ten test photos, orange for a tiger and green for a lion. In file order the test has no tiger at all. Drawn at random, the mix is left to chance. Stratified, it is exactly 4 to 6.">
@@ -1968,25 +2030,25 @@ Figure&nbsp;8: 100 photos, 40 tigers and then 60 lions. The raised bars are the 
 </tbody>
 </table>
 <p>It returns four parts, always in this order: <code>X_train, X_test, y_train, y_test</code>.</p>
-<div id="f09ebdd4" class="cell" data-execution_count="30">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
-<span id="cb46-2"><a href="#cb46-2"></a></span>
-<span id="cb46-3"><a href="#cb46-3"></a>X <span class="op">=</span> df.drop(columns<span class="op">=</span><span class="st">"Purchased"</span>)</span>
-<span id="cb46-4"><a href="#cb46-4"></a>y <span class="op">=</span> df[<span class="st">"Purchased"</span>]</span>
-<span id="cb46-5"><a href="#cb46-5"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
-<span id="cb46-6"><a href="#cb46-6"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb46-7"><a href="#cb46-7"></a><span class="bu">print</span>(X_train.shape, X_test.shape, y_train.shape, y_test.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="8fecd6bc" class="cell" data-execution_count="34">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb54-2"><a href="#cb54-2"></a></span>
+<span id="cb54-3"><a href="#cb54-3"></a>X <span class="op">=</span> df.drop(columns<span class="op">=</span><span class="st">"Purchased"</span>)</span>
+<span id="cb54-4"><a href="#cb54-4"></a>y <span class="op">=</span> df[<span class="st">"Purchased"</span>]</span>
+<span id="cb54-5"><a href="#cb54-5"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb54-6"><a href="#cb54-6"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb54-7"><a href="#cb54-7"></a><span class="bu">print</span>(X_train.shape, X_test.shape, y_train.shape, y_test.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>(8, 5) (2, 5) (8,) (2,)</code></pre>
 </div>
 </div>
 <p><strong>A validation set</strong> is needed as soon as you compare models or settings. Split twice. For 60, 20 and 20 percent, first take 20% for the test. Then take a quarter of the remaining 80%, because <span class="math inline">\(0.25\times0.8=0.2\)</span>:</p>
-<div id="c3be3aa5" class="cell" data-execution_count="31">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1"></a>rows <span class="op">=</span> np.arange(<span class="dv">1000</span>)</span>
-<span id="cb48-2"><a href="#cb48-2"></a>rest, test <span class="op">=</span> train_test_split(rows, test_size<span class="op">=</span><span class="fl">0.20</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb48-3"><a href="#cb48-3"></a>train, validation <span class="op">=</span> train_test_split(rest, test_size<span class="op">=</span><span class="fl">0.25</span>,</span>
-<span id="cb48-4"><a href="#cb48-4"></a>                                     random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb48-5"><a href="#cb48-5"></a><span class="bu">print</span>(<span class="bu">len</span>(train), <span class="bu">len</span>(validation), <span class="bu">len</span>(test))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="0d3c98d9" class="cell" data-execution_count="35">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1"></a>rows <span class="op">=</span> np.arange(<span class="dv">1000</span>)</span>
+<span id="cb56-2"><a href="#cb56-2"></a>rest, test <span class="op">=</span> train_test_split(rows, test_size<span class="op">=</span><span class="fl">0.20</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb56-3"><a href="#cb56-3"></a>train, validation <span class="op">=</span> train_test_split(rest, test_size<span class="op">=</span><span class="fl">0.25</span>,</span>
+<span id="cb56-4"><a href="#cb56-4"></a>                                     random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb56-5"><a href="#cb56-5"></a><span class="bu">print</span>(<span class="bu">len</span>(train), <span class="bu">len</span>(validation), <span class="bu">len</span>(test))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>600 200 200</code></pre>
 </div>
@@ -2018,19 +2080,19 @@ Figure&nbsp;8: 100 photos, 40 tigers and then 60 lions. The raised bars are the 
 <li><strong>Standardisation.</strong> The sum is 262, so <span class="math inline">\(\mu = 262/7 = 37.43\)</span>. The squared distances add up to 331.7, so <span class="math inline">\(\sigma = \sqrt{331.7/7} = 6.88\)</span>. Then <span class="math inline">\(z = (35-37.43)/6.88 = -0.353\)</span>: about a third of a step below the average.</li>
 </ul>
 </div>
-<div id="df6feb9e" class="cell" data-execution_count="32">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> MinMaxScaler, StandardScaler</span>
-<span id="cb50-2"><a href="#cb50-2"></a></span>
-<span id="cb50-3"><a href="#cb50-3"></a>staff <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb50-4"><a href="#cb50-4"></a>    <span class="st">"age"</span>:    [<span class="dv">44</span>, <span class="dv">27</span>, <span class="dv">30</span>, <span class="dv">38</span>, <span class="dv">40</span>, <span class="dv">35</span>, <span class="dv">48</span>],</span>
-<span id="cb50-5"><a href="#cb50-5"></a>    <span class="st">"salary"</span>: [<span class="dv">73000</span>, <span class="dv">47000</span>, <span class="dv">53000</span>, <span class="dv">62000</span>, <span class="dv">57000</span>, <span class="dv">53000</span>, <span class="dv">78000</span>],</span>
-<span id="cb50-6"><a href="#cb50-6"></a>})</span>
-<span id="cb50-7"><a href="#cb50-7"></a>minmax <span class="op">=</span> MinMaxScaler().fit_transform(staff)</span>
-<span id="cb50-8"><a href="#cb50-8"></a>standard <span class="op">=</span> StandardScaler().fit_transform(staff)</span>
-<span id="cb50-9"><a href="#cb50-9"></a>table <span class="op">=</span> pd.DataFrame(np.c_[staff, minmax, standard],</span>
-<span id="cb50-10"><a href="#cb50-10"></a>                     columns<span class="op">=</span>[<span class="st">"age"</span>, <span class="st">"salary"</span>, <span class="st">"age 0-1"</span>,</span>
-<span id="cb50-11"><a href="#cb50-11"></a>                              <span class="st">"salary 0-1"</span>, <span class="st">"age z"</span>, <span class="st">"salary z"</span>])</span>
-<span id="cb50-12"><a href="#cb50-12"></a><span class="bu">print</span>(table.<span class="bu">round</span>(<span class="dv">3</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="c8a56a23" class="cell" data-execution_count="36">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> MinMaxScaler, StandardScaler</span>
+<span id="cb58-2"><a href="#cb58-2"></a></span>
+<span id="cb58-3"><a href="#cb58-3"></a>staff <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb58-4"><a href="#cb58-4"></a>    <span class="st">"age"</span>:    [<span class="dv">44</span>, <span class="dv">27</span>, <span class="dv">30</span>, <span class="dv">38</span>, <span class="dv">40</span>, <span class="dv">35</span>, <span class="dv">48</span>],</span>
+<span id="cb58-5"><a href="#cb58-5"></a>    <span class="st">"salary"</span>: [<span class="dv">73000</span>, <span class="dv">47000</span>, <span class="dv">53000</span>, <span class="dv">62000</span>, <span class="dv">57000</span>, <span class="dv">53000</span>, <span class="dv">78000</span>],</span>
+<span id="cb58-6"><a href="#cb58-6"></a>})</span>
+<span id="cb58-7"><a href="#cb58-7"></a>minmax <span class="op">=</span> MinMaxScaler().fit_transform(staff)</span>
+<span id="cb58-8"><a href="#cb58-8"></a>standard <span class="op">=</span> StandardScaler().fit_transform(staff)</span>
+<span id="cb58-9"><a href="#cb58-9"></a>table <span class="op">=</span> pd.DataFrame(np.c_[staff, minmax, standard],</span>
+<span id="cb58-10"><a href="#cb58-10"></a>                     columns<span class="op">=</span>[<span class="st">"age"</span>, <span class="st">"salary"</span>, <span class="st">"age 0-1"</span>,</span>
+<span id="cb58-11"><a href="#cb58-11"></a>                              <span class="st">"salary 0-1"</span>, <span class="st">"age z"</span>, <span class="st">"salary z"</span>])</span>
+<span id="cb58-12"><a href="#cb58-12"></a><span class="bu">print</span>(table.<span class="bu">round</span>(<span class="dv">3</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> age  salary  age 0-1  salary 0-1  age z  salary z
 44.0 73000.0    0.810       0.839  0.955     1.197
@@ -2042,19 +2104,19 @@ Figure&nbsp;8: 100 photos, 40 tigers and then 60 lions. The raised bars are the 
 48.0 78000.0    1.000       1.000  1.536     1.674</code></pre>
 </div>
 </div>
-<div id="cell-fig-scaling" class="cell" data-execution_count="33">
+<div id="cell-fig-scaling" class="cell" data-execution_count="37">
 <details class="code-fold">
 <summary>Show the plotting code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="fl">9.2</span>, <span class="dv">3</span>))</span>
-<span id="cb52-2"><a href="#cb52-2"></a><span class="cf">for</span> ax, data, name <span class="kw">in</span> <span class="bu">zip</span>(axes, (staff.to_numpy(), minmax, standard), (<span class="st">"raw"</span>, <span class="st">"min-max: 0 to 1"</span>, <span class="st">"standardised: mean 0"</span>)):</span>
-<span id="cb52-3"><a href="#cb52-3"></a>    ax.scatter(data[:, <span class="dv">0</span>], data[:, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">55</span>, color<span class="op">=</span>[<span class="st">"#F28C28"</span> <span class="cf">if</span> a <span class="op">==</span> <span class="dv">35</span> <span class="cf">else</span> <span class="st">"#004FB4"</span> <span class="cf">for</span> a <span class="kw">in</span> staff[<span class="st">"age"</span>]])</span>
-<span id="cb52-4"><a href="#cb52-4"></a>    ax.set_title(name)</span>
-<span id="cb52-5"><a href="#cb52-5"></a>    ax.set_xlabel(<span class="st">"age"</span>)</span>
-<span id="cb52-6"><a href="#cb52-6"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"salary"</span>)</span>
-<span id="cb52-7"><a href="#cb52-7"></a>axes[<span class="dv">2</span>].axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"#B9C2CC"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb52-8"><a href="#cb52-8"></a>axes[<span class="dv">2</span>].axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"#B9C2CC"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb52-9"><a href="#cb52-9"></a>plt.tight_layout()</span>
-<span id="cb52-10"><a href="#cb52-10"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="fl">9.2</span>, <span class="dv">3</span>))</span>
+<span id="cb60-2"><a href="#cb60-2"></a><span class="cf">for</span> ax, data, name <span class="kw">in</span> <span class="bu">zip</span>(axes, (staff.to_numpy(), minmax, standard), (<span class="st">"raw"</span>, <span class="st">"min-max: 0 to 1"</span>, <span class="st">"standardised: mean 0"</span>)):</span>
+<span id="cb60-3"><a href="#cb60-3"></a>    ax.scatter(data[:, <span class="dv">0</span>], data[:, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">55</span>, color<span class="op">=</span>[<span class="st">"#F28C28"</span> <span class="cf">if</span> a <span class="op">==</span> <span class="dv">35</span> <span class="cf">else</span> <span class="st">"#004FB4"</span> <span class="cf">for</span> a <span class="kw">in</span> staff[<span class="st">"age"</span>]])</span>
+<span id="cb60-4"><a href="#cb60-4"></a>    ax.set_title(name)</span>
+<span id="cb60-5"><a href="#cb60-5"></a>    ax.set_xlabel(<span class="st">"age"</span>)</span>
+<span id="cb60-6"><a href="#cb60-6"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"salary"</span>)</span>
+<span id="cb60-7"><a href="#cb60-7"></a>axes[<span class="dv">2</span>].axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"#B9C2CC"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb60-8"><a href="#cb60-8"></a>axes[<span class="dv">2</span>].axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"#B9C2CC"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb60-9"><a href="#cb60-9"></a>plt.tight_layout()</span>
+<span id="cb60-10"><a href="#cb60-10"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-scaling" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The seven employees before and after scaling. The pattern of the points is the same in all three pictures. Only the ruler changes.">
@@ -2136,10 +2198,10 @@ Figure&nbsp;9: The seven employees before and after scaling. The pattern of the 
 </tr>
 </tbody>
 </table>
-<div id="10ba4ce8" class="cell" data-execution_count="34">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1"></a>a, b <span class="op">=</span> staff.to_numpy()[:<span class="dv">2</span>]</span>
-<span id="cb53-2"><a href="#cb53-2"></a><span class="bu">print</span>(<span class="st">"raw         :"</span>, length(a <span class="op">-</span> b).<span class="bu">round</span>(<span class="dv">3</span>))</span>
-<span id="cb53-3"><a href="#cb53-3"></a><span class="bu">print</span>(<span class="st">"standardised:"</span>, length(standard[<span class="dv">0</span>] <span class="op">-</span> standard[<span class="dv">1</span>]).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="2333a132" class="cell" data-execution_count="38">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb61-1"><a href="#cb61-1"></a>a, b <span class="op">=</span> staff.to_numpy()[:<span class="dv">2</span>]</span>
+<span id="cb61-2"><a href="#cb61-2"></a><span class="bu">print</span>(<span class="st">"raw         :"</span>, length(a <span class="op">-</span> b).<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb61-3"><a href="#cb61-3"></a><span class="bu">print</span>(<span class="st">"standardised:"</span>, length(standard[<span class="dv">0</span>] <span class="op">-</span> standard[<span class="dv">1</span>]).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>raw         : 26000.006
 standardised: 3.5</code></pre>
@@ -2153,33 +2215,33 @@ standardised: 3.5</code></pre>
 <h3 class="anchored" data-anchor-id="scaling-also-shortens-the-way-to-the-best-model">Scaling also shortens the way to the best model</h3>
 <p>Many models learn by <strong>gradient descent</strong>, a method of optimisation. Imagine a valley. The place where you stand is given by the weights of the model, and the height is its error. The model starts somewhere and walks downhill, step by step, until it reaches the lowest point.</p>
 <p>If one feature has much larger numbers than the other, the valley is long and narrow: two steep walls and a flat floor. The steps have to be small enough for the steep walls. Along the flat floor they are then far too small, and the model creeps. After scaling the valley is round. One step size suits every direction, and the same method arrives after a few steps.</p>
-<div id="cell-fig-downhill" class="cell" data-execution_count="35">
+<div id="cell-fig-downhill" class="cell" data-execution_count="39">
 <details class="code-fold">
 <summary>Show the plotting code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1"></a><span class="kw">def</span> walk(curve, start<span class="op">=</span>(<span class="op">-</span><span class="fl">3.0</span>, <span class="fl">1.6</span>)):</span>
-<span id="cb55-2"><a href="#cb55-2"></a>    <span class="co">"""gradient descent on the error curve[0] * w1**2 + curve[1] * w2**2"""</span></span>
-<span id="cb55-3"><a href="#cb55-3"></a>    w, path <span class="op">=</span> np.array(start), [np.array(start)]</span>
-<span id="cb55-4"><a href="#cb55-4"></a>    <span class="cf">while</span> np.linalg.norm(w) <span class="op">&gt;</span> <span class="fl">0.03</span> <span class="op">*</span> np.linalg.norm(start):</span>
-<span id="cb55-5"><a href="#cb55-5"></a>        w <span class="op">=</span> w <span class="op">-</span> <span class="fl">0.8</span> <span class="op">*</span> curve <span class="op">/</span> curve.<span class="bu">max</span>() <span class="op">*</span> w   <span class="co"># step size set by the steepest wall</span></span>
-<span id="cb55-6"><a href="#cb55-6"></a>        path.append(w)</span>
-<span id="cb55-7"><a href="#cb55-7"></a>    <span class="cf">return</span> np.array(path)</span>
-<span id="cb55-8"><a href="#cb55-8"></a></span>
-<span id="cb55-9"><a href="#cb55-9"></a></span>
-<span id="cb55-10"><a href="#cb55-10"></a>a, b <span class="op">=</span> np.meshgrid(np.linspace(<span class="op">-</span><span class="fl">3.6</span>, <span class="fl">3.6</span>, <span class="dv">200</span>), np.linspace(<span class="op">-</span><span class="fl">2.1</span>, <span class="fl">2.1</span>, <span class="dv">200</span>))</span>
-<span id="cb55-11"><a href="#cb55-11"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="fl">3.1</span>))</span>
-<span id="cb55-12"><a href="#cb55-12"></a><span class="cf">for</span> ax, curve, name <span class="kw">in</span> <span class="bu">zip</span>(axes, (np.array([<span class="fl">1.0</span>, <span class="fl">25.0</span>]), np.array([<span class="fl">1.0</span>, <span class="fl">1.0</span>])), (<span class="st">"one feature 5 times larger"</span>, <span class="st">"after scaling"</span>)):</span>
-<span id="cb55-13"><a href="#cb55-13"></a>    error <span class="op">=</span> curve[<span class="dv">0</span>] <span class="op">*</span> a<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> curve[<span class="dv">1</span>] <span class="op">*</span> b<span class="op">**</span><span class="dv">2</span></span>
-<span id="cb55-14"><a href="#cb55-14"></a>    ax.contour(a, b, error, levels<span class="op">=</span>error.<span class="bu">max</span>() <span class="op">*</span> np.array([<span class="fl">0.01</span>, <span class="fl">0.05</span>, <span class="fl">0.13</span>, <span class="fl">0.27</span>, <span class="fl">0.48</span>, <span class="fl">0.75</span>]), colors<span class="op">=</span><span class="st">"#9FBCE0"</span>, linewidths<span class="op">=</span><span class="fl">1.1</span>)</span>
-<span id="cb55-15"><a href="#cb55-15"></a>    path <span class="op">=</span> walk(curve)</span>
-<span id="cb55-16"><a href="#cb55-16"></a>    ax.plot(path[:, <span class="dv">0</span>], path[:, <span class="dv">1</span>], <span class="st">"o-"</span>, color<span class="op">=</span><span class="st">"#F28C28"</span>, ms<span class="op">=</span><span class="fl">3.5</span>, lw<span class="op">=</span><span class="fl">1.4</span>)</span>
-<span id="cb55-17"><a href="#cb55-17"></a>    ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">"*"</span>, color<span class="op">=</span><span class="st">"#001F46"</span>, ms<span class="op">=</span><span class="dv">13</span>)</span>
-<span id="cb55-18"><a href="#cb55-18"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">len</span>(path) <span class="op">-</span> <span class="dv">1</span><span class="sc">}</span><span class="ss"> steps"</span>)</span>
-<span id="cb55-19"><a href="#cb55-19"></a>    ax.set_xlabel(<span class="st">"weight 1"</span>)</span>
-<span id="cb55-20"><a href="#cb55-20"></a>    ax.set_xticks([])</span>
-<span id="cb55-21"><a href="#cb55-21"></a>    ax.set_yticks([])</span>
-<span id="cb55-22"><a href="#cb55-22"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"weight 2"</span>)</span>
-<span id="cb55-23"><a href="#cb55-23"></a>plt.tight_layout()</span>
-<span id="cb55-24"><a href="#cb55-24"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1"></a><span class="kw">def</span> walk(curve, start<span class="op">=</span>(<span class="op">-</span><span class="fl">3.0</span>, <span class="fl">1.6</span>)):</span>
+<span id="cb63-2"><a href="#cb63-2"></a>    <span class="co">"""gradient descent on the error curve[0] * w1**2 + curve[1] * w2**2"""</span></span>
+<span id="cb63-3"><a href="#cb63-3"></a>    w, path <span class="op">=</span> np.array(start), [np.array(start)]</span>
+<span id="cb63-4"><a href="#cb63-4"></a>    <span class="cf">while</span> np.linalg.norm(w) <span class="op">&gt;</span> <span class="fl">0.03</span> <span class="op">*</span> np.linalg.norm(start):</span>
+<span id="cb63-5"><a href="#cb63-5"></a>        w <span class="op">=</span> w <span class="op">-</span> <span class="fl">0.8</span> <span class="op">*</span> curve <span class="op">/</span> curve.<span class="bu">max</span>() <span class="op">*</span> w   <span class="co"># step size set by the steepest wall</span></span>
+<span id="cb63-6"><a href="#cb63-6"></a>        path.append(w)</span>
+<span id="cb63-7"><a href="#cb63-7"></a>    <span class="cf">return</span> np.array(path)</span>
+<span id="cb63-8"><a href="#cb63-8"></a></span>
+<span id="cb63-9"><a href="#cb63-9"></a></span>
+<span id="cb63-10"><a href="#cb63-10"></a>a, b <span class="op">=</span> np.meshgrid(np.linspace(<span class="op">-</span><span class="fl">3.6</span>, <span class="fl">3.6</span>, <span class="dv">200</span>), np.linspace(<span class="op">-</span><span class="fl">2.1</span>, <span class="fl">2.1</span>, <span class="dv">200</span>))</span>
+<span id="cb63-11"><a href="#cb63-11"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="fl">3.1</span>))</span>
+<span id="cb63-12"><a href="#cb63-12"></a><span class="cf">for</span> ax, curve, name <span class="kw">in</span> <span class="bu">zip</span>(axes, (np.array([<span class="fl">1.0</span>, <span class="fl">25.0</span>]), np.array([<span class="fl">1.0</span>, <span class="fl">1.0</span>])), (<span class="st">"one feature 5 times larger"</span>, <span class="st">"after scaling"</span>)):</span>
+<span id="cb63-13"><a href="#cb63-13"></a>    error <span class="op">=</span> curve[<span class="dv">0</span>] <span class="op">*</span> a<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> curve[<span class="dv">1</span>] <span class="op">*</span> b<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb63-14"><a href="#cb63-14"></a>    ax.contour(a, b, error, levels<span class="op">=</span>error.<span class="bu">max</span>() <span class="op">*</span> np.array([<span class="fl">0.01</span>, <span class="fl">0.05</span>, <span class="fl">0.13</span>, <span class="fl">0.27</span>, <span class="fl">0.48</span>, <span class="fl">0.75</span>]), colors<span class="op">=</span><span class="st">"#9FBCE0"</span>, linewidths<span class="op">=</span><span class="fl">1.1</span>)</span>
+<span id="cb63-15"><a href="#cb63-15"></a>    path <span class="op">=</span> walk(curve)</span>
+<span id="cb63-16"><a href="#cb63-16"></a>    ax.plot(path[:, <span class="dv">0</span>], path[:, <span class="dv">1</span>], <span class="st">"o-"</span>, color<span class="op">=</span><span class="st">"#F28C28"</span>, ms<span class="op">=</span><span class="fl">3.5</span>, lw<span class="op">=</span><span class="fl">1.4</span>)</span>
+<span id="cb63-17"><a href="#cb63-17"></a>    ax.plot(<span class="dv">0</span>, <span class="dv">0</span>, <span class="st">"*"</span>, color<span class="op">=</span><span class="st">"#001F46"</span>, ms<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb63-18"><a href="#cb63-18"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">len</span>(path) <span class="op">-</span> <span class="dv">1</span><span class="sc">}</span><span class="ss"> steps"</span>)</span>
+<span id="cb63-19"><a href="#cb63-19"></a>    ax.set_xlabel(<span class="st">"weight 1"</span>)</span>
+<span id="cb63-20"><a href="#cb63-20"></a>    ax.set_xticks([])</span>
+<span id="cb63-21"><a href="#cb63-21"></a>    ax.set_yticks([])</span>
+<span id="cb63-22"><a href="#cb63-22"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"weight 2"</span>)</span>
+<span id="cb63-23"><a href="#cb63-23"></a>plt.tight_layout()</span>
+<span id="cb63-24"><a href="#cb63-24"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-downhill" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The same walk downhill, seen from above. Each ring joins places with the same error, and the star is the lowest point.">
@@ -2198,14 +2260,14 @@ Figure&nbsp;10: The same walk downhill, seen from above. Each ring joins places 
 <section id="learn-from-the-training-rows-only" class="level3">
 <h3 class="anchored" data-anchor-id="learn-from-the-training-rows-only">Learn from the training rows only</h3>
 <p>A scaler <em>learns</em> something: the smallest value, the mean, the spread. <strong>It has to learn from the training set, and then apply the same numbers to the test set.</strong></p>
-<div id="870bd367" class="cell" data-execution_count="36">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1"></a>scaler <span class="op">=</span> StandardScaler()</span>
-<span id="cb56-2"><a href="#cb56-2"></a>numbers <span class="op">=</span> [<span class="st">"Age"</span>, <span class="st">"Salary"</span>]</span>
-<span id="cb56-3"><a href="#cb56-3"></a><span class="co"># learn from the training rows, and apply</span></span>
-<span id="cb56-4"><a href="#cb56-4"></a>X_train_s <span class="op">=</span> scaler.fit_transform(X_train[numbers])</span>
-<span id="cb56-5"><a href="#cb56-5"></a>X_test_s <span class="op">=</span> scaler.transform(X_test[numbers])           <span class="co"># only apply</span></span>
-<span id="cb56-6"><a href="#cb56-6"></a><span class="bu">print</span>(<span class="st">"learned means:"</span>, scaler.mean_.<span class="bu">round</span>(<span class="dv">1</span>).tolist())</span>
-<span id="cb56-7"><a href="#cb56-7"></a><span class="bu">print</span>(<span class="st">"test rows    :"</span>, X_test_s.<span class="bu">round</span>(<span class="dv">2</span>).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="52f8d174" class="cell" data-execution_count="40">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb64-1"><a href="#cb64-1"></a>scaler <span class="op">=</span> StandardScaler()</span>
+<span id="cb64-2"><a href="#cb64-2"></a>numbers <span class="op">=</span> [<span class="st">"Age"</span>, <span class="st">"Salary"</span>]</span>
+<span id="cb64-3"><a href="#cb64-3"></a><span class="co"># learn from the training rows, and apply</span></span>
+<span id="cb64-4"><a href="#cb64-4"></a>X_train_s <span class="op">=</span> scaler.fit_transform(X_train[numbers])</span>
+<span id="cb64-5"><a href="#cb64-5"></a>X_test_s <span class="op">=</span> scaler.transform(X_test[numbers])           <span class="co"># only apply</span></span>
+<span id="cb64-6"><a href="#cb64-6"></a><span class="bu">print</span>(<span class="st">"learned means:"</span>, scaler.mean_.<span class="bu">round</span>(<span class="dv">1</span>).tolist())</span>
+<span id="cb64-7"><a href="#cb64-7"></a><span class="bu">print</span>(<span class="st">"test rows    :"</span>, X_test_s.<span class="bu">round</span>(<span class="dv">2</span>).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>learned means: [38.6, 65250.0]
 test rows    : [[0.18, -0.11], [0.18, -1.16]]</code></pre>
@@ -2230,34 +2292,34 @@ test rows    : [[0.18, -0.11], [0.18, -1.16]]</code></pre>
 <section id="the-mathematics-behind-the-steps" class="level2">
 <h2 class="anchored" data-anchor-id="the-mathematics-behind-the-steps">10. The mathematics behind the steps</h2>
 <p>Here are all the connections on one page. Cover the three columns on the right, and try to name the mathematics behind each step yourself.</p>
-<div id="cell-fig-math-map" class="cell" data-execution_count="37">
+<div id="cell-fig-math-map" class="cell" data-execution_count="41">
 <details class="code-fold">
 <summary>Show the plotting code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1"></a>branches <span class="op">=</span> [<span class="st">"linear algebra"</span>, <span class="st">"probability and statistics"</span>, <span class="st">"optimisation"</span>]</span>
-<span id="cb58-2"><a href="#cb58-2"></a>tints <span class="op">=</span> [<span class="st">"#D9E8FB"</span>, <span class="st">"#DDEFB8"</span>, <span class="st">"#FEE2C2"</span>]</span>
-<span id="cb58-3"><a href="#cb58-3"></a>links <span class="op">=</span> {</span>
-<span id="cb58-4"><a href="#cb58-4"></a>    <span class="st">"formats"</span>: [<span class="st">"a row is a vector"</span>, <span class="st">""</span>, <span class="st">""</span>],</span>
-<span id="cb58-5"><a href="#cb58-5"></a>    <span class="st">"duplicates"</span>: [<span class="st">""</span>, <span class="st">"each case counts once"</span>, <span class="st">""</span>],</span>
-<span id="cb58-6"><a href="#cb58-6"></a>    <span class="st">"missing values"</span>: [<span class="st">""</span>, <span class="st">"mean, median, mode"</span>, <span class="st">"smallest total error"</span>],</span>
-<span id="cb58-7"><a href="#cb58-7"></a>    <span class="st">"outliers"</span>: [<span class="st">""</span>, <span class="st">"zero or small probability"</span>, <span class="st">""</span>],</span>
-<span id="cb58-8"><a href="#cb58-8"></a>    <span class="st">"encoding"</span>: [<span class="st">"equal distances,</span><span class="ch">\n</span><span class="st">independent columns"</span>, <span class="st">""</span>, <span class="st">""</span>],</span>
-<span id="cb58-9"><a href="#cb58-9"></a>    <span class="st">"split"</span>: [<span class="st">""</span>, <span class="st">"random sample, equal shares"</span>, <span class="st">""</span>],</span>
-<span id="cb58-10"><a href="#cb58-10"></a>    <span class="st">"scaling"</span>: [<span class="st">"length and distance"</span>, <span class="st">"mean, standard deviation"</span>, <span class="st">"shorter way downhill"</span>],</span>
-<span id="cb58-11"><a href="#cb58-11"></a>}</span>
-<span id="cb58-12"><a href="#cb58-12"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">9.2</span>, <span class="fl">3.9</span>))</span>
-<span id="cb58-13"><a href="#cb58-13"></a>left, wide <span class="op">=</span> [<span class="fl">1.8</span>, <span class="fl">4.5</span>, <span class="fl">7.5</span>], [<span class="fl">2.7</span>, <span class="fl">3.0</span>, <span class="fl">2.4</span>]</span>
-<span id="cb58-14"><a href="#cb58-14"></a><span class="cf">for</span> j, name <span class="kw">in</span> <span class="bu">enumerate</span>(branches):</span>
-<span id="cb58-15"><a href="#cb58-15"></a>    ax.add_patch(plt.Rectangle((left[j], <span class="dv">7</span>), wide[j], <span class="fl">0.8</span>, fc<span class="op">=</span><span class="st">"#001F46"</span>, ec<span class="op">=</span><span class="st">"white"</span>))</span>
-<span id="cb58-16"><a href="#cb58-16"></a>    ax.text(left[j] <span class="op">+</span> wide[j] <span class="op">/</span> <span class="dv">2</span>, <span class="fl">7.4</span>, name, color<span class="op">=</span><span class="st">"white"</span>, weight<span class="op">=</span><span class="st">"bold"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb58-17"><a href="#cb58-17"></a><span class="cf">for</span> i, (step, cells) <span class="kw">in</span> <span class="bu">enumerate</span>(links.items()):</span>
-<span id="cb58-18"><a href="#cb58-18"></a>    ax.text(<span class="fl">1.7</span>, <span class="fl">6.5</span> <span class="op">-</span> i, step, ha<span class="op">=</span><span class="st">"right"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#001F46"</span>, weight<span class="op">=</span><span class="st">"bold"</span>)</span>
-<span id="cb58-19"><a href="#cb58-19"></a>    <span class="cf">for</span> j, text <span class="kw">in</span> <span class="bu">enumerate</span>(cells):</span>
-<span id="cb58-20"><a href="#cb58-20"></a>        ax.add_patch(plt.Rectangle((left[j], <span class="dv">6</span> <span class="op">-</span> i), wide[j], <span class="dv">1</span>, fc<span class="op">=</span>tints[j] <span class="cf">if</span> text <span class="cf">else</span> <span class="st">"#F6F8FB"</span>, ec<span class="op">=</span><span class="st">"white"</span>, lw<span class="op">=</span><span class="dv">2</span>))</span>
-<span id="cb58-21"><a href="#cb58-21"></a>        ax.text(left[j] <span class="op">+</span> wide[j] <span class="op">/</span> <span class="dv">2</span>, <span class="fl">6.5</span> <span class="op">-</span> i, text, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">9.5</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
-<span id="cb58-22"><a href="#cb58-22"></a>ax.set_xlim(<span class="dv">0</span>, <span class="fl">9.95</span>)</span>
-<span id="cb58-23"><a href="#cb58-23"></a>ax.set_ylim(<span class="dv">0</span>, <span class="fl">7.8</span>)</span>
-<span id="cb58-24"><a href="#cb58-24"></a>ax.axis(<span class="st">"off"</span>)</span>
-<span id="cb58-25"><a href="#cb58-25"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1"></a>branches <span class="op">=</span> [<span class="st">"linear algebra"</span>, <span class="st">"probability and statistics"</span>, <span class="st">"optimisation"</span>]</span>
+<span id="cb66-2"><a href="#cb66-2"></a>tints <span class="op">=</span> [<span class="st">"#D9E8FB"</span>, <span class="st">"#DDEFB8"</span>, <span class="st">"#FEE2C2"</span>]</span>
+<span id="cb66-3"><a href="#cb66-3"></a>links <span class="op">=</span> {</span>
+<span id="cb66-4"><a href="#cb66-4"></a>    <span class="st">"formats"</span>: [<span class="st">"a row is a vector"</span>, <span class="st">""</span>, <span class="st">""</span>],</span>
+<span id="cb66-5"><a href="#cb66-5"></a>    <span class="st">"duplicates"</span>: [<span class="st">""</span>, <span class="st">"each case counts once"</span>, <span class="st">""</span>],</span>
+<span id="cb66-6"><a href="#cb66-6"></a>    <span class="st">"missing values"</span>: [<span class="st">""</span>, <span class="st">"mean, median, mode"</span>, <span class="st">"smallest total error"</span>],</span>
+<span id="cb66-7"><a href="#cb66-7"></a>    <span class="st">"outliers"</span>: [<span class="st">""</span>, <span class="st">"zero or small probability"</span>, <span class="st">""</span>],</span>
+<span id="cb66-8"><a href="#cb66-8"></a>    <span class="st">"encoding"</span>: [<span class="st">"equal distances,</span><span class="ch">\n</span><span class="st">independent columns"</span>, <span class="st">""</span>, <span class="st">""</span>],</span>
+<span id="cb66-9"><a href="#cb66-9"></a>    <span class="st">"split"</span>: [<span class="st">""</span>, <span class="st">"random sample, equal shares"</span>, <span class="st">""</span>],</span>
+<span id="cb66-10"><a href="#cb66-10"></a>    <span class="st">"scaling"</span>: [<span class="st">"length and distance"</span>, <span class="st">"mean, standard deviation"</span>, <span class="st">"shorter way downhill"</span>],</span>
+<span id="cb66-11"><a href="#cb66-11"></a>}</span>
+<span id="cb66-12"><a href="#cb66-12"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">9.2</span>, <span class="fl">3.9</span>))</span>
+<span id="cb66-13"><a href="#cb66-13"></a>left, wide <span class="op">=</span> [<span class="fl">1.8</span>, <span class="fl">4.5</span>, <span class="fl">7.5</span>], [<span class="fl">2.7</span>, <span class="fl">3.0</span>, <span class="fl">2.4</span>]</span>
+<span id="cb66-14"><a href="#cb66-14"></a><span class="cf">for</span> j, name <span class="kw">in</span> <span class="bu">enumerate</span>(branches):</span>
+<span id="cb66-15"><a href="#cb66-15"></a>    ax.add_patch(plt.Rectangle((left[j], <span class="dv">7</span>), wide[j], <span class="fl">0.8</span>, fc<span class="op">=</span><span class="st">"#001F46"</span>, ec<span class="op">=</span><span class="st">"white"</span>))</span>
+<span id="cb66-16"><a href="#cb66-16"></a>    ax.text(left[j] <span class="op">+</span> wide[j] <span class="op">/</span> <span class="dv">2</span>, <span class="fl">7.4</span>, name, color<span class="op">=</span><span class="st">"white"</span>, weight<span class="op">=</span><span class="st">"bold"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb66-17"><a href="#cb66-17"></a><span class="cf">for</span> i, (step, cells) <span class="kw">in</span> <span class="bu">enumerate</span>(links.items()):</span>
+<span id="cb66-18"><a href="#cb66-18"></a>    ax.text(<span class="fl">1.7</span>, <span class="fl">6.5</span> <span class="op">-</span> i, step, ha<span class="op">=</span><span class="st">"right"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">10.5</span>, color<span class="op">=</span><span class="st">"#001F46"</span>, weight<span class="op">=</span><span class="st">"bold"</span>)</span>
+<span id="cb66-19"><a href="#cb66-19"></a>    <span class="cf">for</span> j, text <span class="kw">in</span> <span class="bu">enumerate</span>(cells):</span>
+<span id="cb66-20"><a href="#cb66-20"></a>        ax.add_patch(plt.Rectangle((left[j], <span class="dv">6</span> <span class="op">-</span> i), wide[j], <span class="dv">1</span>, fc<span class="op">=</span>tints[j] <span class="cf">if</span> text <span class="cf">else</span> <span class="st">"#F6F8FB"</span>, ec<span class="op">=</span><span class="st">"white"</span>, lw<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb66-21"><a href="#cb66-21"></a>        ax.text(left[j] <span class="op">+</span> wide[j] <span class="op">/</span> <span class="dv">2</span>, <span class="fl">6.5</span> <span class="op">-</span> i, text, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="fl">9.5</span>, color<span class="op">=</span><span class="st">"#001F46"</span>)</span>
+<span id="cb66-22"><a href="#cb66-22"></a>ax.set_xlim(<span class="dv">0</span>, <span class="fl">9.95</span>)</span>
+<span id="cb66-23"><a href="#cb66-23"></a>ax.set_ylim(<span class="dv">0</span>, <span class="fl">7.8</span>)</span>
+<span id="cb66-24"><a href="#cb66-24"></a>ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb66-25"><a href="#cb66-25"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-math-map" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Each step of the preprocessing and the mathematics behind it. Missing values use two branches, and scaling uses all three.">
@@ -2281,24 +2343,24 @@ Figure&nbsp;11: Each step of the preprocessing and the mathematics behind it. Mi
 <section id="second-use-case-used-cars" class="level2">
 <h2 class="anchored" data-anchor-id="second-use-case-used-cars">11. Second use case: used cars</h2>
 <p>You have seen every step once, on a table with simple faults. Real tables are often messier. Here is a second one: a dealer wants to predict the <strong>price</strong> of a used car, in rupees.</p>
-<div id="4f91de0a" class="cell" data-execution_count="38">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb59-1"><a href="#cb59-1"></a>cars <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb59-2"><a href="#cb59-2"></a>  <span class="st">"model"</span>: [<span class="st">"Swift"</span>, <span class="st">"i20"</span>, <span class="st">"Nexon"</span>, <span class="st">"Swift"</span>, <span class="st">"i20"</span>,</span>
-<span id="cb59-3"><a href="#cb59-3"></a>            <span class="st">"Alto"</span>, <span class="st">"City"</span>, <span class="st">"Alto"</span>, <span class="st">"Creta"</span>, <span class="st">"i20"</span>],</span>
-<span id="cb59-4"><a href="#cb59-4"></a>  <span class="st">"fuel"</span>: [<span class="st">"Diesel"</span>, <span class="st">"petrol"</span>, <span class="st">"Petrol "</span>, <span class="st">"DIESEL"</span>, <span class="st">"Petrol"</span>,</span>
-<span id="cb59-5"><a href="#cb59-5"></a>           <span class="st">"Petorl"</span>, <span class="st">"Petrol"</span>, <span class="va">None</span>, <span class="st">"diesel"</span>, <span class="st">"Petrol"</span>],</span>
-<span id="cb59-6"><a href="#cb59-6"></a>  <span class="st">"engine"</span>: [<span class="st">"1248 CC"</span>, <span class="st">"1197 CC"</span>, <span class="st">"1199 CC"</span>, <span class="st">"1248 CC"</span>, <span class="st">"1197 CC"</span>,</span>
-<span id="cb59-7"><a href="#cb59-7"></a>             <span class="st">"796 CC"</span>, <span class="st">"1498 CC"</span>, <span class="st">"796 CC"</span>, <span class="st">"1493 CC"</span>, <span class="st">"1197 CC"</span>],</span>
-<span id="cb59-8"><a href="#cb59-8"></a>  <span class="st">"km"</span>: [<span class="st">"145,000"</span>, <span class="st">"4O000"</span>, <span class="st">"27,000"</span>, <span class="st">"-5"</span>, <span class="st">"4O000"</span>,</span>
-<span id="cb59-9"><a href="#cb59-9"></a>         <span class="st">"120,000"</span>, <span class="st">"62,000"</span>, <span class="st">"88,000"</span>, <span class="st">"51,000"</span>, <span class="st">"9,90,000"</span>],</span>
-<span id="cb59-10"><a href="#cb59-10"></a>  <span class="st">"sold"</span>: [<span class="st">"25-12-2023"</span>, <span class="st">"05 Dec 2023"</span>, <span class="st">"25 Dec 23"</span>, <span class="st">"7-12-2023"</span>,</span>
-<span id="cb59-11"><a href="#cb59-11"></a>           <span class="st">"5-12-2023"</span>, <span class="st">"1 Dec 2023"</span>, <span class="st">"11-12-2023"</span>, <span class="st">"14 Dec 2023"</span>,</span>
-<span id="cb59-12"><a href="#cb59-12"></a>           <span class="st">"18-12-2023"</span>, <span class="st">"20-12-2023"</span>],</span>
-<span id="cb59-13"><a href="#cb59-13"></a>  <span class="st">"price"</span>: [<span class="dv">310000</span>, <span class="dv">560000</span>, <span class="dv">820000</span>, <span class="dv">365000</span>, <span class="dv">560000</span>,</span>
-<span id="cb59-14"><a href="#cb59-14"></a>            <span class="dv">145000</span>, <span class="dv">790000</span>, <span class="dv">180000</span>, <span class="dv">1120000</span>, <span class="dv">430000</span>],</span>
-<span id="cb59-15"><a href="#cb59-15"></a>})</span>
-<span id="cb59-16"><a href="#cb59-16"></a>cars</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="38">
+<div id="bdd6054e" class="cell" data-execution_count="42">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb67-1"><a href="#cb67-1"></a>cars <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb67-2"><a href="#cb67-2"></a>  <span class="st">"model"</span>: [<span class="st">"Swift"</span>, <span class="st">"i20"</span>, <span class="st">"Nexon"</span>, <span class="st">"Swift"</span>, <span class="st">"i20"</span>,</span>
+<span id="cb67-3"><a href="#cb67-3"></a>            <span class="st">"Alto"</span>, <span class="st">"City"</span>, <span class="st">"Alto"</span>, <span class="st">"Creta"</span>, <span class="st">"i20"</span>],</span>
+<span id="cb67-4"><a href="#cb67-4"></a>  <span class="st">"fuel"</span>: [<span class="st">"Diesel"</span>, <span class="st">"petrol"</span>, <span class="st">"Petrol "</span>, <span class="st">"DIESEL"</span>, <span class="st">"Petrol"</span>,</span>
+<span id="cb67-5"><a href="#cb67-5"></a>           <span class="st">"Petorl"</span>, <span class="st">"Petrol"</span>, <span class="va">None</span>, <span class="st">"diesel"</span>, <span class="st">"Petrol"</span>],</span>
+<span id="cb67-6"><a href="#cb67-6"></a>  <span class="st">"engine"</span>: [<span class="st">"1248 CC"</span>, <span class="st">"1197 CC"</span>, <span class="st">"1199 CC"</span>, <span class="st">"1248 CC"</span>, <span class="st">"1197 CC"</span>,</span>
+<span id="cb67-7"><a href="#cb67-7"></a>             <span class="st">"796 CC"</span>, <span class="st">"1498 CC"</span>, <span class="st">"796 CC"</span>, <span class="st">"1493 CC"</span>, <span class="st">"1197 CC"</span>],</span>
+<span id="cb67-8"><a href="#cb67-8"></a>  <span class="st">"km"</span>: [<span class="st">"145,000"</span>, <span class="st">"4O000"</span>, <span class="st">"27,000"</span>, <span class="st">"-5"</span>, <span class="st">"4O000"</span>,</span>
+<span id="cb67-9"><a href="#cb67-9"></a>         <span class="st">"120,000"</span>, <span class="st">"62,000"</span>, <span class="st">"88,000"</span>, <span class="st">"51,000"</span>, <span class="st">"9,90,000"</span>],</span>
+<span id="cb67-10"><a href="#cb67-10"></a>  <span class="st">"sold"</span>: [<span class="st">"25-12-2023"</span>, <span class="st">"05 Dec 2023"</span>, <span class="st">"25 Dec 23"</span>, <span class="st">"7-12-2023"</span>,</span>
+<span id="cb67-11"><a href="#cb67-11"></a>           <span class="st">"5-12-2023"</span>, <span class="st">"1 Dec 2023"</span>, <span class="st">"11-12-2023"</span>, <span class="st">"14 Dec 2023"</span>,</span>
+<span id="cb67-12"><a href="#cb67-12"></a>           <span class="st">"18-12-2023"</span>, <span class="st">"20-12-2023"</span>],</span>
+<span id="cb67-13"><a href="#cb67-13"></a>  <span class="st">"price"</span>: [<span class="dv">310000</span>, <span class="dv">560000</span>, <span class="dv">820000</span>, <span class="dv">365000</span>, <span class="dv">560000</span>,</span>
+<span id="cb67-14"><a href="#cb67-14"></a>            <span class="dv">145000</span>, <span class="dv">790000</span>, <span class="dv">180000</span>, <span class="dv">1120000</span>, <span class="dv">430000</span>],</span>
+<span id="cb67-15"><a href="#cb67-15"></a>})</span>
+<span id="cb67-16"><a href="#cb67-16"></a>cars</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="42">
 <div>
 
 
@@ -2448,23 +2510,23 @@ Figure&nbsp;11: Each step of the preprocessing and the mathematics behind it. Mi
 <section id="text-one-spelling-for-each-value" class="level3">
 <h3 class="anchored" data-anchor-id="text-one-spelling-for-each-value">Text: one spelling for each value</h3>
 <p>We keep a copy of the table as it arrived, so that we can compare later. <code>unique()</code> lists every spelling that occurs in a column:</p>
-<div id="cc97198b" class="cell" data-execution_count="39">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1"></a>raw_cars <span class="op">=</span> cars.copy()</span>
-<span id="cb60-2"><a href="#cb60-2"></a>spellings <span class="op">=</span> cars[<span class="st">"fuel"</span>].unique().tolist()</span>
-<span id="cb60-3"><a href="#cb60-3"></a><span class="bu">print</span>(spellings[:<span class="dv">4</span>])</span>
-<span id="cb60-4"><a href="#cb60-4"></a><span class="bu">print</span>(spellings[<span class="dv">4</span>:])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="db12771c" class="cell" data-execution_count="43">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1"></a>raw_cars <span class="op">=</span> cars.copy()</span>
+<span id="cb68-2"><a href="#cb68-2"></a>spellings <span class="op">=</span> cars[<span class="st">"fuel"</span>].unique().tolist()</span>
+<span id="cb68-3"><a href="#cb68-3"></a><span class="bu">print</span>(spellings[:<span class="dv">4</span>])</span>
+<span id="cb68-4"><a href="#cb68-4"></a><span class="bu">print</span>(spellings[<span class="dv">4</span>:])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>['Diesel', 'petrol', 'Petrol ', 'DIESEL']
 ['Petrol', 'Petorl', nan, 'diesel']</code></pre>
 </div>
 </div>
 <p>Two fuels became seven names (<code>nan</code> is the empty cell), because the computer compares letter by letter. Look closely at <code>'Petrol '</code>: there is a space at the end. In the table above nobody can see it.</p>
-<div id="59f3673b" class="cell" data-execution_count="40">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1"></a><span class="co"># remove spaces at the ends, use one style of capital letters</span></span>
-<span id="cb62-2"><a href="#cb62-2"></a>fuel <span class="op">=</span> cars[<span class="st">"fuel"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.capitalize()</span>
-<span id="cb62-3"><a href="#cb62-3"></a><span class="co"># repair typing errors</span></span>
-<span id="cb62-4"><a href="#cb62-4"></a>cars[<span class="st">"fuel"</span>] <span class="op">=</span> fuel.replace({<span class="st">"Petorl"</span>: <span class="st">"Petrol"</span>})</span>
-<span id="cb62-5"><a href="#cb62-5"></a><span class="bu">print</span>(cars[<span class="st">"fuel"</span>].unique().tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="22669b3b" class="cell" data-execution_count="44">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb70-1"><a href="#cb70-1"></a><span class="co"># remove spaces at the ends, use one style of capital letters</span></span>
+<span id="cb70-2"><a href="#cb70-2"></a>fuel <span class="op">=</span> cars[<span class="st">"fuel"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.capitalize()</span>
+<span id="cb70-3"><a href="#cb70-3"></a><span class="co"># repair typing errors</span></span>
+<span id="cb70-4"><a href="#cb70-4"></a>cars[<span class="st">"fuel"</span>] <span class="op">=</span> fuel.replace({<span class="st">"Petorl"</span>: <span class="st">"Petrol"</span>})</span>
+<span id="cb70-5"><a href="#cb70-5"></a><span class="bu">print</span>(cars[<span class="st">"fuel"</span>].unique().tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>['Diesel', 'Petrol', nan]</code></pre>
 </div>
@@ -2473,14 +2535,14 @@ Figure&nbsp;11: Each step of the preprocessing and the mathematics behind it. Mi
 <section id="numbers-remove-what-is-not-a-digit" class="level3">
 <h3 class="anchored" data-anchor-id="numbers-remove-what-is-not-a-digit">Numbers: remove what is not a digit</h3>
 <p><code>engine</code> and <code>km</code> should be numbers. You already know the letter O from the salaries. Commas and units are removed in the same way:</p>
-<div id="0fa2de66" class="cell" data-execution_count="41">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb64-1"><a href="#cb64-1"></a>engine <span class="op">=</span> cars[<span class="st">"engine"</span>].<span class="bu">str</span>.replace(<span class="st">" CC"</span>, <span class="st">""</span>)  <span class="co"># 1248 CC -&gt; 1248</span></span>
-<span id="cb64-2"><a href="#cb64-2"></a>cars[<span class="st">"engine"</span>] <span class="op">=</span> engine.astype(<span class="bu">int</span>)</span>
-<span id="cb64-3"><a href="#cb64-3"></a></span>
-<span id="cb64-4"><a href="#cb64-4"></a>km <span class="op">=</span> cars[<span class="st">"km"</span>].<span class="bu">str</span>.replace(<span class="st">","</span>, <span class="st">""</span>)    <span class="co"># 145,000 -&gt; 145000</span></span>
-<span id="cb64-5"><a href="#cb64-5"></a>km <span class="op">=</span> km.<span class="bu">str</span>.replace(<span class="st">"O"</span>, <span class="st">"0"</span>)           <span class="co"># 4O000 -&gt; 40000</span></span>
-<span id="cb64-6"><a href="#cb64-6"></a>cars[<span class="st">"km"</span>] <span class="op">=</span> km.astype(<span class="bu">float</span>)</span>
-<span id="cb64-7"><a href="#cb64-7"></a><span class="bu">print</span>(cars[[<span class="st">"engine"</span>, <span class="st">"km"</span>]].head(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="5f861d2f" class="cell" data-execution_count="45">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb72-1"><a href="#cb72-1"></a>engine <span class="op">=</span> cars[<span class="st">"engine"</span>].<span class="bu">str</span>.replace(<span class="st">" CC"</span>, <span class="st">""</span>)  <span class="co"># 1248 CC -&gt; 1248</span></span>
+<span id="cb72-2"><a href="#cb72-2"></a>cars[<span class="st">"engine"</span>] <span class="op">=</span> engine.astype(<span class="bu">int</span>)</span>
+<span id="cb72-3"><a href="#cb72-3"></a></span>
+<span id="cb72-4"><a href="#cb72-4"></a>km <span class="op">=</span> cars[<span class="st">"km"</span>].<span class="bu">str</span>.replace(<span class="st">","</span>, <span class="st">""</span>)    <span class="co"># 145,000 -&gt; 145000</span></span>
+<span id="cb72-5"><a href="#cb72-5"></a>km <span class="op">=</span> km.<span class="bu">str</span>.replace(<span class="st">"O"</span>, <span class="st">"0"</span>)           <span class="co"># 4O000 -&gt; 40000</span></span>
+<span id="cb72-6"><a href="#cb72-6"></a>cars[<span class="st">"km"</span>] <span class="op">=</span> km.astype(<span class="bu">float</span>)</span>
+<span id="cb72-7"><a href="#cb72-7"></a><span class="bu">print</span>(cars[[<span class="st">"engine"</span>, <span class="st">"km"</span>]].head(<span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   engine        km
 0    1248  145000.0
@@ -2492,12 +2554,12 @@ Figure&nbsp;11: Each step of the preprocessing and the mathematics behind it. Mi
 </section>
 <section id="dates-one-format-for-all" class="level3">
 <h3 class="anchored" data-anchor-id="dates-one-format-for-all">Dates: one format for all</h3>
-<div id="aa27dca0" class="cell" data-execution_count="42">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1"></a><span class="co"># dates in several styles: tell pandas that the day comes first</span></span>
-<span id="cb66-2"><a href="#cb66-2"></a>cars[<span class="st">"sold"</span>] <span class="op">=</span> pd.to_datetime(cars[<span class="st">"sold"</span>],</span>
-<span id="cb66-3"><a href="#cb66-3"></a>                              <span class="bu">format</span><span class="op">=</span><span class="st">"mixed"</span>, dayfirst<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb66-4"><a href="#cb66-4"></a>cars</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="42">
+<div id="f58185ac" class="cell" data-execution_count="46">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb74-1"><a href="#cb74-1"></a><span class="co"># dates in several styles: tell pandas that the day comes first</span></span>
+<span id="cb74-2"><a href="#cb74-2"></a>cars[<span class="st">"sold"</span>] <span class="op">=</span> pd.to_datetime(cars[<span class="st">"sold"</span>],</span>
+<span id="cb74-3"><a href="#cb74-3"></a>                              <span class="bu">format</span><span class="op">=</span><span class="st">"mixed"</span>, dayfirst<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb74-4"><a href="#cb74-4"></a>cars</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="46">
 <div>
 
 
@@ -2623,9 +2685,9 @@ Figure&nbsp;11: Each step of the preprocessing and the mathematics behind it. Mi
 <div class="callout-body-container callout-body">
 <p>In India <code>5-12-2023</code> is the 5th of December. American programs, and pandas without <code>dayfirst=True</code>, read it as the 12th of May. <strong>There is no error message, only wrong dates.</strong></p>
 <p>The setting has a trap of its own. It also turns dates around that start with the year:</p>
-<div id="84e8b917" class="cell" data-execution_count="43">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb67-1"><a href="#cb67-1"></a><span class="bu">print</span>(pd.to_datetime(<span class="st">"2023-12-05"</span>).strftime(<span class="st">"</span><span class="sc">%d</span><span class="st"> %B"</span>))</span>
-<span id="cb67-2"><a href="#cb67-2"></a><span class="bu">print</span>(pd.to_datetime(<span class="st">"2023-12-05"</span>, dayfirst<span class="op">=</span><span class="va">True</span>).strftime(<span class="st">"</span><span class="sc">%d</span><span class="st"> %B"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="a38dbc59" class="cell" data-execution_count="47">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb75-1"><a href="#cb75-1"></a><span class="bu">print</span>(pd.to_datetime(<span class="st">"2023-12-05"</span>).strftime(<span class="st">"</span><span class="sc">%d</span><span class="st"> %B"</span>))</span>
+<span id="cb75-2"><a href="#cb75-2"></a><span class="bu">print</span>(pd.to_datetime(<span class="st">"2023-12-05"</span>, dayfirst<span class="op">=</span><span class="va">True</span>).strftime(<span class="st">"</span><span class="sc">%d</span><span class="st"> %B"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>05 December
 12 May</code></pre>
@@ -2637,10 +2699,10 @@ Figure&nbsp;11: Each step of the preprocessing and the mathematics behind it. Mi
 </section>
 <section id="duplicates-why-the-formats-come-first" class="level3">
 <h3 class="anchored" data-anchor-id="duplicates-why-the-formats-come-first">Duplicates: why the formats come first</h3>
-<div id="57914feb" class="cell" data-execution_count="44">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb69-1"><a href="#cb69-1"></a><span class="bu">print</span>(<span class="st">"duplicates before the repair:"</span>, raw_cars.duplicated().<span class="bu">sum</span>())</span>
-<span id="cb69-2"><a href="#cb69-2"></a><span class="bu">print</span>(<span class="st">"duplicates after the repair :"</span>, cars.duplicated().<span class="bu">sum</span>())</span>
-<span id="cb69-3"><a href="#cb69-3"></a><span class="bu">print</span>(cars[cars.duplicated(keep<span class="op">=</span><span class="va">False</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="6492ac27" class="cell" data-execution_count="48">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb77-1"><a href="#cb77-1"></a><span class="bu">print</span>(<span class="st">"duplicates before the repair:"</span>, raw_cars.duplicated().<span class="bu">sum</span>())</span>
+<span id="cb77-2"><a href="#cb77-2"></a><span class="bu">print</span>(<span class="st">"duplicates after the repair :"</span>, cars.duplicated().<span class="bu">sum</span>())</span>
+<span id="cb77-3"><a href="#cb77-3"></a><span class="bu">print</span>(cars[cars.duplicated(keep<span class="op">=</span><span class="va">False</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>duplicates before the repair: 0
 duplicates after the repair : 1
@@ -2650,9 +2712,9 @@ duplicates after the repair : 1
 </div>
 </div>
 <p>Rows 1 and 4 are the same car. As they arrived, one said <code>petrol</code> and <code>05 Dec 2023</code>, the other <code>Petrol</code> and <code>5-12-2023</code>, so the copy was invisible. <strong>Repair the formats first. Then the copies can be found.</strong></p>
-<div id="569ad08b" class="cell" data-execution_count="45">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb71-1"><a href="#cb71-1"></a>cars <span class="op">=</span> cars.drop_duplicates().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb71-2"><a href="#cb71-2"></a><span class="bu">print</span>(<span class="st">"cars left:"</span>, <span class="bu">len</span>(cars))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="5e19930d" class="cell" data-execution_count="49">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb79-1"><a href="#cb79-1"></a>cars <span class="op">=</span> cars.drop_duplicates().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb79-2"><a href="#cb79-2"></a><span class="bu">print</span>(<span class="st">"cars left:"</span>, <span class="bu">len</span>(cars))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>cars left: 9</code></pre>
 </div>
@@ -2680,7 +2742,7 @@ duplicates after the repair : 1
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="Solution, step by step">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2689,18 +2751,21 @@ duplicates after the repair : 1
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>1. Missing values.</strong> For the fuel, look before you take the mode: the gap belongs to an Alto with 796 CC, and the other Alto with the same engine runs on petrol. Here the mode gives the same answer, but <strong>a reason from the table is better than the most frequent value.</strong></p>
-<div id="21afd4b0" class="cell" data-execution_count="46">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb73-1"><a href="#cb73-1"></a>cars[<span class="st">"fuel"</span>] <span class="op">=</span> cars[<span class="st">"fuel"</span>].fillna(<span class="st">"Petrol"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="1bb23820" class="cell" data-execution_count="50">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb81-1"><a href="#cb81-1"></a>cars[<span class="st">"fuel"</span>] <span class="op">=</span> cars[<span class="st">"fuel"</span>].fillna(<span class="st">"Petrol"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>2. Outliers.</strong></p>
-<div id="ed30845f" class="cell" data-execution_count="47">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb74-1"><a href="#cb74-1"></a>low, high <span class="op">=</span> limits(cars[<span class="st">"km"</span>])</span>
-<span id="cb74-2"><a href="#cb74-2"></a><span class="bu">print</span>(<span class="st">"limits:"</span>, low, <span class="st">"to"</span>, high)</span>
-<span id="cb74-3"><a href="#cb74-3"></a><span class="bu">print</span>(cars[(cars[<span class="st">"km"</span>] <span class="op">&lt;</span> low) <span class="op">|</span> (cars[<span class="st">"km"</span>] <span class="op">&gt;</span> high)])</span>
-<span id="cb74-4"><a href="#cb74-4"></a><span class="bu">print</span>(<span class="st">"smallest distance:"</span>, cars[<span class="st">"km"</span>].<span class="bu">min</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="4224549b" class="cell" data-execution_count="51">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb82-1"><a href="#cb82-1"></a>q1, q3 <span class="op">=</span> np.percentile(cars[<span class="st">"km"</span>], [<span class="dv">25</span>, <span class="dv">75</span>])</span>
+<span id="cb82-2"><a href="#cb82-2"></a>iqr <span class="op">=</span> q3 <span class="op">-</span> q1</span>
+<span id="cb82-3"><a href="#cb82-3"></a>low <span class="op">=</span> q1 <span class="op">-</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
+<span id="cb82-4"><a href="#cb82-4"></a>high <span class="op">=</span> q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> iqr</span>
+<span id="cb82-5"><a href="#cb82-5"></a><span class="bu">print</span>(<span class="st">"limits:"</span>, low, <span class="st">"to"</span>, high)</span>
+<span id="cb82-6"><a href="#cb82-6"></a><span class="bu">print</span>(cars[(cars[<span class="st">"km"</span>] <span class="op">&lt;</span> low) <span class="op">|</span> (cars[<span class="st">"km"</span>] <span class="op">&gt;</span> high)])</span>
+<span id="cb82-7"><a href="#cb82-7"></a><span class="bu">print</span>(<span class="st">"smallest distance:"</span>, cars[<span class="st">"km"</span>].<span class="bu">min</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>limits: -80000.0 to 240000.0
   model    fuel  engine        km       sold   price
@@ -2714,19 +2779,19 @@ smallest distance: -5.0</code></pre>
 <li><strong>990,000 km</strong> is too much for an i20. Suppose the dealer looks at the car again and reads 99,000 km: somebody typed a zero too many. Now we know the true value, so we correct it.</li>
 </ul>
 <p>Both rows stay in the table:</p>
-<div id="85dcf672" class="cell" data-execution_count="48">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb76-1"><a href="#cb76-1"></a>cars.loc[cars[<span class="st">"km"</span>] <span class="op">&lt;</span> <span class="dv">0</span>, <span class="st">"km"</span>] <span class="op">=</span> cars[<span class="st">"km"</span>].median()</span>
-<span id="cb76-2"><a href="#cb76-2"></a>cars.loc[cars[<span class="st">"km"</span>] <span class="op">&gt;</span> high, <span class="st">"km"</span>] <span class="op">=</span> <span class="dv">99000</span></span>
-<span id="cb76-3"><a href="#cb76-3"></a><span class="bu">print</span>(cars[<span class="st">"km"</span>].astype(<span class="bu">int</span>).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="437bebab" class="cell" data-execution_count="52">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb84-1"><a href="#cb84-1"></a>cars.loc[cars[<span class="st">"km"</span>] <span class="op">&lt;</span> <span class="dv">0</span>, <span class="st">"km"</span>] <span class="op">=</span> cars[<span class="st">"km"</span>].median()</span>
+<span id="cb84-2"><a href="#cb84-2"></a>cars.loc[cars[<span class="st">"km"</span>] <span class="op">&gt;</span> high, <span class="st">"km"</span>] <span class="op">=</span> <span class="dv">99000</span></span>
+<span id="cb84-3"><a href="#cb84-3"></a><span class="bu">print</span>(cars[<span class="st">"km"</span>].astype(<span class="bu">int</span>).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[145000, 40000, 27000, 62000, 120000, 62000, 88000, 51000, 99000]</code></pre>
 </div>
 </div>
 <p><strong>3. Encode.</strong> There are two kinds of fuel, so a single column of 0 and 1 is enough. The name of the model would need one column for each of the six models, far too many for nine cars, so we leave it out. We also leave out the date, because all the cars were sold in the same month.</p>
-<div id="b7af3dd8" class="cell" data-execution_count="49">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb78-1"><a href="#cb78-1"></a>cars[<span class="st">"diesel"</span>] <span class="op">=</span> (cars[<span class="st">"fuel"</span>] <span class="op">==</span> <span class="st">"Diesel"</span>).astype(<span class="bu">int</span>)</span>
-<span id="cb78-2"><a href="#cb78-2"></a>table <span class="op">=</span> cars[[<span class="st">"engine"</span>, <span class="st">"km"</span>, <span class="st">"diesel"</span>, <span class="st">"price"</span>]]</span>
-<span id="cb78-3"><a href="#cb78-3"></a><span class="bu">print</span>(table)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="bc9ba5fe" class="cell" data-execution_count="53">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb86-1"><a href="#cb86-1"></a>cars[<span class="st">"diesel"</span>] <span class="op">=</span> (cars[<span class="st">"fuel"</span>] <span class="op">==</span> <span class="st">"Diesel"</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb86-2"><a href="#cb86-2"></a>table <span class="op">=</span> cars[[<span class="st">"engine"</span>, <span class="st">"km"</span>, <span class="st">"diesel"</span>, <span class="st">"price"</span>]]</span>
+<span id="cb86-3"><a href="#cb86-3"></a><span class="bu">print</span>(table)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   engine        km  diesel    price
 0    1248  145000.0       1   310000
@@ -2741,17 +2806,17 @@ smallest distance: -5.0</code></pre>
 </div>
 </div>
 <p><strong>4. Split and scale.</strong> The price is a number, not a class. There are no shares that we could keep equal, so we do not stratify. The scaler learns from the training cars only.</p>
-<div id="c57bd030" class="cell" data-execution_count="50">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb80-1"><a href="#cb80-1"></a>X, y <span class="op">=</span> table.drop(columns<span class="op">=</span><span class="st">"price"</span>), table[<span class="st">"price"</span>]</span>
-<span id="cb80-2"><a href="#cb80-2"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
-<span id="cb80-3"><a href="#cb80-3"></a>    X, y, test_size<span class="op">=</span><span class="dv">2</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb80-4"><a href="#cb80-4"></a></span>
-<span id="cb80-5"><a href="#cb80-5"></a>scaler <span class="op">=</span> StandardScaler()</span>
-<span id="cb80-6"><a href="#cb80-6"></a>numbers <span class="op">=</span> [<span class="st">"engine"</span>, <span class="st">"km"</span>]</span>
-<span id="cb80-7"><a href="#cb80-7"></a>X_train_s <span class="op">=</span> scaler.fit_transform(X_train[numbers])</span>
-<span id="cb80-8"><a href="#cb80-8"></a>X_test_s <span class="op">=</span> scaler.transform(X_test[numbers])</span>
-<span id="cb80-9"><a href="#cb80-9"></a><span class="bu">print</span>(<span class="st">"learned means:"</span>, scaler.mean_.<span class="bu">round</span>(<span class="dv">1</span>).tolist())</span>
-<span id="cb80-10"><a href="#cb80-10"></a><span class="bu">print</span>(<span class="st">"test cars    :"</span>, X_test_s.<span class="bu">round</span>(<span class="dv">2</span>).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="2761746e" class="cell" data-execution_count="54">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb88-1"><a href="#cb88-1"></a>X, y <span class="op">=</span> table.drop(columns<span class="op">=</span><span class="st">"price"</span>), table[<span class="st">"price"</span>]</span>
+<span id="cb88-2"><a href="#cb88-2"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb88-3"><a href="#cb88-3"></a>    X, y, test_size<span class="op">=</span><span class="dv">2</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb88-4"><a href="#cb88-4"></a></span>
+<span id="cb88-5"><a href="#cb88-5"></a>scaler <span class="op">=</span> StandardScaler()</span>
+<span id="cb88-6"><a href="#cb88-6"></a>numbers <span class="op">=</span> [<span class="st">"engine"</span>, <span class="st">"km"</span>]</span>
+<span id="cb88-7"><a href="#cb88-7"></a>X_train_s <span class="op">=</span> scaler.fit_transform(X_train[numbers])</span>
+<span id="cb88-8"><a href="#cb88-8"></a>X_test_s <span class="op">=</span> scaler.transform(X_test[numbers])</span>
+<span id="cb88-9"><a href="#cb88-9"></a><span class="bu">print</span>(<span class="st">"learned means:"</span>, scaler.mean_.<span class="bu">round</span>(<span class="dv">1</span>).tolist())</span>
+<span id="cb88-10"><a href="#cb88-10"></a><span class="bu">print</span>(<span class="st">"test cars    :"</span>, X_test_s.<span class="bu">round</span>(<span class="dv">2</span>).tolist())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>learned means: [1140.0, 88000.0]
 test cars    : [[1.49, -1.09], [0.25, -1.8]]</code></pre>
@@ -2824,24 +2889,24 @@ test cars    : [[1.49, -1.09], [0.25, -1.8]]</code></pre>
 <h2 class="anchored" data-anchor-id="everything-in-one-pipeline">12. Everything in one pipeline</h2>
 <p>You have now cleaned two tables by hand, and you know what each step does. In a real project you put the steps into one object, a <strong>pipeline</strong>. It learns every number from the training rows, and it repeats exactly the same steps for every new case.</p>
 <p>Here are 1,000 invented loan applications with gaps in two columns, and one column of text:</p>
-<div id="2c6854ef" class="cell" data-execution_count="51">
+<div id="07612923" class="cell" data-execution_count="55">
 <details class="code-fold">
 <summary>Show the code that invents the applications</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb82-1"><a href="#cb82-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
-<span id="cb82-2"><a href="#cb82-2"></a>n <span class="op">=</span> <span class="dv">1000</span></span>
-<span id="cb82-3"><a href="#cb82-3"></a>income <span class="op">=</span> rng.lognormal(<span class="fl">10.6</span>, <span class="fl">0.45</span>, n).<span class="bu">round</span>(<span class="op">-</span><span class="dv">2</span>)</span>
-<span id="cb82-4"><a href="#cb82-4"></a>score <span class="op">=</span> rng.normal(<span class="dv">700</span>, <span class="dv">75</span>, n).clip(<span class="dv">300</span>, <span class="dv">900</span>).<span class="bu">round</span>(<span class="dv">0</span>)</span>
-<span id="cb82-5"><a href="#cb82-5"></a>job <span class="op">=</span> rng.choice([<span class="st">"salaried"</span>, <span class="st">"business"</span>, <span class="st">"farmer"</span>], n, p<span class="op">=</span>[<span class="fl">0.55</span>, <span class="fl">0.3</span>, <span class="fl">0.15</span>])</span>
-<span id="cb82-6"><a href="#cb82-6"></a>risk <span class="op">=</span> <span class="op">-</span><span class="fl">0.028</span> <span class="op">*</span> (score <span class="op">-</span> <span class="dv">690</span>) <span class="op">-</span> <span class="fl">1.6</span> <span class="op">*</span> (np.log(income) <span class="op">-</span> <span class="fl">10.6</span>) <span class="op">+</span> np.select([job <span class="op">==</span> <span class="st">"salaried"</span>, job <span class="op">==</span> <span class="st">"farmer"</span>], [<span class="op">-</span><span class="fl">0.9</span>, <span class="fl">0.9</span>])</span>
-<span id="cb82-7"><a href="#cb82-7"></a>repaid <span class="op">=</span> (rng.random(n) <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>risk))).astype(<span class="bu">int</span>)</span>
-<span id="cb82-8"><a href="#cb82-8"></a>apps <span class="op">=</span> pd.DataFrame({<span class="st">"income"</span>: income, <span class="st">"cibil"</span>: score, <span class="st">"job"</span>: job, <span class="st">"repaid"</span>: repaid})</span>
-<span id="cb82-9"><a href="#cb82-9"></a>apps.loc[rng.random(n) <span class="op">&lt;</span> <span class="fl">0.08</span>, <span class="st">"income"</span>] <span class="op">=</span> np.nan</span>
-<span id="cb82-10"><a href="#cb82-10"></a>apps.loc[rng.random(n) <span class="op">&lt;</span> <span class="fl">0.05</span>, <span class="st">"job"</span>] <span class="op">=</span> np.nan</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb90"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb90-1"><a href="#cb90-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
+<span id="cb90-2"><a href="#cb90-2"></a>n <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb90-3"><a href="#cb90-3"></a>income <span class="op">=</span> rng.lognormal(<span class="fl">10.6</span>, <span class="fl">0.45</span>, n).<span class="bu">round</span>(<span class="op">-</span><span class="dv">2</span>)</span>
+<span id="cb90-4"><a href="#cb90-4"></a>score <span class="op">=</span> rng.normal(<span class="dv">700</span>, <span class="dv">75</span>, n).clip(<span class="dv">300</span>, <span class="dv">900</span>).<span class="bu">round</span>(<span class="dv">0</span>)</span>
+<span id="cb90-5"><a href="#cb90-5"></a>job <span class="op">=</span> rng.choice([<span class="st">"salaried"</span>, <span class="st">"business"</span>, <span class="st">"farmer"</span>], n, p<span class="op">=</span>[<span class="fl">0.55</span>, <span class="fl">0.3</span>, <span class="fl">0.15</span>])</span>
+<span id="cb90-6"><a href="#cb90-6"></a>risk <span class="op">=</span> <span class="op">-</span><span class="fl">0.028</span> <span class="op">*</span> (score <span class="op">-</span> <span class="dv">690</span>) <span class="op">-</span> <span class="fl">1.6</span> <span class="op">*</span> (np.log(income) <span class="op">-</span> <span class="fl">10.6</span>) <span class="op">+</span> np.select([job <span class="op">==</span> <span class="st">"salaried"</span>, job <span class="op">==</span> <span class="st">"farmer"</span>], [<span class="op">-</span><span class="fl">0.9</span>, <span class="fl">0.9</span>])</span>
+<span id="cb90-7"><a href="#cb90-7"></a>repaid <span class="op">=</span> (rng.random(n) <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>risk))).astype(<span class="bu">int</span>)</span>
+<span id="cb90-8"><a href="#cb90-8"></a>apps <span class="op">=</span> pd.DataFrame({<span class="st">"income"</span>: income, <span class="st">"cibil"</span>: score, <span class="st">"job"</span>: job, <span class="st">"repaid"</span>: repaid})</span>
+<span id="cb90-9"><a href="#cb90-9"></a>apps.loc[rng.random(n) <span class="op">&lt;</span> <span class="fl">0.08</span>, <span class="st">"income"</span>] <span class="op">=</span> np.nan</span>
+<span id="cb90-10"><a href="#cb90-10"></a>apps.loc[rng.random(n) <span class="op">&lt;</span> <span class="fl">0.05</span>, <span class="st">"job"</span>] <span class="op">=</span> np.nan</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="f4ac77e0" class="cell" data-execution_count="52">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb83-1"><a href="#cb83-1"></a><span class="bu">print</span>(apps.head(<span class="dv">4</span>))</span>
-<span id="cb83-2"><a href="#cb83-2"></a><span class="bu">print</span>(apps.isna().<span class="bu">sum</span>().to_dict())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="d3e39d2b" class="cell" data-execution_count="56">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb91-1"><a href="#cb91-1"></a><span class="bu">print</span>(apps.head(<span class="dv">4</span>))</span>
+<span id="cb91-2"><a href="#cb91-2"></a><span class="bu">print</span>(apps.isna().<span class="bu">sum</span>().to_dict())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    income  cibil       job  repaid
 0  46900.0  715.0    farmer       1
@@ -2852,28 +2917,28 @@ test cars    : [[1.49, -1.09], [0.25, -1.8]]</code></pre>
 </div>
 </div>
 <p>Numbers and text need different treatment. <code>ColumnTransformer</code> sends each column to the right steps:</p>
-<div id="7ea371f4" class="cell" data-execution_count="53">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb85-1"><a href="#cb85-1"></a><span class="im">from</span> sklearn.compose <span class="im">import</span> ColumnTransformer</span>
-<span id="cb85-2"><a href="#cb85-2"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
-<span id="cb85-3"><a href="#cb85-3"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
-<span id="cb85-4"><a href="#cb85-4"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
-<span id="cb85-5"><a href="#cb85-5"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> OneHotEncoder, StandardScaler</span>
-<span id="cb85-6"><a href="#cb85-6"></a></span>
-<span id="cb85-7"><a href="#cb85-7"></a>X, y <span class="op">=</span> apps.drop(columns<span class="op">=</span><span class="st">"repaid"</span>), apps[<span class="st">"repaid"</span>]</span>
-<span id="cb85-8"><a href="#cb85-8"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
-<span id="cb85-9"><a href="#cb85-9"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb85-10"><a href="#cb85-10"></a></span>
-<span id="cb85-11"><a href="#cb85-11"></a>prepare <span class="op">=</span> ColumnTransformer([</span>
-<span id="cb85-12"><a href="#cb85-12"></a>    (<span class="st">"numbers"</span>, make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>),</span>
-<span id="cb85-13"><a href="#cb85-13"></a>                              StandardScaler()),</span>
-<span id="cb85-14"><a href="#cb85-14"></a>     [<span class="st">"income"</span>, <span class="st">"cibil"</span>]),</span>
-<span id="cb85-15"><a href="#cb85-15"></a>    (<span class="st">"text"</span>, make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"most_frequent"</span>),</span>
-<span id="cb85-16"><a href="#cb85-16"></a>                           OneHotEncoder(handle_unknown<span class="op">=</span><span class="st">"ignore"</span>)),</span>
-<span id="cb85-17"><a href="#cb85-17"></a>     [<span class="st">"job"</span>]),</span>
-<span id="cb85-18"><a href="#cb85-18"></a>])</span>
-<span id="cb85-19"><a href="#cb85-19"></a>model <span class="op">=</span> make_pipeline(prepare, KNeighborsClassifier(n_neighbors<span class="op">=</span><span class="dv">15</span>))</span>
-<span id="cb85-20"><a href="#cb85-20"></a>model.fit(X_train, y_train)</span>
-<span id="cb85-21"><a href="#cb85-21"></a><span class="bu">print</span>(<span class="st">"with preprocessing:"</span>, <span class="bu">round</span>(model.score(X_test, y_test), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="adb1f6d5" class="cell" data-execution_count="57">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb93-1"><a href="#cb93-1"></a><span class="im">from</span> sklearn.compose <span class="im">import</span> ColumnTransformer</span>
+<span id="cb93-2"><a href="#cb93-2"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
+<span id="cb93-3"><a href="#cb93-3"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
+<span id="cb93-4"><a href="#cb93-4"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb93-5"><a href="#cb93-5"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> OneHotEncoder, StandardScaler</span>
+<span id="cb93-6"><a href="#cb93-6"></a></span>
+<span id="cb93-7"><a href="#cb93-7"></a>X, y <span class="op">=</span> apps.drop(columns<span class="op">=</span><span class="st">"repaid"</span>), apps[<span class="st">"repaid"</span>]</span>
+<span id="cb93-8"><a href="#cb93-8"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb93-9"><a href="#cb93-9"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb93-10"><a href="#cb93-10"></a></span>
+<span id="cb93-11"><a href="#cb93-11"></a>prepare <span class="op">=</span> ColumnTransformer([</span>
+<span id="cb93-12"><a href="#cb93-12"></a>    (<span class="st">"numbers"</span>, make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>),</span>
+<span id="cb93-13"><a href="#cb93-13"></a>                              StandardScaler()),</span>
+<span id="cb93-14"><a href="#cb93-14"></a>     [<span class="st">"income"</span>, <span class="st">"cibil"</span>]),</span>
+<span id="cb93-15"><a href="#cb93-15"></a>    (<span class="st">"text"</span>, make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"most_frequent"</span>),</span>
+<span id="cb93-16"><a href="#cb93-16"></a>                           OneHotEncoder(handle_unknown<span class="op">=</span><span class="st">"ignore"</span>)),</span>
+<span id="cb93-17"><a href="#cb93-17"></a>     [<span class="st">"job"</span>]),</span>
+<span id="cb93-18"><a href="#cb93-18"></a>])</span>
+<span id="cb93-19"><a href="#cb93-19"></a>model <span class="op">=</span> make_pipeline(prepare, KNeighborsClassifier(n_neighbors<span class="op">=</span><span class="dv">15</span>))</span>
+<span id="cb93-20"><a href="#cb93-20"></a>model.fit(X_train, y_train)</span>
+<span id="cb93-21"><a href="#cb93-21"></a><span class="bu">print</span>(<span class="st">"with preprocessing:"</span>, <span class="bu">round</span>(model.score(X_test, y_test), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>with preprocessing: 0.81</code></pre>
 </div>
@@ -2899,13 +2964,13 @@ test cars    : [[1.49, -1.09], [0.25, -1.8]]</code></pre>
 </div>
 </div>
 <p>What was the preprocessing worth? The same algorithm on the raw numbers, with the gaps filled, but without scaling and without the text column:</p>
-<div id="c3182f94" class="cell" data-execution_count="54">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb87-1"><a href="#cb87-1"></a>raw <span class="op">=</span> make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>),</span>
-<span id="cb87-2"><a href="#cb87-2"></a>                    KNeighborsClassifier(n_neighbors<span class="op">=</span><span class="dv">15</span>))</span>
-<span id="cb87-3"><a href="#cb87-3"></a>raw.fit(X_train[[<span class="st">"income"</span>, <span class="st">"cibil"</span>]], y_train)</span>
-<span id="cb87-4"><a href="#cb87-4"></a>score <span class="op">=</span> raw.score(X_test[[<span class="st">"income"</span>, <span class="st">"cibil"</span>]], y_test)</span>
-<span id="cb87-5"><a href="#cb87-5"></a><span class="bu">print</span>(<span class="st">"raw numbers       :"</span>, <span class="bu">round</span>(score, <span class="dv">3</span>))</span>
-<span id="cb87-6"><a href="#cb87-6"></a><span class="bu">print</span>(<span class="st">"always 'repaid'   :"</span>, <span class="bu">round</span>(y_test.mean(), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="70ac6431" class="cell" data-execution_count="58">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb95"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb95-1"><a href="#cb95-1"></a>raw <span class="op">=</span> make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>),</span>
+<span id="cb95-2"><a href="#cb95-2"></a>                    KNeighborsClassifier(n_neighbors<span class="op">=</span><span class="dv">15</span>))</span>
+<span id="cb95-3"><a href="#cb95-3"></a>raw.fit(X_train[[<span class="st">"income"</span>, <span class="st">"cibil"</span>]], y_train)</span>
+<span id="cb95-4"><a href="#cb95-4"></a>score <span class="op">=</span> raw.score(X_test[[<span class="st">"income"</span>, <span class="st">"cibil"</span>]], y_test)</span>
+<span id="cb95-5"><a href="#cb95-5"></a><span class="bu">print</span>(<span class="st">"raw numbers       :"</span>, <span class="bu">round</span>(score, <span class="dv">3</span>))</span>
+<span id="cb95-6"><a href="#cb95-6"></a><span class="bu">print</span>(<span class="st">"always 'repaid'   :"</span>, <span class="bu">round</span>(y_test.mean(), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>raw numbers       : 0.61
 always 'repaid'   : 0.595</code></pre>
@@ -2913,11 +2978,11 @@ always 'repaid'   : 0.595</code></pre>
 </div>
 <p>The same algorithm, the same rows, and a clear difference. Without scaling, the income in rupees decides which neighbours are near, and the CIBIL score is ignored.</p>
 <p>A new applicant can now arrive exactly as the form was filled in, with a gap and with text:</p>
-<div id="4d80be5c" class="cell" data-execution_count="55">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb89-1"><a href="#cb89-1"></a>new <span class="op">=</span> pd.DataFrame({<span class="st">"income"</span>: [np.nan], <span class="st">"cibil"</span>: [<span class="dv">760</span>],</span>
-<span id="cb89-2"><a href="#cb89-2"></a>                    <span class="st">"job"</span>: [<span class="st">"farmer"</span>]})</span>
-<span id="cb89-3"><a href="#cb89-3"></a>p <span class="op">=</span> model.predict_proba(new)[<span class="dv">0</span>, <span class="dv">1</span>]</span>
-<span id="cb89-4"><a href="#cb89-4"></a><span class="bu">print</span>(<span class="st">"probability of repaying:"</span>, p.<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="b6cb35d1" class="cell" data-execution_count="59">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb97"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb97-1"><a href="#cb97-1"></a>new <span class="op">=</span> pd.DataFrame({<span class="st">"income"</span>: [np.nan], <span class="st">"cibil"</span>: [<span class="dv">760</span>],</span>
+<span id="cb97-2"><a href="#cb97-2"></a>                    <span class="st">"job"</span>: [<span class="st">"farmer"</span>]})</span>
+<span id="cb97-3"><a href="#cb97-3"></a>p <span class="op">=</span> model.predict_proba(new)[<span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb97-4"><a href="#cb97-4"></a><span class="bu">print</span>(<span class="st">"probability of repaying:"</span>, p.<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>probability of repaying: 0.6</code></pre>
 </div>
@@ -3002,15 +3067,15 @@ always 'repaid'   : 0.595</code></pre>
 </tr>
 </tbody>
 </table>
-<div id="8a76beeb" class="cell" data-execution_count="56">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb91-1"><a href="#cb91-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> CountVectorizer</span>
-<span id="cb91-2"><a href="#cb91-2"></a></span>
-<span id="cb91-3"><a href="#cb91-3"></a>comments <span class="op">=</span> [<span class="st">"The staff were REALLY helpful!!!"</span>,</span>
-<span id="cb91-4"><a href="#cb91-4"></a>            <span class="st">"helpful staff, slow delivery"</span>,</span>
-<span id="cb91-5"><a href="#cb91-5"></a>            <span class="st">"Slow, slow, SLOW"</span>]</span>
-<span id="cb91-6"><a href="#cb91-6"></a>counter <span class="op">=</span> CountVectorizer(stop_words<span class="op">=</span><span class="st">"english"</span>)</span>
-<span id="cb91-7"><a href="#cb91-7"></a>counts <span class="op">=</span> counter.fit_transform(comments).toarray()</span>
-<span id="cb91-8"><a href="#cb91-8"></a><span class="bu">print</span>(pd.DataFrame(counts, columns<span class="op">=</span>counter.get_feature_names_out()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="ecce94b4" class="cell" data-execution_count="60">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb99"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb99-1"><a href="#cb99-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> CountVectorizer</span>
+<span id="cb99-2"><a href="#cb99-2"></a></span>
+<span id="cb99-3"><a href="#cb99-3"></a>comments <span class="op">=</span> [<span class="st">"The staff were REALLY helpful!!!"</span>,</span>
+<span id="cb99-4"><a href="#cb99-4"></a>            <span class="st">"helpful staff, slow delivery"</span>,</span>
+<span id="cb99-5"><a href="#cb99-5"></a>            <span class="st">"Slow, slow, SLOW"</span>]</span>
+<span id="cb99-6"><a href="#cb99-6"></a>counter <span class="op">=</span> CountVectorizer(stop_words<span class="op">=</span><span class="st">"english"</span>)</span>
+<span id="cb99-7"><a href="#cb99-7"></a>counts <span class="op">=</span> counter.fit_transform(comments).toarray()</span>
+<span id="cb99-8"><a href="#cb99-8"></a><span class="bu">print</span>(pd.DataFrame(counts, columns<span class="op">=</span>counter.get_feature_names_out()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   delivery  helpful  really  slow  staff
 0         0        1       1     0      1
@@ -3049,14 +3114,14 @@ always 'repaid'   : 0.595</code></pre>
 <li><p>The marks 40, 50, 60, 70, 80. Scale the mark 80 by hand in both ways.</p></li>
 <li><p>The waiting times in minutes are 5, 6, 7, 8, 9, 10, 60. Find <span class="math inline">\(Q_1\)</span>, <span class="math inline">\(Q_3\)</span> and the limits of the IQR rule. Is 60 an outlier? (With seven sorted values <span class="math inline">\(Q_1\)</span> lies halfway between the 2nd and the 3rd, and <span class="math inline">\(Q_3\)</span> halfway between the 5th and the 6th.)</p></li>
 <li><p>Clean this table with pandas. Use the order of the lesson:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb93"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb93-1"><a href="#cb93-1"></a>df <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb93-2"><a href="#cb93-2"></a>    <span class="st">"age"</span>:       [<span class="dv">25</span>, <span class="dv">32</span>, <span class="dv">47</span>, <span class="dv">32</span>, <span class="dv">160</span>, <span class="dv">51</span>, np.nan, <span class="dv">29</span>],</span>
-<span id="cb93-3"><a href="#cb93-3"></a>    <span class="st">"income"</span>:    [<span class="dv">30</span>, <span class="dv">48</span>, <span class="dv">85</span>, <span class="dv">48</span>, <span class="dv">52</span>, np.nan, <span class="dv">61</span>, <span class="dv">35</span>],</span>
-<span id="cb93-4"><a href="#cb93-4"></a>    <span class="st">"education"</span>: [<span class="st">"school"</span>, <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"degree"</span>,</span>
-<span id="cb93-5"><a href="#cb93-5"></a>                  <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"school"</span>, <span class="st">"degree"</span>],</span>
-<span id="cb93-6"><a href="#cb93-6"></a>    <span class="st">"city"</span>:      [<span class="st">"Kochi"</span>, <span class="st">"Kollam"</span>, <span class="st">"Kochi"</span>, <span class="st">"kollam "</span>,</span>
-<span id="cb93-7"><a href="#cb93-7"></a>                  <span class="st">"Kannur"</span>, <span class="st">"Kochi"</span>, <span class="st">"Kannur"</span>, <span class="st">"Kollam"</span>],</span>
-<span id="cb93-8"><a href="#cb93-8"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb101"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb101-1"><a href="#cb101-1"></a>df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb101-2"><a href="#cb101-2"></a>    <span class="st">"age"</span>:       [<span class="dv">25</span>, <span class="dv">32</span>, <span class="dv">47</span>, <span class="dv">32</span>, <span class="dv">160</span>, <span class="dv">51</span>, np.nan, <span class="dv">29</span>],</span>
+<span id="cb101-3"><a href="#cb101-3"></a>    <span class="st">"income"</span>:    [<span class="dv">30</span>, <span class="dv">48</span>, <span class="dv">85</span>, <span class="dv">48</span>, <span class="dv">52</span>, np.nan, <span class="dv">61</span>, <span class="dv">35</span>],</span>
+<span id="cb101-4"><a href="#cb101-4"></a>    <span class="st">"education"</span>: [<span class="st">"school"</span>, <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"degree"</span>,</span>
+<span id="cb101-5"><a href="#cb101-5"></a>                  <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"school"</span>, <span class="st">"degree"</span>],</span>
+<span id="cb101-6"><a href="#cb101-6"></a>    <span class="st">"city"</span>:      [<span class="st">"Kochi"</span>, <span class="st">"Kollam"</span>, <span class="st">"Kochi"</span>, <span class="st">"kollam "</span>,</span>
+<span id="cb101-7"><a href="#cb101-7"></a>                  <span class="st">"Kannur"</span>, <span class="st">"Kochi"</span>, <span class="st">"Kannur"</span>, <span class="st">"Kollam"</span>],</span>
+<span id="cb101-8"><a href="#cb101-8"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p>In the <a href="../../module-2/unit-2-1/04-ml-workflow.html">last task of the previous lesson</a> k-nearest neighbours was weak on the wine data. Put a <code>StandardScaler</code> in front of it. What changes, and why?</p></li>
 <li><p>A classmate fills the missing ages with the mean of the <em>whole</em> table and splits it afterwards. What is wrong, and what is the remedy?</p></li>
 <li><p>The values are 1, 2 and 6. Compute the sum of the distances and the sum of the squared distances for the guesses <span class="math inline">\(c=2\)</span> and <span class="math inline">\(c=3\)</span>. Which guess wins in each case, and why?</p></li>
@@ -3065,7 +3130,7 @@ always 'repaid'   : 0.595</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="Solutions">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3074,40 +3139,40 @@ always 'repaid'   : 0.595</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>1.</strong> Min-max: <span class="math inline">\((80-40)/(80-40) = 1\)</span>. Standardisation: the mean is 60, the squared distances are 400, 100, 0, 100, 400, so <span class="math inline">\(\sigma = \sqrt{1000/5} = 14.14\)</span> and <span class="math inline">\(z = 20/14.14 = 1.41\)</span>.</p>
 <p><strong>2.</strong> <span class="math inline">\(Q_1 = (6+7)/2 = 6.5\)</span> and <span class="math inline">\(Q_3 = (9+10)/2=9.5\)</span>, so the IQR is 3. The limits are <span class="math inline">\(6.5-4.5 = 2\)</span> and <span class="math inline">\(9.5+4.5=14\)</span>. Yes, 60 is an outlier. Ask first what happened on that day.</p>
 <p><strong>3.</strong></p>
-<div id="2fe862dc" class="cell" data-execution_count="57">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb94-1"><a href="#cb94-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb94-2"><a href="#cb94-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb94-3"><a href="#cb94-3"></a></span>
-<span id="cb94-4"><a href="#cb94-4"></a>df <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb94-5"><a href="#cb94-5"></a>    <span class="st">"age"</span>:       [<span class="dv">25</span>, <span class="dv">32</span>, <span class="dv">47</span>, <span class="dv">32</span>, <span class="dv">160</span>, <span class="dv">51</span>, np.nan, <span class="dv">29</span>],</span>
-<span id="cb94-6"><a href="#cb94-6"></a>    <span class="st">"income"</span>:    [<span class="dv">30</span>, <span class="dv">48</span>, <span class="dv">85</span>, <span class="dv">48</span>, <span class="dv">52</span>, np.nan, <span class="dv">61</span>, <span class="dv">35</span>],</span>
-<span id="cb94-7"><a href="#cb94-7"></a>    <span class="st">"education"</span>: [<span class="st">"school"</span>, <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"degree"</span>,</span>
-<span id="cb94-8"><a href="#cb94-8"></a>                  <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"school"</span>, <span class="st">"degree"</span>],</span>
-<span id="cb94-9"><a href="#cb94-9"></a>    <span class="st">"city"</span>:      [<span class="st">"Kochi"</span>, <span class="st">"Kollam"</span>, <span class="st">"Kochi"</span>, <span class="st">"kollam "</span>,</span>
-<span id="cb94-10"><a href="#cb94-10"></a>                  <span class="st">"Kannur"</span>, <span class="st">"Kochi"</span>, <span class="st">"Kannur"</span>, <span class="st">"Kollam"</span>],</span>
-<span id="cb94-11"><a href="#cb94-11"></a>})</span>
-<span id="cb94-12"><a href="#cb94-12"></a><span class="co"># formats</span></span>
-<span id="cb94-13"><a href="#cb94-13"></a>df[<span class="st">"city"</span>] <span class="op">=</span> df[<span class="st">"city"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.capitalize()</span>
-<span id="cb94-14"><a href="#cb94-14"></a><span class="co"># duplicates</span></span>
-<span id="cb94-15"><a href="#cb94-15"></a>df <span class="op">=</span> df.drop_duplicates().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb94-16"><a href="#cb94-16"></a><span class="co"># missing values</span></span>
-<span id="cb94-17"><a href="#cb94-17"></a><span class="cf">for</span> c <span class="kw">in</span> (<span class="st">"age"</span>, <span class="st">"income"</span>):</span>
-<span id="cb94-18"><a href="#cb94-18"></a>    df[c] <span class="op">=</span> df[c].fillna(df[c].median())</span>
-<span id="cb94-19"><a href="#cb94-19"></a><span class="co"># outliers: nobody is 160 years old</span></span>
-<span id="cb94-20"><a href="#cb94-20"></a>q1, q3 <span class="op">=</span> np.percentile(df[<span class="st">"age"</span>], [<span class="dv">25</span>, <span class="dv">75</span>])</span>
-<span id="cb94-21"><a href="#cb94-21"></a>high <span class="op">=</span> q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> (q3 <span class="op">-</span> q1)</span>
-<span id="cb94-22"><a href="#cb94-22"></a>df.loc[df[<span class="st">"age"</span>] <span class="op">&gt;</span> high, <span class="st">"age"</span>] <span class="op">=</span> df[<span class="st">"age"</span>].median()</span>
-<span id="cb94-23"><a href="#cb94-23"></a><span class="co"># ordered text</span></span>
-<span id="cb94-24"><a href="#cb94-24"></a>order <span class="op">=</span> {<span class="st">"school"</span>: <span class="dv">0</span>, <span class="st">"degree"</span>: <span class="dv">1</span>, <span class="st">"masters"</span>: <span class="dv">2</span>}</span>
-<span id="cb94-25"><a href="#cb94-25"></a>df[<span class="st">"education"</span>] <span class="op">=</span> df[<span class="st">"education"</span>].<span class="bu">map</span>(order)</span>
-<span id="cb94-26"><a href="#cb94-26"></a><span class="co"># text without an order</span></span>
-<span id="cb94-27"><a href="#cb94-27"></a>df <span class="op">=</span> pd.get_dummies(df, columns<span class="op">=</span>[<span class="st">"city"</span>], dtype<span class="op">=</span><span class="bu">int</span>)</span>
-<span id="cb94-28"><a href="#cb94-28"></a><span class="bu">print</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="353ed216" class="cell" data-execution_count="61">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb102"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb102-1"><a href="#cb102-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb102-2"><a href="#cb102-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb102-3"><a href="#cb102-3"></a></span>
+<span id="cb102-4"><a href="#cb102-4"></a>df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb102-5"><a href="#cb102-5"></a>    <span class="st">"age"</span>:       [<span class="dv">25</span>, <span class="dv">32</span>, <span class="dv">47</span>, <span class="dv">32</span>, <span class="dv">160</span>, <span class="dv">51</span>, np.nan, <span class="dv">29</span>],</span>
+<span id="cb102-6"><a href="#cb102-6"></a>    <span class="st">"income"</span>:    [<span class="dv">30</span>, <span class="dv">48</span>, <span class="dv">85</span>, <span class="dv">48</span>, <span class="dv">52</span>, np.nan, <span class="dv">61</span>, <span class="dv">35</span>],</span>
+<span id="cb102-7"><a href="#cb102-7"></a>    <span class="st">"education"</span>: [<span class="st">"school"</span>, <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"degree"</span>,</span>
+<span id="cb102-8"><a href="#cb102-8"></a>                  <span class="st">"degree"</span>, <span class="st">"masters"</span>, <span class="st">"school"</span>, <span class="st">"degree"</span>],</span>
+<span id="cb102-9"><a href="#cb102-9"></a>    <span class="st">"city"</span>:      [<span class="st">"Kochi"</span>, <span class="st">"Kollam"</span>, <span class="st">"Kochi"</span>, <span class="st">"kollam "</span>,</span>
+<span id="cb102-10"><a href="#cb102-10"></a>                  <span class="st">"Kannur"</span>, <span class="st">"Kochi"</span>, <span class="st">"Kannur"</span>, <span class="st">"Kollam"</span>],</span>
+<span id="cb102-11"><a href="#cb102-11"></a>})</span>
+<span id="cb102-12"><a href="#cb102-12"></a><span class="co"># formats</span></span>
+<span id="cb102-13"><a href="#cb102-13"></a>df[<span class="st">"city"</span>] <span class="op">=</span> df[<span class="st">"city"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.capitalize()</span>
+<span id="cb102-14"><a href="#cb102-14"></a><span class="co"># duplicates</span></span>
+<span id="cb102-15"><a href="#cb102-15"></a>df <span class="op">=</span> df.drop_duplicates().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb102-16"><a href="#cb102-16"></a><span class="co"># missing values</span></span>
+<span id="cb102-17"><a href="#cb102-17"></a>df[<span class="st">"age"</span>] <span class="op">=</span> df[<span class="st">"age"</span>].fillna(df[<span class="st">"age"</span>].median())</span>
+<span id="cb102-18"><a href="#cb102-18"></a>df[<span class="st">"income"</span>] <span class="op">=</span> df[<span class="st">"income"</span>].fillna(df[<span class="st">"income"</span>].median())</span>
+<span id="cb102-19"><a href="#cb102-19"></a><span class="co"># outliers: nobody is 160 years old</span></span>
+<span id="cb102-20"><a href="#cb102-20"></a>q1, q3 <span class="op">=</span> np.percentile(df[<span class="st">"age"</span>], [<span class="dv">25</span>, <span class="dv">75</span>])</span>
+<span id="cb102-21"><a href="#cb102-21"></a>high <span class="op">=</span> q3 <span class="op">+</span> <span class="fl">1.5</span> <span class="op">*</span> (q3 <span class="op">-</span> q1)</span>
+<span id="cb102-22"><a href="#cb102-22"></a>df.loc[df[<span class="st">"age"</span>] <span class="op">&gt;</span> high, <span class="st">"age"</span>] <span class="op">=</span> df[<span class="st">"age"</span>].median()</span>
+<span id="cb102-23"><a href="#cb102-23"></a><span class="co"># ordered text</span></span>
+<span id="cb102-24"><a href="#cb102-24"></a>order <span class="op">=</span> {<span class="st">"school"</span>: <span class="dv">0</span>, <span class="st">"degree"</span>: <span class="dv">1</span>, <span class="st">"masters"</span>: <span class="dv">2</span>}</span>
+<span id="cb102-25"><a href="#cb102-25"></a>df[<span class="st">"education"</span>] <span class="op">=</span> df[<span class="st">"education"</span>].<span class="bu">map</span>(order)</span>
+<span id="cb102-26"><a href="#cb102-26"></a><span class="co"># text without an order</span></span>
+<span id="cb102-27"><a href="#cb102-27"></a>df <span class="op">=</span> pd.get_dummies(df, columns<span class="op">=</span>[<span class="st">"city"</span>], dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb102-28"><a href="#cb102-28"></a><span class="bu">print</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    age  income  education  city_Kannur  city_Kochi  city_Kollam
 0  25.0    30.0          0            0           1            0
@@ -3121,21 +3186,21 @@ always 'repaid'   : 0.595</code></pre>
 </div>
 <p>The copy of the second row was hidden behind <code>kollam</code>. If you look for duplicates before you repair the spelling, you find none.</p>
 <p><strong>4.</strong></p>
-<div id="4a8cab67" class="cell" data-execution_count="58">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb96-1"><a href="#cb96-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_wine</span>
-<span id="cb96-2"><a href="#cb96-2"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
-<span id="cb96-3"><a href="#cb96-3"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
-<span id="cb96-4"><a href="#cb96-4"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
-<span id="cb96-5"><a href="#cb96-5"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
-<span id="cb96-6"><a href="#cb96-6"></a></span>
-<span id="cb96-7"><a href="#cb96-7"></a>X, y <span class="op">=</span> load_wine(return_X_y<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb96-8"><a href="#cb96-8"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
-<span id="cb96-9"><a href="#cb96-9"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb96-10"><a href="#cb96-10"></a>raw <span class="op">=</span> KNeighborsClassifier(<span class="dv">3</span>).fit(X_train, y_train)</span>
-<span id="cb96-11"><a href="#cb96-11"></a>scaled <span class="op">=</span> make_pipeline(StandardScaler(), KNeighborsClassifier(<span class="dv">3</span>))</span>
-<span id="cb96-12"><a href="#cb96-12"></a>scaled.fit(X_train, y_train)</span>
-<span id="cb96-13"><a href="#cb96-13"></a><span class="bu">print</span>(<span class="st">"raw   :"</span>, <span class="bu">round</span>(raw.score(X_test, y_test), <span class="dv">3</span>))</span>
-<span id="cb96-14"><a href="#cb96-14"></a><span class="bu">print</span>(<span class="st">"scaled:"</span>, <span class="bu">round</span>(scaled.score(X_test, y_test), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="de3fe23f" class="cell" data-execution_count="62">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb104"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb104-1"><a href="#cb104-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_wine</span>
+<span id="cb104-2"><a href="#cb104-2"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb104-3"><a href="#cb104-3"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
+<span id="cb104-4"><a href="#cb104-4"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb104-5"><a href="#cb104-5"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb104-6"><a href="#cb104-6"></a></span>
+<span id="cb104-7"><a href="#cb104-7"></a>X, y <span class="op">=</span> load_wine(return_X_y<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb104-8"><a href="#cb104-8"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb104-9"><a href="#cb104-9"></a>    X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb104-10"><a href="#cb104-10"></a>raw <span class="op">=</span> KNeighborsClassifier(<span class="dv">3</span>).fit(X_train, y_train)</span>
+<span id="cb104-11"><a href="#cb104-11"></a>scaled <span class="op">=</span> make_pipeline(StandardScaler(), KNeighborsClassifier(<span class="dv">3</span>))</span>
+<span id="cb104-12"><a href="#cb104-12"></a>scaled.fit(X_train, y_train)</span>
+<span id="cb104-13"><a href="#cb104-13"></a><span class="bu">print</span>(<span class="st">"raw   :"</span>, <span class="bu">round</span>(raw.score(X_test, y_test), <span class="dv">3</span>))</span>
+<span id="cb104-14"><a href="#cb104-14"></a><span class="bu">print</span>(<span class="st">"scaled:"</span>, <span class="bu">round</span>(scaled.score(X_test, y_test), <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>raw   : 0.556
 scaled: 1.0</code></pre>
@@ -3242,7 +3307,7 @@ scaled: 1.0</code></pre>
 </ol></li>
 </ul>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="Answers">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3251,7 +3316,7 @@ scaled: 1.0</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>A1: (b).</strong> The mean is pulled up by the extreme value. Zero would invent a person without any income.</p>
 <p><strong>A2: (c).</strong> Blood groups have no order. Numbers, as in (a) and (b), would invent one.</p>
