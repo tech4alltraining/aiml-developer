@@ -1,0 +1,806 @@
+---
+title: "2.2.2 Linear regression"
+subtitle: "The best straight line through the data: where it comes from and how to read it"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Find a line in a small table, and say in plain words what its two numbers mean
+2. Predict with the line, and check it on days that were kept aside
+3. Derive the least-squares formulas, and compute the best line by hand
+4. Fit simple and multiple linear regression in scikit-learn, and read the weights
+5. Know when a straight line is the wrong model
+:::
+
+## 1. The cycle shop
+
+A shop sells cycles. The owner has noticed that warm days are good days, so every evening two numbers go into a diary: the **temperature** and the **number of cycles sold**. Tomorrow will be 70 °F. **How many cycles should be ready in the shop?**
+
+The answer is a number, not a label such as yes or no. Predicting a number is called **regression**. Here is the diary:
+
+| Day | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Temperature $x$ | 56 | 61 | 67 | 72 | 76 | 82 |
+| Cycles sold $y$ | 115 | 126 | 137 | 140 | 152 | 156 |
+
+The temperature is in degrees Fahrenheit: 56 °F is a cool day of 13 °C, and 82 °F is a warm day of 28 °C.
+
+The two rows have names that you will meet in every book:
+
+| | In the cycle shop | Other names |
+|---|---|---|
+| $x$ | The temperature. We know it before the day begins | **Feature**, input, **independent variable** |
+| $y$ | The cycles sold. We want to predict it | **Label**, target, output, **dependent variable**: its value depends on $x$ |
+
+### Keep some days aside
+
+The diary has five more days. We do *not* use them to find our rule. They wait until the rule is ready, and then they show whether it also works on days that it has never seen.
+
+| Day | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|
+| Temperature $x$ | 54 | 62 | 68 | 74 | 80 |
+| Cycles sold $y$ | 114 | 129 | 130 | 152 | 154 |
+
+The first six days are the **training data**. The last five are the **validation data**. It is like an exam: a question that you have already practised with the answer shows nothing about what you understood.
+
+```{python}
+import numpy as np
+import pandas as pd
+
+train = pd.DataFrame({
+    "temp":   [56, 61, 67, 72, 76, 82],
+    "cycles": [115, 126, 137, 140, 152, 156],
+})
+valid = pd.DataFrame({
+    "temp":   [54, 62, 68, 74, 80],
+    "cycles": [114, 129, 130, 152, 154],
+})
+print("training days  :", len(train))
+print("validation days:", len(valid))
+```
+
+## 2. From points to a line
+
+Draw one point for each training day: the temperature to the right, the cycles sold upwards. The points climb from left to right, almost in a row. So take a ruler and draw a straight line through the middle of them. **That is linear regression: a straight line that describes how $y$ changes with $x$.**
+
+```{python}
+#| label: fig-cycle-steps
+#| fig-cap: "The same six days twice. Left: one point for each day. Right: a line drawn by eye with a ruler. Some points lie above it and some below."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import matplotlib.pyplot as plt
+
+def by_eye(t):
+    return 35 + 1.5 * t
+
+fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.3), sharey=True)
+ax[0].scatter(train.temp, train.cycles, s=45, zorder=3)
+ax[1].scatter(train.temp, train.cycles, s=45, zorder=3)
+ax[1].plot([52, 86], [by_eye(52), by_eye(86)], color="#F28C28", lw=2.5)
+ax[0].set_title("1. Plot the six training days")
+ax[1].set_title("2. Draw a line through the middle")
+ax[0].set_ylabel("cycles sold $y$")
+ax[0].set_xlabel("temperature $x$ (°F)")
+ax[1].set_xlabel("temperature $x$ (°F)")
+plt.tight_layout()
+plt.show()
+```
+
+### Read the line: where it starts and how steeply it climbs
+
+Two numbers are enough to describe a straight line.
+
+- **The start.** Follow the line to the left until the temperature is 0. There it meets the vertical axis at **35**. This is the **intercept**.
+- **The climb.** Go one degree to the right, and the line rises by **1.5**. This is the **slope**.
+
+```{python}
+#| label: fig-cycle-read
+#| fig-cap: "The line, followed to the left until the temperature is 0. It starts at 35. From 60 to 80 degrees it climbs by 30 cycles, which is 1.5 cycles for each degree."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, ax = plt.subplots(figsize=(7.4, 3.9))
+ax.plot([0, 54], [by_eye(0), by_eye(54)], color="#F28C28", lw=2, ls="--")
+ax.plot([54, 88], [by_eye(54), by_eye(88)], color="#F28C28", lw=2.5)
+ax.scatter(train.temp, train.cycles, s=35, zorder=3)
+ax.plot([60, 80, 80], [125, 125, 155], color="#001F46", lw=2)
+ax.text(61, 109, "20 degrees warmer")
+ax.text(81.5, 136, "30 cycles more")
+ax.scatter([0], [35], s=80, color="#001F46", zorder=4, clip_on=False)
+ax.text(3, 24, "start (intercept): 35")
+ax.text(27, 88, "no days here", ha="right", color="#748394")
+ax.set_xlim(0, 103)
+ax.set_ylim(0, 180)
+ax.set_xlabel("temperature $x$ (°F)")
+ax.set_ylabel("cycles sold $y$")
+plt.show()
+```
+
+::: {.worked}
+**Worked by hand: two points on the line give both numbers**
+
+Read two points from the line, for example 125 cycles at 60 °F and 155 cycles at 80 °F.
+
+- **Slope** = how far up ÷ how far right $= \dfrac{155-125}{80-60} = \dfrac{30}{20} = 1.5$
+- **Start** = go back from 60 °F to 0 °F: $125 - 1.5\times60 = 125 - 90 = 35$
+:::
+
+Put the two numbers together, and the rule of the shop is ready:
+
+$$f(x) = 35 + 1.5\,x$$
+
+**In words: take 35 and add one and a half cycles for every degree.** Tomorrow will be 70 °F, so
+
+$$f(70) = 35 + 1.5\times70 = 35 + 105 = 140 \text{ cycles}$$
+
+The owner should have about 140 cycles ready.
+
+### The same equation in different letters
+
+The result of the line is a prediction, not something that anybody has counted. To show this, we put a hat on the $y$ and read it "y hat":
+
+$$\hat y = b + w\,x$$
+
+- $b$ is the **intercept**: the prediction when $x=0$. Here it is 35.
+- $w$ is the **slope**, also called **weight** or **coefficient**: how much $\hat y$ changes when $x$ rises by 1. Here it is 1.5.
+
+At school you wrote $y = mx + c$. Some books write $y = b_0 + b_1x$. It is always the same: **a start plus a slope times $x$.** With only one feature this is called **simple linear regression**.
+
+::: {.callout-warning title="⚠️ Watch out: the intercept is not always a fact about the world"}
+The 35 does not mean that the shop sells 35 cycles at 0 °F, which is −18 °C. The diary has no such day. The number 35 only puts the line at the right height for the temperatures that we do know, from 54 to 82 °F.
+:::
+
+## 3. Check the line on the days kept aside
+
+Now the five validation days come out of the drawer. For each of them we compute the prediction, and compare it with the cycles that were really sold.
+
+::: {.worked}
+**Worked by hand: five predictions and five errors**
+
+| Temperature $x$ | Sold $y$ | Predicted $\hat y = 35+1.5x$ | Error $y-\hat y$ |
+|---|---|---|---|
+| 54 | 114 | $35+81=116$ | −2 |
+| 62 | 129 | $35+93=128$ | +1 |
+| 68 | 130 | $35+102=137$ | −7 |
+| 74 | 152 | $35+111=146$ | +6 |
+| 80 | 154 | $35+120=155$ | −1 |
+
+Forget the signs and take the average: $(2+1+7+6+1)/5 = 17/5 = 3.4$.
+
+**The line is wrong by 3.4 cycles on average, on days that sold 114 to 154.** That is a useful rule for the owner.
+:::
+
+The error at one point is called its **residual**: the true value minus the prediction.
+
+$$e_i = y_i - \hat y_i$$
+
+In the picture it is the vertical gap between the point and the line. A positive residual means that the shop sold more than predicted, a negative one that it sold less.
+
+```{python}
+#| label: fig-cycle-check
+#| fig-cap: "The five validation days and the line. Each vertical gap is a residual. The line never saw these days, and it is still close to them."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+def gap(x, y, text):
+    ax.plot([x, x], [by_eye(x), y], color="#F28C28", lw=2.5)
+    side = 9 if y > by_eye(x) else -9          # above or below the point
+    ax.annotate(text, (x, y), xytext=(0, side), weight="bold",
+                textcoords="offset points", ha="center",
+                va="bottom" if side > 0 else "top")
+
+fig, ax = plt.subplots(figsize=(7, 3.7))
+ax.plot([52, 84], [by_eye(52), by_eye(84)], color="#001F46", lw=2,
+        label="$\\hat y = 35 + 1.5x$")
+ax.scatter(train.temp, train.cycles, color="#A9BCD6", label="training days")
+ax.scatter(valid.temp, valid.cycles, marker="^", s=60, color="#F28C28",
+           zorder=3, label="validation days")
+gap(54, 114, "−2")
+gap(62, 129, "+1")
+gap(68, 130, "−7")
+gap(74, 152, "+6")
+gap(80, 154, "−1")
+ax.set_ylim(106, 164)
+ax.set_xlabel("temperature $x$ (°F)")
+ax.set_ylabel("cycles sold $y$")
+ax.legend()
+plt.show()
+```
+
+The same check in code, one column after the other:
+
+```{python}
+valid["predicted"] = 35 + 1.5 * valid["temp"]
+valid["error"] = valid["cycles"] - valid["predicted"]
+print(valid)
+print("average size of the error:", valid["error"].abs().mean())
+```
+
+Why is the line not exact? Temperature is not the only thing that decides. Perhaps it rained on one day, and another was a holiday. The diary does not say so, and the line cannot know it. [Lesson 2.2.4](04-regression-metrics.qmd) returns to these five errors and turns them into the usual scores.
+
+## 4. Which line is best?
+
+We drew the line by eye. Another person with another ruler gets another line. We need a fair way to say which one is better.
+
+**First idea: add up the residuals.** It fails. Take a flat line at the average of the six training days, 137.67. It says "about 138 cycles" on every day, warm or cold. Its residuals are
+
+$$-22.67 - 11.67 - 0.67 + 2.33 + 14.33 + 18.33 \approx 0$$
+
+Large errors above and below cancel, and a useless line looks perfect.
+
+**Better idea: square every residual first, then add.** A square is never negative, so nothing can cancel. **The best line is the one with the smallest sum of squared residuals.** This is called **ordinary least squares** (OLS).
+
+| Line, judged on the six training days | Sum of residuals | Sum of *squared* residuals |
+|---|---|---|
+| Flat, $\hat y = 137.67$ | 0 | 1197.3 |
+| Too flat, $\hat y = 80 + 0.8x$ | 14.8 | 354.8 |
+| Ours by eye, $\hat y = 35 + 1.5x$ | −5 | 40.5 |
+| The best possible line (section 5) | 0 | **33.1** |
+
+```{python}
+#| label: fig-residuals
+#| fig-cap: "Each residual drawn as a square. Least squares looks for the line with the smallest orange area in total."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+from matplotlib.patches import Rectangle
+
+def squares(ax, b, w, title):
+    for x, y in zip(train.temp, train.cycles):
+        p = b + w * x
+        ax.add_patch(Rectangle((x, min(y, p)), abs(y - p), abs(y - p),
+                               color="#F28C28", alpha=0.35))
+        ax.plot([x, x], [y, p], color="#F28C28", lw=2)
+    ax.plot([50, 96], [b + w * 50, b + w * 96], color="#001F46", lw=2)
+    ax.scatter(train.temp, train.cycles, zorder=3)
+    total = ((train.cycles - b - w * train.temp) ** 2).sum()
+    ax.set_title(f"{title}\nsum of squares {total:.1f}")
+    ax.set_xlabel("temperature (°F)")
+    ax.set_aspect("equal")
+    ax.set_xlim(50, 96)
+    ax.set_ylim(110, 164)
+
+fig, ax = plt.subplots(1, 2, figsize=(8.6, 4.5), sharey=True)
+squares(ax[0], 80, 0.8, "A poor line")
+squares(ax[1], 28.367, 1.58405, "The least-squares line")
+ax[0].set_ylabel("cycles sold")
+plt.tight_layout()
+plt.show()
+```
+
+::: {.callout-tip title="🧠 Analogy: a rod held by springs"}
+**The everyday thing.** Fix one end of a spring to each nail in a board and the other end to a stiff rod. Let go. The rod settles where the springs are, all together, stretched as little as possible.
+
+**The mapping.** Nails are **data points**, the rod is the **line**, and the stretch of a spring is a **residual**. The energy in a spring grows with the *square* of its stretch, so the resting position is exactly the **least-squares line**. One nail far away pulls hard, just as an outlier does.
+
+**Where it breaks down.** These springs may only pull straight up and down, because we measure the error in $y$. Real springs would pull at an angle.
+:::
+
+### Try it: be the algorithm
+
+Move the line and watch the sum of the squared residuals. First set our line by eye, $w=1.5$ and $b=35$, and read 40.5. **Can you beat it?**
+
+```{ojs}
+//| echo: false
+viewof slope = Inputs.range([0, 3], {value: 0.8, step: 0.01, label: "Slope w"})
+viewof icept = Inputs.range([0, 120], {value: 80, step: 0.5, label: "Intercept b"})
+days = [{t: 56, c: 115}, {t: 61, c: 126}, {t: 67, c: 137}, {t: 72, c: 140}, {t: 76, c: 152}, {t: 82, c: 156}]
+fitted = days.map(d => ({...d, p: icept + slope*d.t}))
+total = d3.sum(fitted, d => (d.c - d.p)**2)
+Plot.plot({
+  width: 680, height: 340, x: {domain: [50, 88], label: "temperature (°F)"}, y: {domain: [95, 175], label: "cycles sold", grid: true}, clip: true,
+  marks: [
+    Plot.line([{t: 50, c: icept + slope*50}, {t: 88, c: icept + slope*88}], {x: "t", y: "c", stroke: "#001F46", strokeWidth: 2.5}),
+    Plot.link(fitted, {x1: "t", x2: "t", y1: "c", y2: "p", stroke: "#F28C28", strokeWidth: 2}),
+    Plot.dot(fitted, {x: "t", y: "c", fill: "#004FB4", r: 6})
+  ]
+})
+md`Sum of squared residuals: **${total.toFixed(1)}**. ${total < 34 ? "Excellent, that is almost the least-squares line." : total < 40.5 ? "Better than our line by eye. The best line reaches 33.1." : "Our line by eye reaches 40.5, the best line 33.1."}`
+```
+
+## 5. The formula for the best line
+
+Nobody has to move a ruler. A short calculation finds the best line at once.
+
+### Where the formulas come from
+
+Call the sum of the squared residuals $S(w,b)=\sum_i (y_i - b - w x_i)^2$. Every choice of $w$ and $b$ gives one value of $S$, and together these values form a valley. At its lowest point the ground is flat in every direction. The steepness of a curve is its **derivative**, so we set both derivatives to zero.
+
+**First, for $b$:**
+
+$$\frac{\partial S}{\partial b} = -2\sum_i (y_i - b - w x_i) = 0 \;\Rightarrow\; b = \bar y - w\bar x$$
+
+$\bar x$ and $\bar y$ ("x bar", "y bar") are the averages. So **the best line always passes through the average point** $(\bar x,\bar y)$.
+
+**Then, for $w$**, substituting that $b$:
+
+$$w = \frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sum_i (x_i-\bar x)^2}$$
+
+Read it slowly. The top is large when $x$ and $y$ are above average *together* and below average together: warm days with many cycles, cool days with few. The bottom measures how spread out $x$ is. **The slope is "how much they move together" divided by "how much $x$ moves".**
+
+::: {.worked}
+**Worked by hand: the six days of the cycle shop**
+
+The averages are $\bar x = 414/6 = 69$ degrees and $\bar y = 826/6 = 137.67$ cycles.
+
+| $x$ | $y$ | $x-\bar x$ | $y-\bar y$ | product | $(x-\bar x)^2$ |
+|---|---|---|---|---|---|
+| 56 | 115 | −13 | −22.67 | 294.67 | 169 |
+| 61 | 126 | −8 | −11.67 | 93.33 | 64 |
+| 67 | 137 | −2 | −0.67 | 1.33 | 4 |
+| 72 | 140 | 3 | 2.33 | 7.00 | 9 |
+| 76 | 152 | 7 | 14.33 | 100.33 | 49 |
+| 82 | 156 | 13 | 18.33 | 238.33 | 169 |
+| | | | **Sum** | **735** | **464** |
+
+$$w = \frac{735}{464} = 1.584 \qquad b = 137.67 - 1.584\times69 = 28.37$$
+
+**The best line is $\hat y = 28.37 + 1.584\,x$.** Each degree goes with about 1.6 more cycles. For tomorrow, at 70 °F, it predicts $28.37 + 110.88 \approx 139$ cycles.
+:::
+
+### The same in code
+
+First the two formulas, written as on paper:
+
+```{python}
+x = train["temp"]
+y = train["cycles"]
+
+dx = x - x.mean()
+dy = y - y.mean()
+w = (dx * dy).sum() / (dx ** 2).sum()
+b = y.mean() - w * x.mean()
+print("by formula   : w =", w.round(3), " b =", b.round(3))
+```
+
+Then scikit-learn, which does the same calculation for us:
+
+```{python}
+from sklearn.linear_model import LinearRegression
+
+model = LinearRegression()
+model.fit(train[["temp"]], train["cycles"])
+w_sk = model.coef_[0].round(3)
+b_sk = model.intercept_.round(3)
+print("scikit-learn : w =", w_sk, " b =", b_sk)
+
+tomorrow = pd.DataFrame({"temp": [70]})
+print("at 70 degrees:", model.predict(tomorrow).round(1))
+```
+
+- `fit` finds the line from the training days. The double brackets in `train[["temp"]]` give a *table* with one column, because a model may have many features.
+- `coef_` holds the slope and `intercept_` the start. The underscore at the end always marks something **learned from data**.
+- `predict` puts new values of $x$ into the line.
+
+Last, the check on the validation days, as before:
+
+```{python}
+predicted = model.predict(valid[["temp"]])
+error = valid["cycles"] - predicted
+print(error.round(1).tolist())
+print("average size of the error:", error.abs().mean().round(2))
+```
+
+The line by eye was wrong by 3.4 cycles on average, and the computed line is wrong by 3.2.
+
+### Two lines, nearly the same
+
+By eye we had $35 + 1.5x$. The formula gives $28.4 + 1.58x$. The starting values look very different, and still both lines are almost equal where the data is.
+
+| Temperature | By eye: $35+1.5x$ | By formula: $28.37+1.584x$ | Difference |
+|---|---|---|---|
+| 56 °F | 119.0 | 117.1 | 1.9 |
+| 70 °F | 140.0 | 139.3 | 0.7 |
+| 82 °F | 158.0 | 158.3 | 0.3 |
+| 0 °F, far outside | 35.0 | 28.4 | 6.6 |
+
+```{python}
+#| label: fig-two-lines
+#| fig-cap: "Left: among the six days the two lines can hardly be told apart. Right: a small tilt moves the far end a lot, so the starting values differ."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.3))
+near, far = np.array([52, 86]), np.array([0, 86])
+ax[0].plot(near, by_eye(near), color="#F28C28", lw=2.5, label="by eye")
+ax[0].plot(near, b + w * near, color="#001F46", lw=2, ls="--", label="by formula")
+ax[1].plot(far, by_eye(far), color="#F28C28", lw=2.5)
+ax[1].plot(far, b + w * far, color="#001F46", lw=2, ls="--")
+ax[0].scatter(x, y, zorder=3)
+ax[1].scatter(x, y, s=18, zorder=3)
+ax[1].set_ylim(0, 172)
+ax[1].text(1, 47, "35", color="#B85F00", weight="bold")
+ax[1].text(5, 14, "28.4", color="#001F46", weight="bold")
+ax[0].set_title("Where the data is")
+ax[1].set_title("Followed back to 0 °F")
+ax[0].set_xlabel("temperature (°F)")
+ax[1].set_xlabel("temperature (°F)")
+ax[0].set_ylabel("cycles sold")
+ax[0].legend()
+plt.tight_layout()
+plt.show()
+```
+
+### The way of every regression
+
+The cycle shop has shown the whole way. It stays the same for a thousand features and a million rows:
+
+1. **Collect** data with features $x$ and the known answers $y$.
+2. **Split** it: most rows for training, some kept aside.
+3. **Fit**: let the algorithm find the function from $x$ to $\hat y$.
+4. **Check** the predictions on the rows kept aside.
+5. **Use** the model for new cases, if you are content with the size of the errors.
+
+## 6. More examples, the same method
+
+### Taxi receipts: a rule without errors
+
+You keep your taxi receipts. Nobody tells you how the fare is calculated.
+
+```{python}
+rides = pd.DataFrame({
+    "miles": [1, 3.5, 5, 2, 10, 7.5, 12, 4, 15, 8],
+    "fare":  [7, 12, 15, 9, 25, 20, 29, 13, 35, 21],
+})
+rides.T
+```
+
+Here $x$ is the distance and $y$ is the fare. Let linear regression look for the rule:
+
+```{python}
+taxi = LinearRegression().fit(rides[["miles"]], rides["fare"])
+print("start:", taxi.intercept_.round(2))
+print("slope:", taxi.coef_.round(2))
+```
+
+```{python}
+#| label: fig-taxi
+#| fig-cap: "All ten receipts lie exactly on the line. Where it starts is the base fare, and how steeply it climbs is the price of a mile."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, ax = plt.subplots(figsize=(6.8, 3.5))
+ax.plot([0, 16], [5, 37], color="#F28C28", lw=2.5)
+ax.scatter(rides.miles, rides.fare, s=45, zorder=3)
+ax.scatter([0], [5], s=80, color="#001F46", zorder=4, clip_on=False)
+ax.text(0.6, 2.6, "base fare: 5 dollars")
+ax.plot([8, 10, 10], [21, 21, 25], color="#001F46", lw=2)
+ax.text(8.1, 17.6, "2 miles more")
+ax.text(10.3, 22, "4 dollars more")
+ax.set_xlim(0, 16.5)
+ax.set_ylim(0, 39)
+ax.set_xlabel("miles $x$")
+ax.set_ylabel("fare $y$ (dollars)")
+plt.show()
+```
+
+The model has found the price list: a base fare of 5 dollars, plus 2 dollars for every mile. Check it with the first receipt: $5 + 2\times1 = 7$. Compare it with the cycle shop:
+
+| | Cycle shop | Taxi |
+|---|---|---|
+| Slope | 1.5 cycles more for each degree | 2 dollars more for each mile |
+| Intercept | Only sets the height of the line | A real price: the base fare |
+| Residuals | A few cycles each day. Other things count too | All zero. Nothing else decides the fare |
+
+### Hours of study and exam marks
+
+Five students, their hours of study and their marks. As in the cycle shop, the points do not lie exactly on a line.
+
+| Hours $x$ | 2.5 | 5.1 | 3.2 | 8.5 | 3.5 |
+|---|---|---|---|---|---|
+| Marks $y$ | 21 | 47 | 27 | 75 | 30 |
+
+Fill in the table with the two sums yourself before you open the solution.
+
+::: {.callout-tip collapse="true" title="Worked by hand: the five students"}
+$\bar x = 22.8/5 = 4.56$ and $\bar y = 200/5 = 40$.
+
+| $x$ | $y$ | $x-\bar x$ | $y-\bar y$ | product | $(x-\bar x)^2$ |
+|---|---|---|---|---|---|
+| 2.5 | 21 | −2.06 | −19 | 39.14 | 4.24 |
+| 5.1 | 47 | 0.54 | 7 | 3.78 | 0.29 |
+| 3.2 | 27 | −1.36 | −13 | 17.68 | 1.85 |
+| 8.5 | 75 | 3.94 | 35 | 137.90 | 15.52 |
+| 3.5 | 30 | −1.06 | −10 | 10.60 | 1.12 |
+| | | | **Sum** | **209.10** | **23.03** |
+
+$$w = \frac{209.10}{23.03} = 9.08 \qquad b = 40 - 9.08\times4.56 = -1.40$$
+:::
+
+```{python}
+study = pd.DataFrame({
+    "hours": [2.5, 5.1, 3.2, 8.5, 3.5],
+    "marks": [21, 47, 27, 75, 30],
+})
+exam = LinearRegression().fit(study[["hours"]], study["marks"])
+print("start:", exam.intercept_.round(2))
+print("slope:", exam.coef_.round(2))
+
+six = pd.DataFrame({"hours": [6]})
+print("6 hours:", exam.predict(six).round(0))
+```
+
+**Reading it:** each extra hour of study goes with about 9 more marks. The intercept of −1.40 is no real mark. As in the cycle shop, it only sets the height of the line. The next lesson finds this line again, without any formula.
+
+## 7. Several features: multiple linear regression
+
+Temperature is not everything. Rain keeps customers at home. Suppose the owner also writes down whether it rained, 1 for yes and 0 for no, and the model becomes
+
+$$\hat y = 35 + 1.5\times\text{temperature} - 20\times\text{rain}$$
+
+On a dry day of 70 °F it predicts $35+105-0=140$ cycles. On a rainy day of 70 °F it predicts $35+105-20=120$. (The −20 is invented for this example.) **Every feature gets its own weight, and a negative weight pulls the prediction down.**
+
+With $p$ features:
+
+$$\hat y = b + w_1x_1 + w_2x_2 + \cdots + w_px_p = b + \mathbf{w}\cdot\mathbf{x}$$
+
+$\mathbf{w}\cdot\mathbf{x}$ is the **dot product**: multiply matching entries, then add. With one feature the model is a line, with two it is a flat plane, and beyond that a hyperplane. This is **multiple linear regression**.
+
+### Salary from age and experience
+
+Here are ten employees with two features each.
+
+```{python}
+staff = pd.DataFrame({
+    "age":        [37, 45, 26, 34, 32, 48, 39, 28, 33, 42],
+    "experience": [14, 18, 2, 5, 3, 22, 11, 3, 7, 10],
+    "salary":     [2400, 2500, 500, 1000, 700,
+                   3000, 2100, 600, 1500, 2000],
+})
+X = staff[["age", "experience"]]
+y = staff["salary"]
+
+model = LinearRegression().fit(X, y)
+print("start  :", model.intercept_.round(2))
+print("weights:", model.coef_.round(2))
+```
+
+At the same experience, one more year of age goes with about 26 more. At the same age, one more year of experience goes with about 102 more.
+
+```{python}
+#| label: fig-plane
+#| fig-cap: "With two features the model is a flat plane through a cloud of points."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig = plt.figure(figsize=(6.6, 4.4))
+ax = fig.add_subplot(projection="3d")
+ax.tick_params(labelsize=8.5)
+ax.scatter(staff.age, staff.experience, y, s=40, color="#F28C28", depthshade=False)
+g1, g2 = np.meshgrid(np.linspace(25, 49, 10), np.linspace(1, 23, 10))
+ax.plot_surface(
+    g1,
+    g2,
+    model.intercept_ + model.coef_[0] * g1 + model.coef_[1] * g2,
+    alpha=0.35,
+    color="#004FB4",
+)
+for i in range(len(staff)):
+    p = model.intercept_ + model.coef_ @ X.iloc[i]
+    ax.plot([staff.age[i]] * 2, [staff.experience[i]] * 2, [y[i], p], color="#001F46", lw=1)
+ax.set_xlabel("age")
+ax.set_ylabel("experience")
+ax.set_title("salary (height) against age and experience", fontsize=11)
+ax.view_init(18, -125)
+ax.set_box_aspect((1.25, 1.25, 0.8), zoom=0.9)
+plt.show()
+```
+
+### The formula for many features
+
+In matrix form, add a column of ones to $X$ for the intercept. All the slopes are zero when
+
+$$\mathbf{w} = (X^\top X)^{-1}X^\top \mathbf{y}$$
+
+This is the **normal equation**. $X^\top$ is $X$ with rows and columns swapped, and the power $-1$ is the matrix inverse, the matrix version of dividing. It is the same idea as before: "how features move with $y$" divided by "how features move with each other".
+
+```{python}
+A = np.column_stack([np.ones(len(X)), X])
+print(np.linalg.solve(A.T @ A, A.T @ y).round(2))
+```
+
+These are the same three numbers: the start, then the two weights.
+
+### Reading several coefficients
+
+**Each weight is the change in the prediction when that feature rises by 1 and all the others stay fixed.** The words after "and" matter. Age and experience rise together, so the model has to share the credit between them, and with only ten people the split is uncertain.
+
+::: {.callout-warning title="⚠️ Watch out: two traps in reading coefficients"}
+**Size depends on units.** In the cycle shop, 1.5 cycles for each degree Fahrenheit and 2.7 cycles for each degree Celsius are the same slope, because one degree Celsius is 1.8 degrees Fahrenheit. Compare weights only after standardising the features.
+
+**A coefficient is not a cause.** Ice-cream sales predict drownings, because hot days raise both. Banning ice cream saves nobody.
+:::
+
+## 8. When a straight line is wrong
+
+Linear regression is fast, needs little data and explains itself. Two checks tell you when not to trust it.
+
+### Stay near the data
+
+What does our line say for a day of 110 °F, which is 43 °C? It says $35 + 1.5\times110 = 200$ cycles, a record. In truth few people go out to buy a cycle in such heat. The line knows only days from 54 to 82 °F, and it goes straight on for ever. Using a model far outside its data is called **extrapolation**. Do not do it.
+
+```{python}
+#| label: fig-range
+#| fig-cap: "The line is supported by data between 54 and 82 °F only. Beyond that it is a guess."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, ax = plt.subplots(figsize=(7, 3.3))
+ax.axvspan(54, 82, color="#DCE8F7")
+ax.plot([54, 82], [by_eye(54), by_eye(82)], color="#F28C28", lw=2.5)
+ax.plot([82, 115], [by_eye(82), by_eye(115)], color="#F28C28", lw=2, ls="--")
+ax.scatter(train.temp, train.cycles, zorder=3)
+ax.scatter([110], [200], s=70, marker="X", color="#B3261E", zorder=3)
+ax.text(108, 203, "200 cycles?", ha="right", color="#B3261E")
+ax.text(68, 104, "days in the diary", ha="center")
+ax.set_xlim(48, 118)
+ax.set_ylim(98, 215)
+ax.set_xlabel("temperature (°F)")
+ax.set_ylabel("cycles sold")
+plt.show()
+```
+
+### Look for a pattern in the residuals
+
+Linear regression assumes that the relationship is roughly straight, and that errors have about the same size everywhere. **Check by plotting the residuals.** A good fit leaves a shapeless cloud. A visible pattern means the line has missed something.
+
+```{python}
+#| label: fig-residual-check
+#| fig-cap: "Left: residuals with no pattern, so the line is adequate. Right: a clear curve, so a straight line is the wrong shape."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+rng = np.random.default_rng(0)
+t = np.linspace(0, 10, 60)
+fig, ax = plt.subplots(1, 2, figsize=(8.4, 2.9))
+for a, v, title in zip(
+    ax,
+    (3 + 2 * t + rng.normal(0, 1.5, 60), 3 + 0.35 * t**2 + rng.normal(0, 1.2, 60)),
+    ("Straight data: no pattern", "Curved data: a clear pattern"),
+):
+    m = np.polyfit(t, v, 1)
+    a.scatter(t, v - np.polyval(m, t), s=18)
+    a.axhline(0, color="#001F46")
+    a.set_title(title)
+    a.set_xlabel("x")
+    a.set_ylabel("residual")
+plt.tight_layout()
+plt.show()
+```
+
+The [lesson on polynomial regression](05-polynomial-regression.qmd) shows what to do in the second case.
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. **The cycle shop.** Use the line $\hat y = 35 + 1.5x$.
+   (a) How many cycles do you expect at 65 °F?
+   (b) On that day 140 cycles were sold. What is the residual?
+   (c) The next day is 6 degrees warmer. How many more cycles do you expect?
+2. Fit the line again on all eleven days of the cycle shop. Do the two numbers change much?
+3. By hand, find the least-squares line for $(1, 2), (2, 3), (3, 5), (4, 6)$. Predict $y$ at $x=5$.
+4. These are years of experience and salary for 16 people. Fit a line, and explain the slope and the intercept in words.
+
+   ```python
+   years = [1.1, 1.3, 1.5, 2.0, 2.2, 2.9, 3.0, 3.2,
+            3.2, 3.7, 3.9, 4.0, 4.0, 4.1, 4.5, 4.9]
+   salary = [39343, 46205, 37731, 43525, 39891, 56642,
+             60150, 54445, 64445, 57189, 63218, 55794,
+             56957, 57081, 61111, 67938]
+   ```
+
+5. Use your model from task 4 for a person with 30 years of experience. Should you report the answer?
+6. Fit `LinearRegression` on the diabetes data with a train/test split. Which standardised feature has the largest positive weight?
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** (a) $35 + 1.5\times65 = 132.5$, so about 133 cycles. (b) $140 - 132.5 = +7.5$: the shop sold more than predicted. (c) $6\times1.5 = 9$ more. You do not need the intercept for this.
+
+**2.**
+
+```{python}
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+days = pd.DataFrame({
+    "temp":   [56, 61, 67, 72, 76, 82,
+               54, 62, 68, 74, 80],
+    "cycles": [115, 126, 137, 140, 152, 156,
+               114, 129, 130, 152, 154],
+})
+m = LinearRegression().fit(days[["temp"]], days["cycles"])
+print("start:", m.intercept_.round(2))
+print("slope:", m.coef_.round(3))
+```
+
+Hardly: 28.37 becomes 27.84, and 1.584 becomes 1.594. The five new days tell the same story, which is a good sign.
+
+**3.** $\bar x = 2.5$, $\bar y = 4$. The products are $3, 0.5, 0.5, 3$, with sum 7. The squares sum to 5. So $w = 1.4$, $b = 4 - 3.5 = 0.5$, and $\hat y(5) = 7.5$.
+
+**4 and 5.**
+
+```{python}
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+years = np.array([1.1, 1.3, 1.5, 2.0, 2.2, 2.9, 3.0, 3.2,
+                  3.2, 3.7, 3.9, 4.0, 4.0, 4.1, 4.5, 4.9])
+salary = np.array([39343, 46205, 37731, 43525, 39891, 56642,
+                   60150, 54445, 64445, 57189, 63218, 55794,
+                   56957, 57081, 61111, 67938])
+m = LinearRegression().fit(years.reshape(-1, 1), salary)
+print("slope    :", m.coef_.round(0))
+print("intercept:", m.intercept_.round(0))
+print("30 years :", m.predict([[30]]).round(0))
+```
+
+Each extra year goes with about 7,000 more salary, starting from about 32,000 for a newcomer. `reshape(-1, 1)` turns the flat list into a table with one column.
+
+The data covers 1 to 5 years only, so the figure for 30 years is **extrapolation** and should not be reported.
+
+**6.**
+
+```{python}
+import pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+d = load_diabetes(scaled=False)
+X_train, X_test, y_train, y_test = train_test_split(
+    d.data, d.target, random_state=0)
+m = make_pipeline(StandardScaler(), LinearRegression())
+m.fit(X_train, y_train)
+weights = pd.Series(m[-1].coef_, index=d.feature_names)
+print(weights.sort_values(ascending=False).round(1))
+```
+
+Be careful with `s1` and `s5`: the blood tests are strongly related to one another, so their weights partly cancel.
+:::
+
+## ❓ Check yourself
+
+**Q1.** The cycle shop uses $\hat y = 35 + 1.5\times\text{temperature}$. The 1.5 means
+
+- (a) the shop sells 1.5 cycles at 0 °F
+- (b) each extra degree goes with 1.5 more cycles
+- (c) the line is wrong by 1.5 cycles on average
+- (d) 1.5% of the predictions are wrong
+
+**Q2.** Why did the owner keep five days aside?
+
+- (a) They were not warm enough
+- (b) A line needs exactly six points
+- (c) To see whether the line also works on days it has never seen
+- (d) To make the computer faster
+
+**Q3.** Least squares chooses the line that minimises
+
+- (a) the number of points off the line
+- (b) the sum of the residuals
+- (c) the sum of squared residuals
+- (d) the largest residual
+
+**Q4.** A plot of the residuals shows a clear U shape. This suggests
+
+- (a) the model is excellent
+- (b) the relationship is curved
+- (c) there is too much data
+- (d) the intercept is zero
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** It is the slope. Option (a) mixes it up with the intercept, 35. The average error in (c) was 3.4.
+
+**A2: (c).** The line was drawn to fit the six training days. Only other days can show whether the rule is real.
+
+**A3: (c).** Option (b) fails because positive and negative residuals cancel: even the flat line at the average has a residual sum of zero.
+
+**A4: (b).** Good residuals have no pattern. A U shape means that a curve was forced into a straight line.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- A line has two numbers: a start and a slope. In the cycle shop, 35 cycles plus 1.5 for each degree.
+- $\hat y = b + \mathbf{w}\cdot\mathbf{x}$: the intercept is the starting point, and each weight is the effect of one feature with the others held fixed.
+- Least squares minimises the sum of squared residuals, and has an exact formula. For the cycle shop it gives $28.37 + 1.584x$.
+- Check every model on rows that it has not seen, and do not use it far outside its data.
+- Plot the residuals. A pattern means the straight line has missed something.
+:::
+
+::: {.next-lesson}
+**Next:** for a straight line, a formula gives the best weights at once. Most models have no such formula. How do they learn? [2.2.3 Loss functions and gradient descent](03-loss-and-gradient-descent.qmd)
+:::

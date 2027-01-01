@@ -30,16 +30,6 @@ website:
   # ---------------------------------------------------------------
   draft-mode: gone
   drafts:
-    # Unit 2.2 Regression
-    - module-2/unit-2-2/index.qmd
-    - module-2/unit-2-2/01-datasets.qmd
-    - module-2/unit-2-2/02-linear-regression.qmd
-    - module-2/unit-2-2/03-loss-and-gradient-descent.qmd
-    - module-2/unit-2-2/04-regression-metrics.qmd
-    - module-2/unit-2-2/05-polynomial-regression.qmd
-    - module-2/unit-2-2/06-generalisation.qmd
-    - module-2/unit-2-2/07-cross-validation.qmd
-    - module-2/unit-2-2/08-ridge-lasso.qmd
     # Unit 2.3 Classification
     - module-2/unit-2-3/index.qmd
     - module-2/unit-2-3/01-logistic-regression.qmd

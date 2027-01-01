@@ -1,6 +1,6 @@
 # AI/ML Developer – Fundamentals: student portal
 
-A Quarto website for the ASAP Kerala course. **Only Unit 2.1 is released at the moment.** The other units follow one by one. Modules 1 and 3 have placeholder pages.
+A Quarto website for the ASAP Kerala course. **Units 2.1 and 2.2 are released at the moment.** The other units follow one by one. Modules 1 and 3 have placeholder pages.
 
 Website: <https://tech4alltraining.github.io/aiml-developer/>
 
@@ -71,10 +71,10 @@ If a menu still shows an old lesson title, delete the folder `.quarto` (Quarto b
 
 ## Release pages step by step
 
-Units 2.2 to 2.6 and the pages in `module-2/extras` are held back now. To release a unit, for example 2.2:
+Units 2.3 to 2.6 and the pages in `module-2/extras` are held back now. To release a unit, for example 2.3:
 
-1. In `_quarto.yml`, delete the lines of Unit 2.2 under `drafts:`.
-2. In `module-2/index.qmd`, change the status of the unit from `[Coming soon]{.status .soon}` to `[Available]{.status .open}`.
+1. In `_quarto.yml`, delete the lines of Unit 2.3 under `drafts:`.
+2. In `module-2/index.qmd`, change the status of the unit from `[Coming soon]{.status .soon}` to `[Available]{.status .open}`. Name the unit in the sentence above the table too, and on the home page `index.qmd`.
 3. In `.gitignore`, delete the two lines of the unit, and the lines of the pictures that it uses.
 4. Publish as described above. The menu shows the unit by itself.
 

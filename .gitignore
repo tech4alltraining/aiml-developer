@@ -11,8 +11,6 @@ __pycache__/
 # HELD BACK: these files stay on this computer and are not on GitHub.
 # To release a unit, delete its two lines (see README.md).
 # ---------------------------------------------------------------
-/module-2/unit-2-2/
-/_freeze/module-2/unit-2-2/
 /module-2/unit-2-3/
 /_freeze/module-2/unit-2-3/
 /module-2/unit-2-4/

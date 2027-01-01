@@ -1,0 +1,22 @@
+---
+title: "Unit 2.2: Supervised Learning: Regression"
+subtitle: "3 hours theory, 4 hours practical"
+toc: false
+---
+
+**Regression means predicting a number**: a price, a temperature, a mark. The unit follows one line of thought. It starts with a straight line, measures how wrong the line is, and lets the computer make the error smaller. Then the line becomes a curve, and the curve can follow the data *too* closely. The last three lessons are about this trap: how to recognise it, how to measure a model fairly, and how to keep it calm.
+
+| Lesson | Title | After it you can | Handbook page |
+|---|---|---|---|
+| 2.2.1 | [The datasets of this module](01-datasets.qmd) | Load and describe every dataset used later | 102 |
+| 2.2.2 | [Linear regression](02-linear-regression.qmd) | Derive, fit and interpret a straight-line model | not included |
+| 2.2.3 | [Loss functions and gradient descent](03-loss-and-gradient-descent.qmd) | Compute a loss by hand and take a gradient descent step | 102 |
+| 2.2.4 | [Measuring a regression model](04-regression-metrics.qmd) | Compute and explain MAE, MSE, RMSE and R² | 184 |
+| 2.2.5 | [Polynomial regression](05-polynomial-regression.qmd) | Fit curves with a linear model, and know when to stop | 109 |
+| 2.2.6 | [Generalisation, overfitting and underfitting](06-generalisation.qmd) | Diagnose a model from its training and test scores | 101 |
+| 2.2.7 | [Cross-validation](07-cross-validation.qmd) | Get a stable score, and choose a setting without the test set | 162 |
+| 2.2.8 | [Ridge, lasso and elastic net](08-ridge-lasso.qmd) | Control overfitting by penalising large weights | 105 |
+
+::: {.callout-note title="📌 If you read along in the handbook"}
+The handbook opens this unit with overfitting and begins its models at ridge regression. Here each idea comes when you need it, so the order is different. The last column shows the page on which each topic starts in the handbook.
+:::

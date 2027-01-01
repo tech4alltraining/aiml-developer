@@ -1,0 +1,279 @@
+---
+title: "2.2.1 The datasets of this module"
+subtitle: "Two small invented sets to see ideas, and real ones to test them"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Load every dataset used in this module
+2. Say for each one what a row is, what the target is, and whether it is regression or classification
+3. Explain why we study small invented data before real data
+:::
+
+## Why invented data?
+
+**A dataset** is a collection of related records arranged in a structure, usually a table. We use two kinds:
+
+- **Small synthetic (invented) sets** with one or two features. You can draw them completely, so you can *see* what an algorithm does.
+- **Real sets** with many features, which show whether the idea survives contact with reality.
+
+::: {.callout-tip title="🧠 Analogy: the flight simulator"}
+**The everyday thing.** A pilot first trains in a simulator, where every situation can be set up on purpose and nothing breaks. Only then comes the real aircraft.
+
+**The mapping.** The simulator is **synthetic data**: we decide the shape, the noise and the number of points. The aircraft is **real data**.
+
+**Where it breaks down.** Simulators are built to be as realistic as possible. Our synthetic sets are deliberately *too* simple, so that one idea at a time stands out.
+:::
+
+What you see in two dimensions does not always carry over to thirty. Use the small sets for intuition and the real sets for conclusions.
+
+## 1. Forge: two classes, two features
+
+26 points with two features and a class, 0 or 1.
+
+```{python}
+import numpy as np
+from sklearn.datasets import make_blobs
+
+def make_forge():
+    X, y = make_blobs(centers=2, random_state=4, n_samples=30)
+    y[[7, 27]] = 0                              # two deliberately awkward points
+    keep = np.setdiff1d(np.arange(30), [0, 1, 5, 26])
+    return X[keep], y[keep]
+
+X, y = make_forge()
+print("X shape:", X.shape, "  class counts:", np.bincount(y))
+```
+
+```{python}
+#| label: fig-forge
+#| fig-cap: "The forge dataset. The two groups are nearly, but not perfectly, separable by a straight line."
+import matplotlib.pyplot as plt
+
+plt.scatter(*X[y == 0].T, s=45, label="class 0")
+plt.scatter(*X[y == 1].T, s=50, marker="^", label="class 1")
+plt.xlabel("first feature")
+plt.ylabel("second feature")
+plt.legend()
+plt.show()
+```
+
+## 2. Wave: one feature, one number to predict
+
+```{python}
+def make_wave(n_samples=40):
+    rng = np.random.RandomState(42)
+    x = rng.uniform(-3, 3, size=n_samples)
+    y = (np.sin(4 * x) + x + rng.normal(size=n_samples)) / 2
+    return x.reshape(-1, 1), y
+
+X_wave, y_wave = make_wave()
+print("X shape:", X_wave.shape, "  y shape:", y_wave.shape)
+```
+
+`reshape(-1, 1)` turns a flat list of 40 numbers into a table with 40 rows and 1 column. scikit-learn always expects $X$ to be a table, even with a single feature.
+
+```{python}
+#| label: fig-wave
+#| fig-cap: "The wave dataset: a rising trend with ripples and noise."
+plt.scatter(X_wave, y_wave, s=30)
+plt.xlabel("feature")
+plt.ylabel("target")
+plt.show()
+```
+
+::: {.callout-note title="📌 Handbook note: mglearn"}
+The handbook loads these two sets with `import mglearn`. That helper package relies on an older scikit-learn and often fails to install today. **The two functions above create the same data**, with nothing extra to install.
+:::
+
+## 3. Breast cancer: a real classification problem
+
+Measurements of cell nuclei from 569 tumours. The task is to predict whether a tumour is malignant (cancerous) or benign (harmless).
+
+```{python}
+from sklearn.datasets import load_breast_cancer
+
+cancer = load_breast_cancer()
+print("shape  :", cancer.data.shape)
+for code, name in enumerate(cancer.target_names):
+    print(f"class {code}: {name:<10}{(cancer.target == code).sum()} samples")
+print("features:", ", ".join(cancer.feature_names[:4]), "...")
+```
+
+::: {.callout-warning title="⚠️ Watch out: which class is 1?"}
+In this dataset **0 means malignant and 1 means benign**. Most people assume the opposite. Get it wrong, and you will report how well you detect *healthy* patients. Always print `target_names` first.
+:::
+
+## 4. Diabetes: a real regression problem
+
+Ten measurements for each of 442 patients. The target is a score for how far the disease had progressed one year later.
+
+```{python}
+from sklearn.datasets import load_diabetes
+
+diabetes = load_diabetes(scaled=False)
+print("shape   :", diabetes.data.shape)
+print("features:", diabetes.feature_names)
+t = diabetes.target
+print(f"target from {t.min():.0f} to {t.max():.0f}, mean {t.mean():.0f}")
+```
+
+`bmi` is body mass index, `bp` is blood pressure, and `s1` to `s6` are blood test results.
+
+::: {.callout-note title="📌 Handbook note: Boston Housing is gone"}
+The handbook and the slides use the Boston Housing data. **It was removed from scikit-learn in version 1.2, so `load_boston` now raises an error.** One of its columns was built on an assumption that racial segregation raised house prices, and the library's authors decided it should not be used for teaching regression. We use the diabetes data instead. It has the same role: a real regression problem with around ten features.
+:::
+
+## 5. The others
+
+| Dataset | Load with | Rows × features | Task | Used in |
+|---|---|---|---|---|
+| **Iris** | `load_iris()` | 150 × 4 | 3 classes | 2.1, 2.3, 2.5 |
+| **Wine** | `load_wine()` | 178 × 13 | 3 classes | Practice |
+| **Digits** | `load_digits()` | 1797 × 64 | 10 classes | 2.3, 2.5, 2.6 |
+| **Moons** | `make_moons()` | any × 2 | 2 classes, curved | 2.3, 2.4, 2.6 |
+| **Blobs** | `make_blobs()` | any × any | Round groups | 2.3, 2.5, 2.6 |
+
+The digits need a picture to make sense. Each image is a small grid of grey values, and unrolling the grid gives one row of the table.
+
+```{python}
+#| label: fig-digits
+#| fig-cap: "The first ten images in the digits dataset. Each is an 8 × 8 grid of pixels, so each row has 64 features."
+from sklearn.datasets import load_digits
+
+digits = load_digits()
+fig, axes = plt.subplots(1, 10, figsize=(8.6, 1.3))
+for ax, image, label in zip(axes, digits.images, digits.target):
+    ax.imshow(image, cmap="gray_r")
+    ax.set_title(label)
+    ax.axis("off")
+plt.show()
+```
+
+## 6. Look before you model
+
+Before any algorithm, look at the data. **seaborn** is a plotting library built on top of matplotlib that draws the most useful statistical pictures in one line.
+
+**A pair plot** draws every feature against every other. On the diagonal it shows how each single feature is distributed.
+
+```{python}
+#| label: fig-pairplot
+#| fig-cap: "A pair plot of iris. The petal measurements separate setosa completely and the other two almost completely. The sepal measurements alone would not."
+import seaborn as sns
+from sklearn.datasets import load_iris
+
+iris = load_iris(as_frame=True).frame
+iris["species"] = iris["target"].map({0: "setosa", 1: "versicolor", 2: "virginica"})
+sns.pairplot(iris.drop(columns="target"), hue="species", height=1.7, markers=["o", "^", "s"],
+             plot_kws={"s": 18})
+plt.show()
+```
+
+**A correlation heatmap** shows how strongly two columns rise and fall together. **Correlation** runs from −1 (one rises as the other falls) through 0 (no straight-line relationship) to +1 (they rise together).
+
+```{python}
+#| label: fig-corr
+#| fig-cap: "Correlations in the diabetes data. Read the last row first: bmi and s5 are the most promising single predictors. Then notice s1 and s2: at 0.90 they are nearly copies of each other."
+table = load_diabetes(as_frame=True, scaled=False).frame
+
+plt.figure(figsize=(7.6, 5.6))
+sns.heatmap(table.corr(), annot=True, fmt=".2f", cmap="RdBu_r", vmin=-1, vmax=1,
+            annot_kws={"size": 8}, linewidths=0.5)
+plt.show()
+```
+
+::: {.worked}
+**Worked by hand: one correlation.** Take $x = 1, 2, 3$ and $y = 2, 4, 9$, with averages 2 and 5.
+
+| $x-\bar x$ | $y-\bar y$ | product | $(x-\bar x)^2$ | $(y-\bar y)^2$ |
+|---|---|---|---|---|
+| −1 | −3 | 3 | 1 | 9 |
+| 0 | −1 | 0 | 0 | 1 |
+| 1 | 4 | 4 | 1 | 16 |
+| | **Sum** | **7** | **2** | **26** |
+
+$$r = \frac{\sum(x-\bar x)(y-\bar y)}{\sqrt{\sum(x-\bar x)^2\ \sum(y-\bar y)^2}} = \frac{7}{\sqrt{2\times26}} = 0.97$$
+
+Close to 1: they rise together, almost in a straight line.
+:::
+
+The observation about `s1` and `s2` explains something you will meet in the next lesson: when two features are near copies, a linear model cannot decide how to share the credit between them, and their weights become unreliable.
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. For the breast cancer data, what percentage of the samples is benign? What accuracy would a model get by always answering "benign"?
+2. Draw a scatter plot of `mean radius` against `mean texture`, coloured by class. Which of the two features separates the classes better?
+3. In the diabetes data, plot `bmi` against the target. Describe the relationship in one sentence.
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+```{python}
+#| fig-alt: "Left: mean radius against mean texture, coloured by diagnosis. Right: body mass index in the diabetes data against disease progression."
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_breast_cancer, load_diabetes
+
+c = load_breast_cancer()
+d = load_diabetes(scaled=False)
+print(f"benign: {(c.target == 1).mean():.1%}")
+
+fig, ax = plt.subplots(1, 2, figsize=(8.4, 3.2))
+for k, m in ((0, "^"), (1, "o")):
+    rows = c.target == k
+    ax[0].scatter(c.data[rows, 0], c.data[rows, 1], s=12, marker=m, label=c.target_names[k])
+ax[0].set_xlabel("mean radius")
+ax[0].set_ylabel("mean texture")
+ax[0].legend()
+ax[1].scatter(d.data[:, 2], d.target, s=12)
+ax[1].set_xlabel("bmi")
+ax[1].set_ylabel("disease progression")
+plt.tight_layout()
+plt.show()
+```
+
+**1.** 62.7%, so "always benign" already scores 62.7%. Any useful model must beat that clearly.
+**2.** `mean radius`: the groups separate left to right far more than bottom to top.
+**3.** Progression tends to rise with BMI (body mass index, weight divided by height squared), but with a very wide spread, so BMI alone cannot predict it well.
+:::
+
+## ❓ Check yourself
+
+**Q1.** In the breast cancer data, the class code 1 means
+
+- (a) malignant
+- (b) benign
+- (c) unknown
+- (d) one tumour
+
+**Q2.** Why do we study invented data with two features?
+
+- (a) Real data is not allowed
+- (b) It can be drawn completely, so we can see what an algorithm does
+- (c) It gives higher accuracy
+- (d) Algorithms accept only two features
+
+**Q3.** Two features have a correlation of −0.95. This means that
+
+- (a) they are unrelated
+- (b) as one rises, the other falls, almost in a straight line
+- (c) one of them is wrong
+- (d) one causes the other to fall
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** Most people expect (a). Always print `target_names`.
+
+**A2: (b).** The conclusions still have to be tested on real data.
+
+**A3: (b).** Option (d) goes too far: a correlation shows that two things move together, not why.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Small invented data builds intuition; real data tests it.
+- Before modelling, print the shape, the class counts and the meaning of each class code.
+- Boston Housing is no longer available. The diabetes data replaces it here.
+:::
+
+::: {.next-lesson}
+**Next:** the first model that you will understand down to its last formula. [2.2.2 Linear regression](02-linear-regression.qmd)
+:::

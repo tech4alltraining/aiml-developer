@@ -1,0 +1,274 @@
+---
+title: "2.2.7 Cross-validation"
+subtitle: "Test on every row once, and stop trusting a single lucky split"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Explain why one train/test split is not enough
+2. Carry out k-fold cross-validation and read its result
+3. Choose a setting without touching the test set
+4. Say what cross-validation gives you, and what it does not
+:::
+
+## 1. One split can be lucky
+
+So far we have split the data once and trusted the score. How much does that score depend on which rows happened to land in the test set? Let us split the diabetes data in 200 different ways and train the same linear regression each time.
+
+```{python}
+#| label: fig-luck
+#| fig-cap: "The same model on the same data, with 200 different random splits. A single split could have reported any of these scores."
+import matplotlib.pyplot as plt
+import numpy as np
+import seaborn as sns
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+X, y = load_diabetes(return_X_y=True)
+scores = []
+for seed in range(200):
+    X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=seed)
+    scores.append(LinearRegression().fit(X_train, y_train).score(X_test, y_test))
+
+sns.histplot(scores, bins=18)
+plt.xlabel("R² on the test data")
+plt.ylabel("number of splits")
+plt.show()
+print(f"lowest {min(scores):.2f}   mean {np.mean(scores):.2f}   highest {max(scores):.2f}")
+```
+
+Someone with a lucky split would announce a good model, and someone with an unlucky one would throw it away. **It is the same model.** We need an average over several splits.
+
+## 2. k-fold cross-validation
+
+**Cross-validation splits the data into `k` equal parts, called folds, and trains `k` models. Each fold is the test set once, while the others are used for training.** The result is the average of the `k` scores.
+
+```{python}
+#| label: fig-kfold
+#| fig-cap: "Five-fold cross-validation. Five models are trained, and every row is in a test fold exactly once."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, ax = plt.subplots(figsize=(8, 3.1))
+for r in range(5):
+    for c in range(5):
+        t = r == c
+        ax.add_patch(
+            plt.Rectangle((c, 4 - r), 0.96, 0.8, color="#F28C28" if t else "#CFE0F7")
+        )
+        ax.text(
+            c + 0.48,
+            4.4 - r,
+            "test" if t else "train",
+            ha="center",
+            va="center",
+            color="white" if t else "#001F46",
+            fontsize=10,
+        )
+    ax.text(
+        -0.15,
+        4.4 - r,
+        f"model {r + 1}",
+        ha="right",
+        va="center",
+        weight="bold",
+        color="#001F46",
+    )
+    ax.text(5.15, 4.4 - r, f"→  score {r + 1}", va="center")
+for c in range(5):
+    ax.text(c + 0.48, 5.05, f"fold {c + 1}", ha="center", color="#55657a")
+ax.set_xlim(-1, 6.6)
+ax.set_ylim(-0.1, 5.4)
+ax.axis("off")
+plt.show()
+```
+
+::: {.callout-tip title="🧠 Analogy: five practice exams"}
+**The everyday thing.** One practice exam can go well because your favourite topic came up. The average of five different papers says much more about how prepared you are.
+
+**The mapping.** Each paper is a **test fold**, and the average mark is the **cross-validation score**.
+
+**Where it breaks down.** You learn from each paper. Here every model starts from zero and knows nothing of the others.
+:::
+
+Report the mean and the spread:
+
+$$\bar s = \frac1k\sum_{i=1}^{k}s_i \qquad\qquad \text{sd} = \sqrt{\frac1k\sum_{i=1}^{k}(s_i-\bar s)^2}$$
+
+::: {.worked}
+**Worked by hand.** Five folds give 0.90, 0.94, 0.92, 0.88 and 0.96.
+
+Mean $= 4.60/5 = 0.92$. The differences are −0.02, 0.02, 0, −0.04, 0.04, their squares add up to 0.0040, and sd $=\sqrt{0.0008}=0.028$. Report **0.92 ± 0.03**.
+:::
+
+In scikit-learn one line does all of it:
+
+```{python}
+from sklearn.model_selection import KFold, cross_val_score
+
+folds = KFold(5, shuffle=True, random_state=0)       # five random folds
+scores = cross_val_score(LinearRegression(), X, y, cv=folds)
+print("R2 of each fold:", scores.round(2))
+print(f"mean {scores.mean():.2f}, sd {scores.std():.2f}")
+```
+
+`cross_val_score` takes the *untrained* model and does the splitting, training and scoring itself. For a regression the score is R². If you write only `cv=5`, the folds are cut in the order of the table, so shuffle them as above whenever the rows may be sorted.
+
+**How many folds?** 5 or 10. More folds mean that each model trains on more data, but there are more models to train.
+
+::: {.callout-note title="📌 Handbook note: two corrections"}
+The default is now **5 folds**. It was 3 before scikit-learn 0.22. The handbook also says that each example is in the *training* set exactly once. It is the **test** set: with five folds, each row is used for testing once and for training four times.
+:::
+
+## 3. Choose a setting without touching the test set
+
+In [lesson 2.2.5](05-polynomial-regression.qmd) one split showed that degree 2 is the best. Were we lucky? Change `random_state=1` to `random_state=0` in that program, and degree 5 wins by a hair. Nothing changed except the rows in the test set.
+
+There is a second problem. **If the test set chooses the degree, it is no longer unseen data.** You have used it to make a decision, and its score flatters the winner. So the data gets three jobs:
+
+| Data | Job | How often |
+|---|---|---|
+| **Training folds** | Learn the weights | Every time |
+| **Validation fold** | Compare the degrees | Every time |
+| **Test set** | Report the final score | Once, at the very end |
+
+Cross-validation *inside the training rows* does the first two jobs. Each fold is the validation set once.
+
+```{python}
+from sklearn.metrics import root_mean_squared_error
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+np.random.seed(42)                                   # the curved data of lesson 2.2.5
+X = 6 * np.random.rand(100, 1) - 3
+y = (0.5 * X**2 + X + 2 + np.random.randn(100, 1)).ravel()
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+def polynomial(degree):
+    return make_pipeline(
+        PolynomialFeatures(degree, include_bias=False), StandardScaler(), LinearRegression()
+    )
+
+degrees = range(1, 11)
+errors = np.array([
+    -cross_val_score(polynomial(d), X_train, y_train, cv=folds,
+                     scoring="neg_root_mean_squared_error")
+    for d in degrees
+])                                                   # one row per degree, one column per fold
+best = degrees[errors.mean(axis=1).argmin()]
+final = polynomial(best).fit(X_train, y_train)       # train again on all the training rows
+print(f"best degree {best}: RMSE in cross-validation {errors.mean(axis=1).min():.2f}")
+print(f"test set, opened once: RMSE {root_mean_squared_error(y_test, final.predict(X_test)):.2f}")
+```
+
+(`neg_root_mean_squared_error` is minus the RMSE. scikit-learn wants every score to be "larger is better", so the minus sign in front turns it back into an error.)
+
+```{python}
+#| label: fig-cv-degree
+#| fig-cap: "Cross-validated error for ten degrees. Grey dots are single folds, and the line joins the averages. Single folds disagree, and their average points to degree 2, the true one."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+fig, ax = plt.subplots(figsize=(7.4, 3.5))
+for fold in errors.T:
+    ax.scatter(degrees, fold, s=16, color="#B9C2CC", zorder=1)
+ax.plot(degrees, errors.mean(axis=1), "o-", lw=2.4, color="#004FB4", label="average of five folds")
+ax.scatter([best], [errors.mean(axis=1).min()], s=150, facecolor="none", edgecolor="#F28C28", lw=2.5, zorder=4, label=f"lowest: degree {best}")
+ax.set_xticks(list(degrees))
+ax.set_xlabel("degree")
+ax.set_ylabel("RMSE on the validation fold")
+ax.legend()
+plt.show()
+```
+
+Degrees 2 to 5 are close together, and the spread between the folds is larger than the gap between them. **When settings are practically level, take the simplest one.**
+
+The same recipe chooses any setting of any model: lock the test set away, compare the candidates by cross-validation on the training rows, train the winner on all the training rows, and open the test set once.
+
+## 4. What you get, and what you do not
+
+- **You get an estimate** of how well *this way of building a model* works on new data, and how much the result varies.
+- **You do not get a model.** The `k` models are thrown away. Afterwards, train once on all your training data.
+
+::: {.callout-warning title="⚠️ Watch out: preprocessing belongs inside the folds"}
+If you scale the whole table first and cross-validate afterwards, every training fold already contains information about its test fold. **The score comes out a little too good, silently.** Put the scaler and the model together in a pipeline, as `polynomial` does above, and cross-validate the pipeline. [Lesson 2.5.4](../unit-2-5/04-grid-search.qmd) shows how large the damage can be.
+:::
+
+Cut at random, the folds suit a simple table like this one. Rare classes, several rows per patient, and dates need other ways to cut. They have their own lesson, [2.5.1](../unit-2-5/01-ways-to-split.qmd).
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. With 200 rows and 10 folds, how many models are trained, and how large are the training and test sets?
+2. Compute the mean and sd of the scores 0.80, 0.85 and 0.90.
+3. Cross-validate linear regression on the diabetes data with 5 and with 10 folds. What changes?
+4. Add all squares and products to the ten diabetes features (`PolynomialFeatures(2)`). Does cross-validation recommend it?
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** 10 models, each with 180 training and 20 test rows.
+
+**2.** Mean 0.85. sd $=\sqrt{(0.0025+0+0.0025)/3}=0.041$.
+
+**3 and 4.**
+
+```{python}
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+X, y = load_diabetes(return_X_y=True)
+for k in (5, 10):
+    s = cross_val_score(LinearRegression(), X, y, cv=KFold(k, shuffle=True, random_state=0))
+    print(f"{k:>2} folds: mean {s.mean():.2f}   sd {s.std():.2f}   lowest fold {s.min():.2f}")
+
+wide = make_pipeline(PolynomialFeatures(2, include_bias=False), StandardScaler(), LinearRegression())
+s = cross_val_score(wide, X, y, cv=KFold(10, shuffle=True, random_state=0))
+print(f"65 features: mean {s.mean():.2f}")
+```
+
+The mean hardly changes. Single folds vary more with 10 folds, because each has only about 44 patients. The 65 features make the model clearly worse on unseen rows. The next lesson starts from exactly this table.
+:::
+
+## ❓ Check yourself
+
+**Q1.** In 5-fold cross-validation each row is used for testing
+
+- (a) never
+- (b) exactly once
+- (c) four times
+- (d) five times
+
+**Q2.** You want to choose between degree 2 and degree 3. You compare them on
+
+- (a) the training error
+- (b) the test set
+- (c) the validation folds inside the training data
+- (d) new data that you collect later
+
+**Q3.** After cross-validation you should
+
+- (a) use the best of the k models
+- (b) use the model from the last fold
+- (c) train a new model on all the training data
+- (d) average the predictions of random models
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** And in training four times, which is option (c).
+
+**A2: (c).** The training error always prefers the higher degree. The test set must stay unseen until the choice is made.
+
+**A3: (c).** The best fold may just have been the easiest one. Cross-validation evaluates the recipe. Then you cook with all the ingredients.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- One split is a lottery. Report the mean and spread of 5 or 10 folds.
+- Choose settings by cross-validation on the training data. Open the test set once.
+- Cross-validation estimates performance. It does not produce the final model.
+:::
+
+::: {.next-lesson}
+**Next:** is there a way to keep many features and still avoid overfitting? [2.2.8 Ridge, lasso and elastic net](08-ridge-lasso.qmd)
+:::

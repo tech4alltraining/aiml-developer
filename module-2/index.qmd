@@ -22,12 +22,12 @@ By the end of the module you can:
 
 ## The units
 
-**Units are released one at a time.** Unit 2.1 is open now, and the others follow as the course moves on.
+**Units are released one at a time.** Units 2.1 and 2.2 are open now, and the others follow as the course moves on.
 
 | Unit | Title | Theory (h) | Practical (h) | Question it answers | Status |
 |---|---|---|---|---|---|
 | [2.1](unit-2-1/index.qmd) | Introduction to Machine Learning | 3 | 0 | *What does it mean for a machine to learn?* | [Available]{.status .open} |
-| [2.2](unit-2-2/index.qmd) | Supervised Learning: Regression | 3 | 4 | *How do I predict a number?* | [Coming soon]{.status .soon} |
+| [2.2](unit-2-2/index.qmd) | Supervised Learning: Regression | 3 | 4 | *How do I predict a number?* | [Available]{.status .open} |
 | [2.3](unit-2-3/index.qmd) | Supervised Learning: Classification | 4 | 8 | *How do I predict a category?* | [Coming soon]{.status .soon} |
 | [2.4](unit-2-4/index.qmd) | Non-Parametric Techniques | 2 | 1 | *What if I do not want to assume a formula?* | [Coming soon]{.status .soon} |
 | [2.5](unit-2-5/index.qmd) | Model Evaluation | 2 | 4 | *How do I know the model is any good?* | [Coming soon]{.status .soon} |

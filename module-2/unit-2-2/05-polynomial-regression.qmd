@@ -1,0 +1,281 @@
+---
+title: "2.2.5 Polynomial regression"
+subtitle: "Curves from a linear model, and the price of too much flexibility"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Fit a curve with linear regression by adding powers of the features
+2. Explain why the model is still called linear
+3. Choose the degree using data the model has not seen
+4. Explain the curse of dimensionality with numbers
+:::
+
+## 1. When a line will not do
+
+**Polynomial regression fits a curve by giving a linear model extra features: $x^2$, $x^3$ and so on.**
+
+$$\hat y = b + w_1x + w_2x^2 + \cdots + w_dx^d$$
+
+The highest power, $d$, is the **degree**. Degree 1 is a line, degree 2 is a parabola with one bend, and each further degree allows one more bend.
+
+Let us make curved data from a known rule, $y = 0.5x^2 + x + 2$ plus noise, and see whether the model can recover it.
+
+```{python}
+import numpy as np
+
+np.random.seed(42)
+X = 6 * np.random.rand(100, 1) - 3                      # 100 values between -3 and 3
+y = (0.5 * X**2 + X + 2 + np.random.randn(100, 1)).ravel()
+print(X.shape, y.shape)
+```
+
+### The trick: make a new column
+
+`PolynomialFeatures` adds the powers as new columns. Look at one row before and after:
+
+```{python}
+from sklearn.preprocessing import PolynomialFeatures
+
+poly = PolynomialFeatures(degree=2, include_bias=False)
+X_poly = poly.fit_transform(X)
+print("before:", X[0].round(3))
+print("after :", X_poly[0].round(3), " <- x and x squared")
+```
+
+Then use ordinary linear regression on the wider table:
+
+```{python}
+from sklearn.linear_model import LinearRegression
+
+model = LinearRegression().fit(X_poly, y)
+print(f"y = {model.coef_[1]:.2f} x^2 + {model.coef_[0]:.2f} x + {model.intercept_:.2f}")
+```
+
+The true rule was $0.5x^2 + 1x + 2$. The model came close to all three numbers, using noisy data and no knowledge of the rule.
+
+```{python}
+#| label: fig-poly
+#| fig-cap: "A straight line misses the shape. Adding one column, x², lets the same algorithm follow it."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import matplotlib.pyplot as plt
+
+grid = np.linspace(-3, 3, 200).reshape(-1, 1)
+plt.scatter(X, y, s=18, color="#8FB4E8")
+plt.plot(
+    grid,
+    LinearRegression().fit(X, y).predict(grid),
+    color="#748394",
+    lw=2,
+    ls="--",
+    label="degree 1",
+)
+plt.plot(
+    grid, model.predict(poly.transform(grid)), color="#F28C28", lw=2.8, label="degree 2"
+)
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+plt.show()
+```
+
+### Why is this still a "linear" model?
+
+"Linear" refers to the **weights**, not to $x$. The prediction is still a sum of *weight × column*. The model does not know that one column happens to be the square of another. So everything from the last lessons still applies: least squares, gradient descent, RMSE and R².
+
+::: {.callout-tip title="🧠 Analogy: seeing the same thing from another angle"}
+**The everyday thing.** A coiled spring looks like a flat circle from above. Look from the side and you see its real shape. Nothing about the spring changed, only the view.
+
+**The mapping.** Adding $x^2$ is a new viewing direction. In the space with axes $x$ and $x^2$, the curved data lies on a **flat plane**, and flat surfaces are exactly what linear models fit.
+
+**Where it breaks down.** You can walk around a spring freely. Every extra "view" here costs one more weight to estimate, and that is what goes wrong next.
+:::
+
+## 2. With several features
+
+Given features $a$ and $b$, degree 2 creates $a, b, a^2, ab, b^2$. The product $ab$ is an **interaction**: it lets the effect of one feature depend on the other. Fertiliser helps a crop *more* when there is also water, and no sum of separate effects can say that.
+
+The number of columns grows very quickly:
+
+$$\text{columns} = \binom{p+d}{d} - 1$$
+
+```{python}
+from math import comb
+
+print("features   degree 2   degree 3   degree 4")
+for p in (2, 10, 30, 100):
+    print(f"{p:>8}   {comb(p+2, 2)-1:>8,}   {comb(p+3, 3)-1:>8,}   {comb(p+4, 4)-1:>8,}")
+```
+
+Thirty measurements at degree 3 give 5,455 columns. The breast cancer data has only 569 rows.
+
+## 3. Choosing the degree
+
+```{python}
+#| label: fig-degrees
+#| fig-cap: "The same data with four degrees. Degree 20 chases individual points and swings wildly at the edges."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+
+def curve(d):
+    return make_pipeline(
+        PolynomialFeatures(d, include_bias=False), StandardScaler(), LinearRegression()
+    )
+
+
+fig, axes = plt.subplots(1, 4, figsize=(9, 2.7), sharey=True)
+for ax, d in zip(axes, (1, 2, 5, 20)):
+    ax.scatter(X, y, s=8, color="#8FB4E8")
+    ax.plot(grid, curve(d).fit(X, y).predict(grid), color="#F28C28", lw=2)
+    ax.set_ylim(-1, 11)
+    ax.set_title(f"degree {d}")
+plt.tight_layout()
+plt.show()
+```
+
+Pictures help only with one feature. In general, let unseen data decide. Put 25 of the 100 points aside, train on the other 75, and measure the RMSE on both:
+
+```{python}
+from sklearn.metrics import root_mean_squared_error
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)
+
+for degree in (1, 2, 5, 10, 20):
+    m = make_pipeline(
+        PolynomialFeatures(degree, include_bias=False), StandardScaler(), LinearRegression()
+    )
+    m.fit(X_train, y_train)
+    seen = root_mean_squared_error(y_train, m.predict(X_train))
+    unseen = root_mean_squared_error(y_test, m.predict(X_test))
+    print(f"degree {degree:>2}: RMSE on training data {seen:.2f}   on unseen data {unseen:5.2f}")
+```
+
+Read the two columns downwards. On the training data, the error only falls. On unseen data it falls, reaches its lowest value at degree 2, which is the true degree, and then rises. **Every higher degree looks better on the training data and is worse in reality.**
+
+## 4. The curse of dimensionality
+
+**As the number of features grows, the amount of data needed to fill the space grows explosively.** Space becomes mostly empty, and a model has to guess in the gaps.
+
+::: {.worked}
+**Worked by hand.** Divide each feature's range into 10 intervals, and ask for one example in every cell.
+
+- 1 feature: 10 cells, 10 examples
+- 2 features: $10^2 = 100$
+- 3 features: $10^3 = 1{,}000$
+- 10 features: $10^{10} = 10$ billion, more than the number of people on Earth
+:::
+
+```{python}
+#| label: fig-curse
+#| fig-cap: "The same 40 points in one, two and three dimensions. The share of cells that contain a point falls from all of them to about 4%."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+r = np.random.default_rng(0)
+P = r.random((40, 3))
+fig = plt.figure(figsize=(8.8, 3))
+filled = [len({tuple(c) for c in (P[:, :k] * 10).astype(int)}) / 10**k for k in (1, 2, 3)]
+a = fig.add_subplot(131)
+a.scatter(P[:, 0], np.zeros(40), s=14)
+a.set_yticks([])
+a.set_xticks(np.arange(0, 1.1, 0.1), [])
+a.grid()
+b = fig.add_subplot(132)
+b.scatter(P[:, 0], P[:, 1], s=14)
+b.set_xticks(np.arange(0, 1.1, 0.1), [])
+b.set_yticks(np.arange(0, 1.1, 0.1), [])
+b.grid()
+c = fig.add_subplot(133, projection="3d")
+c.scatter(*P.T, s=14)
+c.set_xticklabels([])
+c.set_yticklabels([])
+c.set_zticklabels([])
+for ax, k, f in zip((a, b, c), (1, 2, 3), filled):
+    ax.set_title(f"{k} feature{'s' if k > 1 else ''}: {f:.0%} of cells filled", fontsize=10)
+plt.tight_layout()
+plt.show()
+```
+
+You will meet this again with [k-nearest neighbours](../unit-2-4/01-knn.qmd), where it does the most damage, and with [PCA](../unit-2-6/02-pca.qmd), which is one of the cures.
+
+::: {.callout-warning title="⚠️ Watch out: polynomials are dangerous outside the data"}
+Just beyond the last data point, a high-degree curve shoots off to very large values, because $x^{20}$ grows enormously. **The prediction is confident and absurd.** Never use a polynomial model to look beyond the range you trained on.
+:::
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. List every column that degree 2 creates from features $a$, $b$ and $c$. Check your count against the formula.
+2. Predict $y$ at $x = 5$ with degree 2 and with degree 15, using the data above. The true value is $0.5(25)+5+2 = 19.5$.
+3. You have 200 rows and 40 features. Would you use degree 3? Give a number in your answer.
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** $a, b, c, a^2, b^2, c^2, ab, ac, bc$: nine columns. $\binom{5}{2} - 1 = 9$. ✓
+
+**2.**
+
+```{python}
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+np.random.seed(42)
+X = 6 * np.random.rand(100, 1) - 3
+y = (0.5 * X**2 + X + 2 + np.random.randn(100, 1)).ravel()
+for d in (2, 15):
+    m = make_pipeline(PolynomialFeatures(d), StandardScaler(), LinearRegression()).fit(X, y)
+    print(f"degree {d:>2}: prediction at x = 5 is {m.predict([[5]])[0]:,.1f}")
+```
+
+**3.** No. It creates $\binom{43}{3}-1 = 12{,}340$ columns for 200 rows, about 62 unknowns for every example. Use the plain features, or add only the few squares and products that you have a reason for.
+:::
+
+## ❓ Check yourself
+
+**Q1.** Polynomial regression is a linear model because
+
+- (a) its graph is a straight line
+- (b) the prediction is linear in the weights
+- (c) it uses only one feature
+- (d) it has no intercept
+
+**Q2.** Raising the degree from 2 to 20 most likely
+
+- (a) lowers training error and raises error on new data
+- (b) raises both errors
+- (c) lowers both errors
+- (d) changes nothing
+
+**Q3.** The curse of dimensionality says that with more features
+
+- (a) training is always faster
+- (b) data becomes sparse, and far more examples are needed
+- (c) every feature becomes useful
+- (d) noise disappears
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** Each term is a weight times a column. The curve in option (a) is certainly not straight.
+
+**A2: (a).** The RMSE table in section 3 shows it: the training error keeps falling while the error on unseen data rises.
+
+**A3: (b).** The space grows exponentially while your data does not.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Add powers and products as new columns, then use ordinary linear regression.
+- Choose the degree on unseen data. The training error always prefers the highest degree.
+- Columns multiply quickly, and data thins out: the curse of dimensionality.
+:::
+
+::: {.next-lesson}
+**Next:** the error on unseen data fell, then rose. Why does this happen, and how do you recognise it in any model? [2.2.6 Generalisation, overfitting and underfitting](06-generalisation.qmd)
+:::

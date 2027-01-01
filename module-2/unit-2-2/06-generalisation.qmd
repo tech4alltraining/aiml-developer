@@ -1,0 +1,290 @@
+---
+title: "2.2.6 Generalisation, overfitting and underfitting"
+subtitle: "Training performance versus performance on new data · the bias–variance trade-off"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Say what it means for a model to generalise
+2. Diagnose overfitting and underfitting from two scores
+3. Explain model complexity and find the sweet spot on a graph
+4. Break prediction error into bias, variance and noise
+:::
+
+## 1. The goal is new data, not old data
+
+You have now met the same surprise twice. Columns of random numbers raised the training R² while the test R² collapsed. A polynomial of degree 20 beat degree 2 on the training data and lost on unseen data. **The model that fits the old data best is not the model that predicts best.** This lesson gives the problem its name, explains where it comes from, and shows how to diagnose it.
+
+**A model generalises if it works well on examples it has never seen.** Doing well on the training data is easy: a program that memorises every row scores 100%. It is also useless, because tomorrow's customer is not in the table.
+
+So every model has two scores:
+
+- **Training performance**: how well it fits the examples it learned from.
+- **Generalisation performance**: how well it does on new examples, estimated with the test set.
+
+Two things can go wrong.
+
+- **Overfitting**: the model follows the training data so closely that it learns its accidents as well as its pattern. Training score high, test score clearly lower.
+- **Underfitting**: the model is too simple to capture the pattern at all. Both scores are poor.
+
+::: {.callout-tip title="🧠 Analogy: three students"}
+**The everyday thing.** Student A memorises the answers to last year's paper. Student B reads only the chapter titles. Student C works to understand the method.
+
+**The mapping.** A **overfits**: perfect on last year's paper, lost on a new one. B **underfits**: weak on both. C **generalises**.
+
+**Where it breaks down.** Student A chose to memorise. A model has no intention. It overfits because it has more freedom than the data can pin down.
+:::
+
+## 2. Seeing it
+
+Here are 15 noisy points made from a gentle curve, and three polynomials: degree 1, 3 and 12. The dots are training data. The triangles are new data from the same source.
+
+```{python}
+#| label: fig-three-fits
+#| fig-cap: "The same training points, three models. Left: too stiff. Middle: about right. Right: passes near every training point and is wildly wrong between them."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(1)
+truth = lambda x: np.sin(1.5 * x)
+x = np.sort(rng.uniform(0, 4, 15))
+y = truth(x) + rng.normal(0, 0.2, 15)
+x_new = np.sort(rng.uniform(0.2, 3.8, 15))
+y_new = truth(x_new) + rng.normal(0, 0.2, 15)
+grid = np.linspace(x.min(), x.max(), 400)
+
+fig, axes = plt.subplots(1, 3, figsize=(8.6, 3.1), sharey=True)
+for ax, degree, name in zip(axes, (1, 3, 12), ("Underfitting", "Good fit", "Overfitting")):
+    curve = np.polynomial.Polynomial.fit(x, y, degree)
+    ax.scatter(x, y, s=24, label="training", zorder=3)
+    ax.scatter(x_new, y_new, s=24, marker="^", color="#F28C28", label="new", zorder=3)
+    ax.plot(grid, curve(grid), color="#001F46", lw=2)
+    tr = np.mean((y - curve(x)) ** 2)
+    te = np.mean((y_new - curve(x_new)) ** 2)
+    ax.set_title(name)
+    ax.set_ylim(-2, 2)
+    ax.set_xlabel(f"training error {tr:.3f}\nerror on new data {te:.3f}")
+axes[0].legend(loc="lower left", fontsize=9)
+plt.tight_layout()
+plt.show()
+```
+
+Read the two numbers under each panel. The right-hand model has the **smallest training error of the three and the largest error on new data**. If you had looked only at the training error, you would have chosen the worst model.
+
+## 3. Model complexity and the sweet spot
+
+**Complexity** (also called flexibility or capacity) is how many different shapes a model is able to take. A straight line has little. A polynomial of degree 20 has a lot. As complexity rises:
+
+- training error keeps falling, because more freedom always allows a closer fit;
+- error on new data falls at first, then rises again.
+
+```{python}
+#| label: fig-complexity
+#| fig-cap: "Error against model complexity, averaged over 200 random training sets. The best model is at the bottom of the orange curve, not at the end of the blue one."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+degrees = range(1, 10)
+train_err, test_err = [], []
+for d in degrees:
+    tr, te = [], []
+    for seed in range(200):
+        r = np.random.default_rng(seed)
+        a = np.linspace(0, 4, 18)
+        b = truth(a) + r.normal(0, 0.3, 18)
+        c = r.uniform(0.1, 3.9, 100)
+        e = truth(c) + r.normal(0, 0.3, 100)
+        m = np.polynomial.Polynomial.fit(a, b, d)
+        tr.append(np.mean((b - m(a)) ** 2))
+        te.append(np.mean((e - m(c)) ** 2))
+    train_err.append(np.mean(tr))
+    test_err.append(np.mean(te))
+best = int(np.argmin(test_err)) + 1
+
+fig, ax = plt.subplots(figsize=(7.4, 3.8))
+ax.plot(degrees, train_err, "o-", label="training error")
+ax.plot(degrees, test_err, "^-", label="error on new data")
+ax.axvline(best, ls="--", color="#2E9E6B")
+ax.text(best + 0.1, 0.44, "sweet spot", color="#1d6b48")
+ax.text(1.0, 0.03, "underfitting", color="#55657a")
+ax.text(8.0, 0.18, "overfitting", color="#55657a")
+ax.set_xlabel("model complexity (1 = straight line, higher = more bends)")
+ax.set_ylabel("mean squared error")
+ax.set_ylim(0, 0.6)
+ax.legend(loc="upper right")
+plt.show()
+```
+
+Every kind of model has a dial of this sort. For polynomials it is the degree. Later you will turn it under other names: `alpha`, `C`, the number of neighbours, the depth of a tree. **Whatever the name of the dial, the two curves look like this.**
+
+### How to diagnose your own model
+
+| Training score | Test score | Diagnosis | What to try |
+|---|---|---|---|
+| Low | Low, similar | **Underfitting** | A more flexible model, better features, less regularisation |
+| High | Clearly lower | **Overfitting** | More data, a simpler model, more regularisation, fewer features |
+| High | High, similar | Good fit | Stop tuning and move on |
+| Low | Higher than training | Unusual | Suspect a lucky split or a bug, and check with [cross-validation](07-cross-validation.qmd) |
+
+**Regularisation** means deliberately holding a model back so that it stays simple. You will use it in [lesson 2.2.8](08-ridge-lasso.qmd).
+
+## 4. The bias–variance trade-off
+
+Why does the orange curve turn upwards? Imagine training the same kind of model many times, each time on a fresh random sample of data. Two things can go wrong with the collection of models you get.
+
+- **Bias** is a consistent miss: on average the models aim at the wrong place, because the model type is too stiff to hit the truth.
+- **Variance** is scatter: each training set gives a very different model, because the model type reacts to every accident in the data.
+
+```{python}
+#| label: fig-dartboard
+#| fig-cap: "Each dot is one model trained on a different sample. The centre is the truth."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+r = np.random.default_rng(5)
+fig, axes = plt.subplots(1, 3, figsize=(8.4, 3))
+cases = [
+    ("High bias, low variance\n(underfitting)", (1.5, 1.3), 0.25),
+    ("Low bias, low variance\n(what we want)", (0, 0), 0.25),
+    ("Low bias, high variance\n(overfitting)", (0, 0), 1.15),
+]
+for ax, (title, centre, spread) in zip(axes, cases):
+    for radius, colour in ((3, "#E8F0FB"), (2, "#BFD5F3"), (1, "#8FB4E8")):
+        ax.add_patch(plt.Circle((0, 0), radius, color=colour))
+    pts = r.normal(centre, spread, (18, 2))
+    ax.scatter(*pts.T, s=28, color="#F28C28", edgecolor="#001F46", lw=0.6, zorder=3)
+    ax.set_title(title, fontsize=10.5)
+    ax.set_xlim(-3.2, 3.2)
+    ax.set_ylim(-3.2, 3.2)
+    ax.set_aspect("equal")
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+```
+
+For squared error these pieces add up exactly. Let the truth be $y = f(x) + \varepsilon$, where $\varepsilon$ ("epsilon") is random noise with variance $\sigma^2$. Then the expected error at a point $x$ is
+
+$$
+\mathbb{E}\big[(y - \hat f(x))^2\big] =
+\underbrace{\big(\mathbb{E}[\hat f(x)] - f(x)\big)^2}_{\text{bias}^2} +
+\underbrace{\mathbb{E}\big[(\hat f(x) - \mathbb{E}[\hat f(x)])^2\big]}_{\text{variance}} +
+\underbrace{\sigma^2}_{\text{noise}}
+$$
+
+Read $\mathbb{E}[\cdot]$ as "the average over many training sets". In words:
+
+- **Bias²**: how far the *average* model is from the truth, squared.
+- **Variance**: how much individual models move around that average.
+- **Noise**: randomness in the data itself. No model can remove it.
+
+::: {.worked}
+**Worked by hand.** The true value at some point is 10. Four models trained on four samples predict 7, 9, 8 and 8.
+
+- Average prediction: $(7+9+8+8)/4 = 8$. Bias $= 8 - 10 = -2$, so bias² $= 4$.
+- Variance: $\big((-1)^2 + 1^2 + 0^2 + 0^2\big)/4 = 0.5$.
+- Average squared distance from the truth: $(9 + 1 + 4 + 4)/4 = 4.5$, which is $4 + 0.5$. ✓
+
+**Bias is eight times the variance here**, so more data of the same kind will hardly help. This model needs more flexibility.
+:::
+
+It is called a **trade-off** because the usual way to lower one raises the other. More flexibility lowers bias and raises variance.
+
+Let us measure it. We train a stiff model and a flexible one on 500 different samples, and look at their predictions at a single point.
+
+```{python}
+import numpy as np
+
+def bias_variance(degree, x0=1.0, runs=500, noise=0.3):
+    predictions = []
+    for seed in range(runs):
+        rng = np.random.default_rng(seed)
+        x = np.linspace(0, 4, 18)
+        y = np.sin(1.5 * x) + rng.normal(0, noise, 18)     # a fresh training set
+        model = np.polynomial.Polynomial.fit(x, y, degree)
+        predictions.append(model(x0))
+    predictions = np.array(predictions)
+    bias2 = (predictions.mean() - np.sin(1.5 * x0)) ** 2
+    return bias2, predictions.var()
+
+for d in (1, 3, 9):
+    b2, var = bias_variance(d)
+    print(f"degree {d}: bias^2 = {b2:.4f}   variance = {var:.4f}   sum = {b2 + var:.4f}")
+```
+
+Bias falls sharply as flexibility rises, and variance climbs. The middle model has the smallest sum.
+
+::: {.callout-warning title="⚠️ Watch out: the smallest training error is not the best model"}
+Choosing by training error always selects the most flexible model available, which is the one most likely to be memorising. **Nothing warns you.** Always choose by performance on data the model did not see.
+:::
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. Diagnose each model: (a) train 0.99, test 0.71; (b) train 0.62, test 0.60; (c) train 0.91, test 0.90.
+2. The truth is 20. Five models predict 18, 22, 20, 25 and 15. Compute the bias², the variance and the average squared error, and check that they add up.
+3. In the code above, change the noise to `0.6`. Which of bias² and variance changes for degree 9? Why?
+4. Your model overfits and you can collect more data or switch to a more complex model. Which helps?
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** (a) Overfitting: a gap of 0.28. (b) Underfitting: both low. (c) Good fit.
+
+**2.** The mean is 20, so bias² is 0. The variance is $(4+4+0+25+25)/5 = 11.6$. The average squared error is also 11.6. ✓
+
+**3.** Only the variance rises. Noise changes from sample to sample, and a flexible model follows it. Bias depends on the *average* prediction, where the noise cancels.
+
+```{python}
+import numpy as np
+for noise in (0.3, 0.6):
+    p = []
+    for seed in range(500):
+        x = np.linspace(0, 4, 18)
+        y = np.sin(1.5 * x) + np.random.default_rng(seed).normal(0, noise, 18)
+        p.append(np.polynomial.Polynomial.fit(x, y, 9)(1.0))
+    print(f"noise {noise}: bias^2 {(np.mean(p) - np.sin(1.5))**2:.4f}  variance {np.var(p):.4f}")
+```
+
+**4.** More data. With more points there is less room to follow accidents. A more complex model would make the overfitting worse.
+:::
+
+## ❓ Check yourself
+
+**Q1.** Training accuracy is 100% and test accuracy is 74%. The model is
+
+- (a) underfitting
+- (b) overfitting
+- (c) well fitted
+- (d) impossible
+
+**Q2.** As model complexity increases, the *training* error usually
+
+- (a) falls
+- (b) rises
+- (c) falls, then rises
+- (d) stays constant
+
+**Q3.** Which part of the error can no model remove?
+
+- (a) bias
+- (b) variance
+- (c) noise
+- (d) all of them can be removed
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** The large gap is the signature of overfitting. Underfitting would show a poor training score too.
+
+**A2: (a).** More freedom always fits the training points at least as well. Option (c) describes the error on *new* data.
+
+**A3: (c).** Noise is randomness in the data itself. Bias and variance both depend on the model you choose.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Judge a model on data it has not seen.
+- High training score with a low test score is overfitting; both low is underfitting.
+- Error = bias² + variance + noise. Flexibility trades bias for variance.
+:::
+
+::: {.next-lesson}
+**Next:** to find the sweet spot you need a score that you can trust. One split is not enough. [2.2.7 Cross-validation](07-cross-validation.qmd)
+:::

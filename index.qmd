@@ -28,7 +28,7 @@ Python Programming with Scientific and Mathematical Applications (53 hours)
 ### Module 2
 Core Concepts in Machine Learning (42 hours)
 
-[Unit 2.1 available]{.status .open} [Open Module 2](module-2/index.qmd)
+[Units 2.1 and 2.2 available]{.status .open} [Open Module 2](module-2/index.qmd)
 :::
 ::: {.card-item}
 ### Module 3

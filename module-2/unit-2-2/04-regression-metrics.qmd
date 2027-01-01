@@ -1,0 +1,270 @@
+---
+title: "2.2.4 Measuring a regression model"
+subtitle: "MAE, MSE, RMSE and R², computed by hand and read in plain language"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Compute the four standard metrics (MAE, MSE, RMSE and R²) by hand
+2. State what each one says in the units of the problem
+3. Explain R² as "how much better than guessing the average"
+4. Pick a suitable metric, and spot a misleading one
+:::
+
+## 1. A model to judge
+
+Back to the [cycle shop](02-linear-regression.qmd). $x$ is the temperature of a day in °F, and $y$ is the number of cycles sold. Six days were used for training, which gave the line by eye, $\hat y = 35 + 1.5x$. The other five days were kept aside for **validation**, meaning to check the model.
+
+| Temperature $x$ | Cycles sold $y$ | Predicted $\hat y = 35+1.5x$ | Residual $e=y-\hat y$ |
+|---|---|---|---|
+| 54 | 114 | 116 | −2 |
+| 62 | 129 | 128 | +1 |
+| 68 | 130 | 137 | −7 |
+| 74 | 152 | 146 | +6 |
+| 80 | 154 | 155 | −1 |
+
+```{python}
+#| label: fig-validation
+#| fig-cap: "The model was built from the blue days. The orange triangles are the days kept aside, and the vertical lines are its errors on them."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import numpy as np
+import matplotlib.pyplot as plt
+
+x_tr = np.array([56, 61, 67, 72, 76, 82])
+y_tr = np.array([115, 126, 137, 140, 152, 156])
+x_va = np.array([54, 62, 68, 74, 80])
+y_va = np.array([114, 129, 130, 152, 154])
+line = lambda x: 35 + 1.5 * x
+g = np.array([52, 84])
+plt.plot(g, line(g), color="#001F46", lw=2, label="$\\hat y = 35 + 1.5x$")
+plt.vlines(x_va, y_va, line(x_va), color="#F28C28", lw=2)
+plt.scatter(x_tr, y_tr, label="training")
+plt.scatter(x_va, y_va, marker="^", s=55, label="validation", zorder=3)
+plt.xlabel("temperature $x$ (°F)")
+plt.ylabel("cycles sold $y$")
+plt.legend()
+plt.show()
+```
+
+## 2. The four metrics
+
+A **metric** is a number that tells people how good a model is. Two of the four, MAE and MSE, you know already as losses. The formula is the same and the job is different: **a loss guides the computer while it learns, a metric informs you afterwards.**
+
+::: {.callout-tip title="🧠 Analogy: judging a weather forecaster"}
+**The everyday thing.** You compare a week of forecasts with the real temperatures. You could ask how far off they were on average, whether there were any terrible misses, or whether they beat a lazy colleague who says "28 degrees" every single day.
+
+**The mapping.** The three questions are **MAE**, **RMSE** and **R²**. The lazy colleague is the model that always predicts the average.
+
+**Where it breaks down.** You forgive a forecaster on a stormy day. A metric knows nothing of circumstances.
+:::
+
+### MAE: the average miss
+
+The **mean absolute error (MAE)** ignores the signs of the residuals and averages their sizes.
+
+$$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n}\lvert y_i-\hat y_i\rvert = \frac{2+1+7+6+1}{5} = 3.4$$
+
+**In words: "on average the model is off by 3.4 cycles."** It is the easiest metric to explain to anyone.
+
+### MSE: the average squared miss
+
+The **mean squared error (MSE)** squares each residual before averaging.
+
+$$\text{MSE} = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2 = \frac{4+1+49+36+1}{5} = 18.2$$
+
+Large misses dominate: the residuals 7 and 6 supply 85 of the 91. The unit is *squared*, so 18.2 "squared cycles" are hard to picture.
+
+### RMSE: back to normal units
+
+The **root mean squared error (RMSE)** is the square root of the MSE.
+
+$$\text{RMSE} = \sqrt{\text{MSE}} = \sqrt{18.2} = 4.27$$
+
+It counts in cycles again, like $y$, but still weights large errors more. **RMSE is never smaller than MAE.** The further apart they are, the more the total error comes from a few large misses.
+
+### R²: how much better than guessing the average?
+
+Suppose you had no model. The best single guess for every day is the average, $\bar y = 135.8$ cycles. **R²**, the **coefficient of determination**, compares your model with that simple guess.
+
+$$R^2 = 1-\frac{\text{RSS}}{\text{TSS}}
+\qquad
+\text{RSS}=\sum_i (y_i-\hat y_i)^2
+\qquad
+\text{TSS}=\sum_i (y_i-\bar y)^2$$
+
+- **RSS**, the residual sum of squares, is the error left over with the model: 91.
+- **TSS**, the total sum of squares, is the error from always guessing the average: 1148.8.
+
+$$R^2 = 1 - \frac{91}{1148.8} = 0.921$$
+
+**In words: "the model removes 92% of the squared error you would make by always guessing the average."**
+
+::: {.worked}
+**Worked by hand: the TSS step by step.** The average is $(114+129+130+152+154)/5 = 135.8$.
+
+| $y$ | $y-\bar y$ | $(y-\bar y)^2$ |
+|---|---|---|
+| 114 | −21.8 | 475.24 |
+| 129 | −6.8 | 46.24 |
+| 130 | −5.8 | 33.64 |
+| 152 | 16.2 | 262.44 |
+| 154 | 18.2 | 331.24 |
+| | **TSS** | **1148.80** |
+
+The RSS is the sum of the squared residuals from the table at the top: $4+1+49+36+1 = 91$.
+:::
+
+```{python}
+#| label: fig-r2
+#| fig-cap: "R² compares two areas. Left: squared errors when always guessing the average. Right: squared errors that remain with the model."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+from matplotlib.patches import Rectangle
+
+fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.9), sharey=True)
+for a, pred, title in (
+    (ax[0], np.full(5, y_va.mean()), "Guess the average: TSS = 1148.8"),
+    (ax[1], line(x_va), "Use the model: RSS = 91.0"),
+):
+    for x, y, p in zip(x_va, y_va, pred):
+        a.add_patch(
+            Rectangle((x, min(y, p)), abs(y - p), abs(y - p), color="#F28C28", alpha=0.4)
+        )
+    a.scatter(x_va, y_va, marker="^", s=50, color="#F28C28", edgecolor="#001F46", zorder=3)
+    a.set_title(title)
+    a.set_xlim(50, 102)
+    a.set_ylim(108, 160)
+    a.set_aspect("equal")
+    a.set_xlabel("temperature (°F)")
+ax[0].axhline(y_va.mean(), color="#001F46", lw=2)
+ax[1].plot(g, line(g), color="#001F46", lw=2)
+plt.tight_layout()
+plt.show()
+```
+
+| R² | Meaning |
+|---|---|
+| **1** | Perfect predictions |
+| **0** | No better than always guessing the average |
+| **Negative** | Worse than guessing the average |
+
+## 3. In code
+
+```{python}
+import numpy as np
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+y_true = np.array([114, 129, 130, 152, 154])
+y_pred = np.array([116, 128, 137, 146, 155])
+
+mae = mean_absolute_error(y_true, y_pred)
+mse = mean_squared_error(y_true, y_pred)
+print(f"MAE  = {mae:.2f}")
+print(f"MSE  = {mse:.2f}")
+print(f"RMSE = {np.sqrt(mse):.2f}")
+print(f"R2   = {r2_score(y_true, y_pred):.3f}")
+```
+
+The `score` method of every scikit-learn regressor returns R².
+
+## 4. Which one should you report?
+
+| If you want to | Use | Because |
+|---|---|---|
+| Explain the error to a non-specialist | **MAE** | "Off by 3.4 cycles on average" needs no explanation |
+| Punish large errors, in the original units | **RMSE** | Squaring raises the price of large misses |
+| Train or compare models internally | **MSE** | Smooth and easy to optimise |
+| Say how much of the variation is explained | **R²** | It has no units, so it reads the same on any problem |
+
+Report at least two: one in real units and R².
+
+::: {.callout-warning title="⚠️ Watch out: a high R² can still be useless, and a low one useful"}
+R² = 0.95 on house prices may still mean a typical error of ₹8 lakh. R² = 0.3 for something as noisy as human behaviour may be the best anyone has done. **Read R² together with an error in real units.** And measure it on *test* data: R² on the training data never falls when you add a feature, even a column of random numbers.
+:::
+
+Here is that last claim, tested. We add pure noise columns to the diabetes data:
+
+```{python}
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+X, y = load_diabetes(return_X_y=True)
+noise = np.random.default_rng(0).normal(size=(len(X), 150))      # meaningless columns
+
+for k in (0, 50, 100, 150):
+    Xk = np.hstack([X, noise[:, :k]])
+    X_train, X_test, y_train, y_test = train_test_split(Xk, y, random_state=0)
+    m = LinearRegression().fit(X_train, y_train)
+    print(f"{k:>3} noise columns: train R2 = {m.score(X_train, y_train):.2f}"
+          f"   test R2 = {m.score(X_test, y_test):6.2f}")
+```
+
+Training R² climbs steadily on nonsense, while test R² collapses. The model has learned accidents of the training rows. Keep this table in mind: [lesson 2.2.6](06-generalisation.qmd) gives the problem its name, and [lesson 2.2.8](08-ridge-lasso.qmd) gives a remedy.
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. True values 3, 5, 8, 10. Predictions 2, 6, 7, 11. Compute all four metrics by hand.
+2. Two models have the same MAE of 4. Model A has RMSE 4.1 and model B has RMSE 9.5. What do you know about their errors?
+3. Compute R² for a model that predicts 100 for every row of `y_true = [114, 129, 130, 152, 154]`. Explain the sign.
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** All residuals are $\pm1$, so MAE = 1, MSE = 1 and RMSE = 1. The mean is 6.5, and TSS $= 12.25 + 2.25 + 2.25 + 12.25 = 29$. $R^2 = 1 - 4/29 = 0.862$.
+
+**2.** A's errors are all about the same size. B makes mostly small errors and a few very large ones.
+
+**3.**
+
+```{python}
+from sklearn.metrics import r2_score
+y_true = [114, 129, 130, 152, 154]
+print(round(r2_score(y_true, [100] * 5), 2))
+```
+
+It is negative because 100 is a worse constant guess than the average, 135.8.
+:::
+
+## ❓ Check yourself
+
+**Q1.** RMSE is preferred to MSE for reporting because it
+
+- (a) is always smaller
+- (b) has the same units as the target
+- (c) ignores outliers
+- (d) lies between 0 and 1
+
+**Q2.** A model has R² = 0 on test data. It is
+
+- (a) perfect
+- (b) exactly as good as always predicting the average
+- (c) always wrong
+- (d) impossible to compute
+
+**Q3.** You add a useless feature. On the *training* data, R² will
+
+- (a) fall sharply
+- (b) stay the same or rise slightly
+- (c) become negative
+- (d) become exactly 1
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** Option (a) is not even true: when MSE is below 1, RMSE is larger than MSE.
+
+**A2: (b).** RSS equals TSS. It is a poor model, but not "always wrong".
+
+**A3: (b).** Extra freedom can only help the fit on training data. That is why training R² cannot be trusted.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- MAE is the average miss. RMSE is similar but punishes large misses. Both are in the units of $y$.
+- $R^2 = 1 - \text{RSS}/\text{TSS}$: the share of the "guess the average" error that the model removes.
+- Always compute metrics on unseen data.
+:::
+
+::: {.next-lesson}
+**Next:** how can a *linear* model draw a curve? [2.2.5 Polynomial regression](05-polynomial-regression.qmd)
+:::

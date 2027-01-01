@@ -1,0 +1,348 @@
+---
+title: "2.2.8 Ridge, lasso and elastic net"
+subtitle: "Regularisation: keeping the weights small so that the model stays calm"
+---
+
+{{< include /includes/_setup.qmd >}}
+
+::: {.callout-note title="What you will learn"}
+1. Explain regularisation as a penalty on large weights
+2. Write the ridge and lasso objectives, and say what each term does
+3. Explain with a picture why lasso sets weights to exactly zero
+4. Tune `alpha`, and choose between ridge, lasso and elastic net
+:::
+
+## 1. The problem: too many features
+
+You have seen least squares overfit in three ways: with columns of random numbers, with a polynomial of degree 20, and with 65 features in the last practice. With many features, least squares finds clever combinations that match accidents in the training data. The sign of it is **large weights** that nearly cancel one another.
+
+**Regularisation adds a cost for large weights, so the model uses a feature only if it earns its place.**
+
+::: {.callout-tip title="🧠 Analogy: packing for a flight"}
+**The everyday thing.** With no baggage limit you take everything. With a charge for every kilogram, you pack what is truly useful.
+
+**The mapping.** Items are **features**, their weight is the **size of the coefficient**, and the charge per kilogram is **alpha**.
+
+**Where it breaks down.** An airline fixes the charge. Here *you* choose it, and a charge that is too high leaves you with an empty suitcase: a model that ignores the data.
+:::
+
+## 2. Ridge regression: the L2 penalty
+
+Ridge makes predictions with the same formula as linear regression. Only the thing it minimises changes:
+
+$$
+L_{\text{ridge}}(\mathbf{w}, b) = \underbrace{\sum_{i=1}^{n}(y_i - \mathbf{w}\cdot\mathbf{x}_i - b)^2}_{\text{fit the data}} \;+\; \underbrace{\alpha\sum_{j=1}^{p} w_j^2}_{\text{keep the weights small}}
+$$
+
+- The second term is called **L2 regularisation**, because $\sqrt{\sum w_j^2}$ is the L2 norm (the ordinary length) of the weight vector.
+- **$\alpha$ ("alpha") sets the balance.** $\alpha=0$ gives ordinary least squares. As $\alpha$ grows, all the weights shrink towards zero, and the model flattens towards predicting the average.
+- The intercept $b$ is not penalised. It only sets the level.
+
+::: {.worked}
+**Worked by hand: one feature, no intercept**
+
+Data $(1, 2), (2, 4), (3, 6)$. Minimise $\sum(y_i - w x_i)^2 + \alpha w^2$. Setting the derivative to zero gives
+
+$$w = \frac{\sum x_i y_i}{\sum x_i^2 + \alpha} = \frac{28}{14+\alpha}$$
+
+| $\alpha$ | 0 | 1 | 14 | 100 |
+|---|---|---|---|---|
+| $w$ | 2.00 | 1.87 | 1.00 | 0.25 |
+
+**Alpha sits in the denominator, so the weight shrinks smoothly and never quite reaches zero.**
+:::
+
+For many features the same thing happens in matrix form: $\mathbf{w} = (X^\top X + \alpha I)^{-1}X^\top\mathbf{y}$, where $I$ is the identity matrix.
+
+### Ridge calms a wild curve
+
+Here is the curved data again, with degree 20. The only thing that changes from panel to panel is alpha:
+
+```{python}
+#| label: fig-ridge-curve
+#| fig-cap: "Degree 20 with three penalties. Without a penalty the curve chases single points. With alpha = 1 the same 20 columns give a calm curve. With alpha = 1000 the curve is flat over most of the range and misses the data."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+np.random.seed(42)
+x_curve = 6 * np.random.rand(100, 1) - 3
+y_curve = (0.5 * x_curve**2 + x_curve + 2 + np.random.randn(100, 1)).ravel()
+grid = np.linspace(x_curve.min(), x_curve.max(), 400).reshape(-1, 1)
+five = KFold(5, shuffle=True, random_state=0)
+
+fig, axes = plt.subplots(1, 3, figsize=(9, 3.1), sharey=True)
+for ax, model, name in zip(
+    axes,
+    (LinearRegression(), Ridge(alpha=1), Ridge(alpha=1000)),
+    ("no penalty", "alpha = 1", "alpha = 1000"),
+):
+    m = make_pipeline(PolynomialFeatures(20, include_bias=False), StandardScaler(), model)
+    unseen = -cross_val_score(
+        m, x_curve, y_curve, cv=five, scoring="neg_root_mean_squared_error"
+    ).mean()
+    ax.scatter(x_curve, y_curve, s=8, color="#8FB4E8")
+    ax.plot(grid, m.fit(x_curve, y_curve).predict(grid), color="#F28C28", lw=2)
+    ax.set_ylim(-1, 11)
+    ax.set_title(name)
+    ax.set_xlabel(f"RMSE in cross-validation: {unseen:.2f}")
+plt.tight_layout()
+plt.show()
+```
+
+**The features are the same, and so is the data. Only the freedom to use large weights is gone.**
+
+## 3. Lasso regression: the L1 penalty
+
+**Lasso** (Least Absolute Shrinkage and Selection Operator) changes one thing: it adds up absolute values instead of squares.
+
+$$
+L_{\text{lasso}}(\mathbf{w}, b) = \frac{1}{2n}\sum_{i=1}^{n}(y_i - \mathbf{w}\cdot\mathbf{x}_i - b)^2 \;+\; \alpha\sum_{j=1}^{p} \lvert w_j\rvert
+$$
+
+This is **L1 regularisation**. The small change has a large effect: **lasso sets some weights to exactly zero**. Those features are dropped from the model, so lasso does automatic **feature selection**.
+
+(The factor $\frac{1}{2n}$ is scikit-learn's convention for lasso. It means an alpha for ridge and an alpha for lasso are not on the same scale and cannot be compared.)
+
+### Why exactly zero? The picture
+
+Think of the penalty as a fence around the origin: the weights must stay inside. The fit pulls them towards the least-squares solution, which lies outside. The answer is the first place where the error contours touch the fence.
+
+```{python}
+#| label: fig-geometry
+#| fig-cap: "The ellipses join weights with equal error, and the dot is the least-squares solution. The circle is touched at a general point. The diamond is usually touched at a corner, where one weight is exactly zero."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import minimize
+
+centre = np.array([1.1, 2.3])
+H = np.array([[1.0, 0.35], [0.35, 0.9]])
+err = lambda w: (w - centre) @ H @ (w - centre)
+g1, g2 = np.meshgrid(np.linspace(-1.7, 3, 300), np.linspace(-1.5, 3.6, 300))
+Z = (
+    H[0, 0] * (g1 - centre[0]) ** 2
+    + 2 * H[0, 1] * (g1 - centre[0]) * (g2 - centre[1])
+    + H[1, 1] * (g2 - centre[1]) ** 2
+)
+t = np.linspace(0, 2 * np.pi, 2000)
+circle = np.column_stack([np.cos(t), np.sin(t)])
+s = np.linspace(-1, 1, 1001)
+diamond = np.vstack([np.column_stack([s, 1 - abs(s)]), np.column_stack([s, abs(s) - 1])])
+fig, axes = plt.subplots(1, 2, figsize=(8.6, 4.2))
+for ax, shape, name in (
+    (axes[0], circle, "Ridge: a circle"),
+    (axes[1], diamond, "Lasso: a diamond"),
+):
+    values = np.array([err(w) for w in shape])
+    touch = shape[values.argmin()]
+    ax.contour(g1, g2, Z, levels=sorted([0.15, 0.6, values.min(), 4.2]), colors="#8FB4E8")
+    if shape is circle:
+        ax.fill(*circle.T, color="#2E9E6B", alpha=0.3)
+    else:
+        ax.fill([1, 0, -1, 0], [0, 1, 0, -1], color="#2E9E6B", alpha=0.3)
+    ax.scatter(*centre, color="#001F46", zorder=3)
+    ax.text(1.2, 2.35, "least squares")
+    ax.scatter(*touch, color="#F28C28", s=80, zorder=4, edgecolor="#001F46")
+    ax.annotate(
+        f"$w_1$={abs(touch[0]):.2f}, $w_2$={touch[1]:.2f}",
+        touch,
+        xytext=(-1.6, 1.9),
+        arrowprops=dict(arrowstyle="-", color="#55657a"),
+    )
+    ax.axhline(0, color="#55657a", lw=0.8)
+    ax.axvline(0, color="#55657a", lw=0.8)
+    ax.set_aspect("equal")
+    ax.set_title(name)
+    ax.set_xlabel("$w_1$")
+    ax.set_ylabel("$w_2$")
+plt.tight_layout()
+plt.show()
+```
+
+- The **circle** is smooth. The contours can touch it anywhere, and landing exactly on an axis would be a coincidence.
+- The **diamond** has corners *on the axes*. The contours tend to reach a corner first, and at a corner one weight is zero.
+
+There is an algebraic way to see it too. The slope of $w^2$ is $2w$, which fades to nothing as $w$ approaches zero, so the push weakens and never finishes the job. The slope of $\lvert w\rvert$ is always $\pm1$, so **the push towards zero is as strong at 0.001 as at 100**.
+
+## 4. On real data
+
+We take the 10 diabetes features and add every square and every product of two features, such as bmi × blood pressure. Such products are called **interactions**, and creating features from existing ones is **feature engineering**. Ten features become 65.
+
+```{python}
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression, Ridge, Lasso, ElasticNet
+from sklearn.model_selection import KFold, cross_val_score, train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+X, y = load_diabetes(return_X_y=True, scaled=False)
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)
+
+def expanded(model):
+    """scale, add squares and products, scale again, then fit the model"""
+    return make_pipeline(StandardScaler(), PolynomialFeatures(2, include_bias=False),
+                         StandardScaler(), model)
+
+folds = KFold(10, shuffle=True, random_state=0)
+
+def report(name, model):
+    unseen = cross_val_score(model, X_train, y_train, cv=folds).mean()     # training rows only
+    model.fit(X_train, y_train)
+    used = (abs(model[-1].coef_) > 1e-10).sum()
+    print(f"{name:<28} train {model.score(X_train, y_train):.2f}   "
+          f"validation {unseen:.2f}   features used {used}")
+
+report("10 features, no penalty", make_pipeline(StandardScaler(), LinearRegression()))
+report("65 features, no penalty", expanded(LinearRegression()))
+```
+
+Adding 55 features raised the training R² and pulled the cross-validated R² down from 0.48 to 0.29. That is overfitting. Now add the penalties:
+
+```{python}
+for a in (1, 10, 100, 1000):
+    report(f"ridge  alpha={a}", expanded(Ridge(alpha=a)))
+print()
+for a in (0.1, 1, 3, 10):
+    report(f"lasso  alpha={a}", expanded(Lasso(alpha=a, max_iter=100_000)))
+```
+
+Read down each block. As alpha grows, the training score falls all the way, while the validation score rises, peaks, then falls. **Too little penalty overfits, and too much underfits.** It is the curve of [lesson 2.2.6](06-generalisation.qmd) again, with alpha on the axis. Lasso reaches its best score using only a fraction of the 65 features.
+
+```{python}
+#| label: fig-paths
+#| fig-cap: "Weights against alpha. Ridge (left) squeezes all the weights smoothly. Lasso (right) drives them to exactly zero one after another."
+#| code-fold: true
+#| code-summary: "Show the plotting code"
+Xs = StandardScaler().fit_transform(X_train)
+fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.4), sharey=True)
+ra, la = np.logspace(0, 5, 40), np.logspace(-1.5, 1.7, 40)
+ax[0].semilogx(ra, [Ridge(alpha=a).fit(Xs, y_train).coef_ for a in ra])
+ax[0].set_title("Ridge")
+ax[1].semilogx(la, [Lasso(alpha=a, max_iter=50_000).fit(Xs, y_train).coef_ for a in la])
+ax[1].set_title("Lasso")
+for a in ax:
+    a.axhline(0, color="#001F46", lw=1)
+    a.set_xlabel("alpha (more penalty →)")
+ax[0].set_ylabel("weight")
+plt.tight_layout()
+plt.show()
+```
+
+### Open the test set once
+
+Cross-validation has chosen: `alpha=100` for ridge and `alpha=3` for lasso. Only now do we look at the test set.
+
+```{python}
+for name, m in [("10 features, no penalty", make_pipeline(StandardScaler(), LinearRegression())),
+                ("65 features, no penalty", expanded(LinearRegression())),
+                ("65 features, ridge 100", expanded(Ridge(alpha=100))),
+                ("65 features, lasso 3", expanded(Lasso(alpha=3, max_iter=100_000)))]:
+    print(f"{name:<26} test R2 = {m.fit(X_train, y_train).score(X_test, y_test):.2f}")
+```
+
+**Regularisation repairs most of the damage done by the extra features. It does not turn them into gold**: the penalised models climb from 0.21 to about 0.4, but the plain model with 10 features still does slightly better on this test set. Regularisation controls variance. It cannot create information that the features do not contain.
+
+`RidgeCV` and `LassoCV` from `sklearn.linear_model` do the whole search for alpha in one call.
+
+## 5. Elastic net: both penalties
+
+$$\text{penalty} = \alpha\left(\rho\sum_j\lvert w_j\rvert + \frac{1-\rho}{2}\sum_j w_j^2\right)$$
+
+$\rho$ ("rho", called `l1_ratio` in the code) slides between lasso ($\rho = 1$) and ridge ($\rho = 0$). It is useful when features come in related groups: lasso tends to keep one of the group and drop the others almost at random, while elastic net keeps them together.
+
+```{python}
+report(
+    "elastic net 0.5, l1_ratio 0.5",
+    expanded(ElasticNet(alpha=0.5, l1_ratio=0.5, max_iter=100_000)),
+)
+```
+
+### Choosing
+
+| | Ridge | Lasso | Elastic net |
+|---|---|---|---|
+| **Penalty** | Squares (L2) | Absolute values (L1) | Both |
+| **Effect on weights** | All shrink, none vanish | Some become exactly 0 | Some become 0, groups stay together |
+| **Choose when** | Most features matter a little. **Good first choice** | Only a few features matter, or you must explain the model | Many related features |
+| **Settings to tune** | `alpha` | `alpha` | `alpha`, `l1_ratio` |
+
+::: {.callout-warning title="⚠️ Watch out: always scale before you penalise"}
+The penalty treats all weights alike, but a weight depends on units. Record height in metres instead of centimetres, and its weight becomes 100 times larger and is penalised 10,000 times more in ridge. **There is no error message; the model quietly ignores that feature.** Standardise first, inside a pipeline.
+:::
+
+## ✏️ Practice
+
+::: {.callout-note title="Tasks"}
+1. Using $w = 28/(14+\alpha)$ from the worked example, which alpha gives $w = 0.5$?
+2. A model has weights $(3, -4)$. Compute the L1 and the L2 penalty for $\alpha = 2$.
+3. Print the names of the original features that `Lasso(alpha=5)` keeps on the 10 scaled diabetes features.
+4. Your ridge model has a training R² of 0.41 and a cross-validated R² of 0.40. Should you raise or lower alpha?
+:::
+
+::: {.callout-tip collapse="true" title="Solutions"}
+**1.** $14 + \alpha = 56$, so $\alpha = 42$.
+
+**2.** L1: $2\times(3+4) = 14$. L2: $2\times(9+16) = 50$.
+
+**3.**
+
+```{python}
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import Lasso
+from sklearn.preprocessing import StandardScaler
+
+d = load_diabetes(scaled=False)
+m = Lasso(alpha=5).fit(StandardScaler().fit_transform(d.data), d.target)
+print({n: round(float(w), 1) for n, w in zip(d.feature_names, m.coef_) if w != 0})
+```
+
+**4.** Lower it. The two scores are equal and low, which is underfitting, so the model is held back too much.
+:::
+
+## ❓ Check yourself
+
+**Q1.** Increasing alpha in ridge regression
+
+- (a) makes the weights larger
+- (b) shrinks the weights and simplifies the model
+- (c) adds features
+- (d) always improves the test score
+
+**Q2.** Which method can remove features completely?
+
+- (a) Ordinary least squares
+- (b) Ridge
+- (c) Lasso
+- (d) None of them
+
+**Q3.** Why is scaling needed before ridge or lasso?
+
+- (a) To speed up loading
+- (b) Because the penalty depends on the size of the weights, which depends on units
+- (c) Because negative values are not allowed
+- (d) It is not needed
+
+::: {.callout-tip collapse="true" title="Answers"}
+**A1: (b).** Option (d) is the tempting one, but past the best point the score on unseen data falls again: see the row for alpha = 1000.
+
+**A2: (c).** Ridge weights become tiny but not zero.
+
+**A3: (b).** Two features carrying the same information in different units would be penalised differently.
+:::
+
+::: {.callout-important title="Key takeaways"}
+- Regularisation = fit the data **and** keep the weights small. Alpha sets the balance.
+- Ridge (L2) shrinks smoothly. Lasso (L1) selects features, because the diamond has corners.
+- It controls overfitting, but cannot add information that is not there.
+:::
+
+::: {.next-lesson}
+**Unit 2.2 complete.** You can predict numbers, and you know how to keep a model honest. Next: predicting categories, starting with the same weighted sum. [Unit 2.3 Classification](../unit-2-3/index.qmd)
+:::
