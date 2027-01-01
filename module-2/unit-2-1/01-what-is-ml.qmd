@@ -154,7 +154,7 @@ print("learned w   :", w)
 print("predict 340 :", w * 340)
 ```
 
-Real data is never this tidy. The three ratios would disagree, and we would need a principled way to choose the best single $w$. That way is called a *loss function*, and it is the subject of [lesson 2.2.2](../unit-2-2/02-loss-and-gradient-descent.qmd).
+Real data is never this tidy. The three ratios would disagree, and we would need a principled way to choose the best single $w$. That way is called a *loss function*, and it is the subject of [lesson 2.2.3](../unit-2-2/03-loss-and-gradient-descent.qmd).
 
 ## 4. When should you use machine learning?
 

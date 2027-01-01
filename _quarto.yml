@@ -31,41 +31,42 @@ website:
   drafts:
     # Unit 2.2 Regression
     - module-2/unit-2-2/index.qmd
-    - module-2/unit-2-2/01-generalisation.qmd
-    - module-2/unit-2-2/02-loss-and-gradient-descent.qmd
-    - module-2/unit-2-2/03-datasets.qmd
-    - module-2/unit-2-2/04-linear-regression.qmd
-    - module-2/unit-2-2/05-regression-metrics.qmd
-    - module-2/unit-2-2/06-ridge-lasso.qmd
-    - module-2/unit-2-2/07-polynomial-regression.qmd
+    - module-2/unit-2-2/01-datasets.qmd
+    - module-2/unit-2-2/02-linear-regression.qmd
+    - module-2/unit-2-2/03-loss-and-gradient-descent.qmd
+    - module-2/unit-2-2/04-regression-metrics.qmd
+    - module-2/unit-2-2/05-polynomial-regression.qmd
+    - module-2/unit-2-2/06-generalisation.qmd
+    - module-2/unit-2-2/07-cross-validation.qmd
+    - module-2/unit-2-2/08-ridge-lasso.qmd
     # Unit 2.3 Classification
     - module-2/unit-2-3/index.qmd
     - module-2/unit-2-3/01-logistic-regression.qmd
-    - module-2/unit-2-3/02-multiclass.qmd
-    - module-2/unit-2-3/03-svm-margins.qmd
-    - module-2/unit-2-3/04-svm-kernels.qmd
-    - module-2/unit-2-3/05-naive-bayes.qmd
+    - module-2/unit-2-3/02-confusion-matrix.qmd
+    - module-2/unit-2-3/03-multiclass.qmd
+    - module-2/unit-2-3/04-svm-margins.qmd
+    - module-2/unit-2-3/05-svm-kernels.qmd
+    - module-2/unit-2-3/06-naive-bayes.qmd
     # Unit 2.4 Non-parametric techniques
     - module-2/unit-2-4/index.qmd
     - module-2/unit-2-4/01-knn.qmd
     - module-2/unit-2-4/02-decision-trees.qmd
     - module-2/unit-2-4/03-bagging-random-forests.qmd
     - module-2/unit-2-4/04-boosting.qmd
-    # Unit 2.5 Unsupervised learning
+    # Unit 2.5 Model evaluation
     - module-2/unit-2-5/index.qmd
-    - module-2/unit-2-5/01-unsupervised-overview.qmd
-    - module-2/unit-2-5/02-pca.qmd
-    - module-2/unit-2-5/03-tsne.qmd
-    - module-2/unit-2-5/04-kmeans.qmd
-    - module-2/unit-2-5/05-hierarchical.qmd
-    - module-2/unit-2-5/06-dbscan.qmd
-    # Unit 2.6 Model evaluation
+    - module-2/unit-2-5/01-ways-to-split.qmd
+    - module-2/unit-2-5/02-thresholds-roc.qmd
+    - module-2/unit-2-5/03-choosing-metrics.qmd
+    - module-2/unit-2-5/04-grid-search.qmd
+    # Unit 2.6 Unsupervised learning
     - module-2/unit-2-6/index.qmd
-    - module-2/unit-2-6/01-cross-validation.qmd
-    - module-2/unit-2-6/02-grid-search.qmd
-    - module-2/unit-2-6/03-confusion-matrix.qmd
-    - module-2/unit-2-6/04-thresholds-roc.qmd
-    - module-2/unit-2-6/05-choosing-metrics.qmd
+    - module-2/unit-2-6/01-unsupervised-overview.qmd
+    - module-2/unit-2-6/02-pca.qmd
+    - module-2/unit-2-6/03-tsne.qmd
+    - module-2/unit-2-6/04-kmeans.qmd
+    - module-2/unit-2-6/05-hierarchical.qmd
+    - module-2/unit-2-6/06-dbscan.qmd
     # Finish the module
     - module-2/extras/activities.qmd
     - module-2/extras/reinforcement-learning.qmd
@@ -105,45 +106,47 @@ website:
         # - section: "2.2 Regression"
         #   href: module-2/unit-2-2/index.qmd
         #   contents:
-        #     - module-2/unit-2-2/01-generalisation.qmd
-        #     - module-2/unit-2-2/02-loss-and-gradient-descent.qmd
-        #     - module-2/unit-2-2/03-datasets.qmd
-        #     - module-2/unit-2-2/04-linear-regression.qmd
-        #     - module-2/unit-2-2/05-regression-metrics.qmd
-        #     - module-2/unit-2-2/06-ridge-lasso.qmd
-        #     - module-2/unit-2-2/07-polynomial-regression.qmd
+        #     - module-2/unit-2-2/01-datasets.qmd
+        #     - module-2/unit-2-2/02-linear-regression.qmd
+        #     - module-2/unit-2-2/03-loss-and-gradient-descent.qmd
+        #     - module-2/unit-2-2/04-regression-metrics.qmd
+        #     - module-2/unit-2-2/05-polynomial-regression.qmd
+        #     - module-2/unit-2-2/06-generalisation.qmd
+        #     - module-2/unit-2-2/07-cross-validation.qmd
+        #     - module-2/unit-2-2/08-ridge-lasso.qmd
         # - section: "2.3 Classification"
         #   href: module-2/unit-2-3/index.qmd
         #   contents:
         #     - module-2/unit-2-3/01-logistic-regression.qmd
-        #     - module-2/unit-2-3/02-multiclass.qmd
-        #     - module-2/unit-2-3/03-svm-margins.qmd
-        #     - module-2/unit-2-3/04-svm-kernels.qmd
-        #     - module-2/unit-2-3/05-naive-bayes.qmd
+        #     - module-2/unit-2-3/02-confusion-matrix.qmd
+        #     - module-2/unit-2-3/03-multiclass.qmd
+        #     - module-2/unit-2-3/04-svm-margins.qmd
+        #     - module-2/unit-2-3/05-svm-kernels.qmd
+        #     - module-2/unit-2-3/06-naive-bayes.qmd
         # - section: "2.4 Non-parametric techniques"
         #   href: module-2/unit-2-4/index.qmd
         #   contents:
         #     - module-2/unit-2-4/01-knn.qmd
         #     - module-2/unit-2-4/02-decision-trees.qmd
+        #     - text: "Ensemble methods"
         #     - module-2/unit-2-4/03-bagging-random-forests.qmd
         #     - module-2/unit-2-4/04-boosting.qmd
-        # - section: "2.5 Unsupervised learning"
+        # - section: "2.5 Model evaluation"
         #   href: module-2/unit-2-5/index.qmd
         #   contents:
-        #     - module-2/unit-2-5/01-unsupervised-overview.qmd
-        #     - module-2/unit-2-5/02-pca.qmd
-        #     - module-2/unit-2-5/03-tsne.qmd
-        #     - module-2/unit-2-5/04-kmeans.qmd
-        #     - module-2/unit-2-5/05-hierarchical.qmd
-        #     - module-2/unit-2-5/06-dbscan.qmd
-        # - section: "2.6 Model evaluation"
+        #     - module-2/unit-2-5/01-ways-to-split.qmd
+        #     - module-2/unit-2-5/02-thresholds-roc.qmd
+        #     - module-2/unit-2-5/03-choosing-metrics.qmd
+        #     - module-2/unit-2-5/04-grid-search.qmd
+        # - section: "2.6 Unsupervised learning"
         #   href: module-2/unit-2-6/index.qmd
         #   contents:
-        #     - module-2/unit-2-6/01-cross-validation.qmd
-        #     - module-2/unit-2-6/02-grid-search.qmd
-        #     - module-2/unit-2-6/03-confusion-matrix.qmd
-        #     - module-2/unit-2-6/04-thresholds-roc.qmd
-        #     - module-2/unit-2-6/05-choosing-metrics.qmd
+        #     - module-2/unit-2-6/01-unsupervised-overview.qmd
+        #     - module-2/unit-2-6/02-pca.qmd
+        #     - module-2/unit-2-6/03-tsne.qmd
+        #     - module-2/unit-2-6/04-kmeans.qmd
+        #     - module-2/unit-2-6/05-hierarchical.qmd
+        #     - module-2/unit-2-6/06-dbscan.qmd
         # - section: "Finish the module"
         #   contents:
         #     - module-2/extras/activities.qmd

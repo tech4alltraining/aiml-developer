@@ -30,10 +30,10 @@ By the end of the module you can:
 | [2.2](unit-2-2/index.qmd) | Supervised Learning: Regression | 3 | 4 | *How do I predict a number?* | [Coming soon]{.status .soon} |
 | [2.3](unit-2-3/index.qmd) | Supervised Learning: Classification | 4 | 8 | *How do I predict a category?* | [Coming soon]{.status .soon} |
 | [2.4](unit-2-4/index.qmd) | Non-Parametric Techniques | 2 | 1 | *What if I do not want to assume a formula?* | [Coming soon]{.status .soon} |
-| [2.5](unit-2-5/index.qmd) | Unsupervised Learning | 4 | 7 | *What if nobody has labelled the data?* | [Coming soon]{.status .soon} |
-| [2.6](unit-2-6/index.qmd) | Model Evaluation | 2 | 4 | *How do I know the model is any good?* | [Coming soon]{.status .soon} |
+| [2.5](unit-2-5/index.qmd) | Model Evaluation | 2 | 4 | *How do I know the model is any good?* | [Coming soon]{.status .soon} |
+| [2.6](unit-2-6/index.qmd) | Unsupervised Learning | 4 | 7 | *What if nobody has labelled the data?* | [Coming soon]{.status .soon} |
 
-The units build on each other. Units 2.2 to 2.4 give you models that learn from labelled examples, Unit 2.5 removes the labels, and Unit 2.6 returns to every model and asks whether you should believe it.
+The units build on each other. Units 2.2 to 2.4 give you models that learn from labelled examples. Unit 2.5 returns to all of them and asks whether you should believe them. Unit 2.6 then removes the labels. (In the handbook, the last two units are in the other order: unsupervised learning is Unit 2.5 and model evaluation is Unit 2.6.)
 
 ```{mermaid}
 %%| fig-cap: "How the units of Module 2 fit together."
@@ -41,9 +41,8 @@ flowchart LR
   A["2.1 What is ML?"] --> B["2.2 Regression<br/>predict a number"]
   B --> C["2.3 Classification<br/>predict a category"]
   C --> D["2.4 Non-parametric<br/>k-NN, trees, ensembles"]
-  A --> E["2.5 Unsupervised<br/>no labels"]
-  D --> F["2.6 Evaluation<br/>can I trust it?"]
-  E --> F
+  D --> E["2.5 Evaluation<br/>can I trust it?"]
+  A --> F["2.6 Unsupervised<br/>no labels"]
 ```
 
 ## Where each syllabus topic is taught
@@ -57,8 +56,8 @@ The programme syllabus names eight topics for this module. The handbook groups t
 | Supervised Learning (classification) | [Unit 2.3](unit-2-3/index.qmd) |
 | Non-Parametric Techniques | [Unit 2.4](unit-2-4/index.qmd), lessons 1 and 2 |
 | Ensemble Methods | [Unit 2.4](unit-2-4/index.qmd), lessons 3 and 4 |
-| Unsupervised Learning | [Unit 2.5](unit-2-5/index.qmd), lessons 1 and 4 to 6 |
-| Dimensionality Reduction | [Unit 2.5](unit-2-5/index.qmd), lessons 2 and 3 |
+| Unsupervised Learning | [Unit 2.6](unit-2-6/index.qmd), lessons 1 and 4 to 6 |
+| Dimensionality Reduction | [Unit 2.6](unit-2-6/index.qmd), lessons 2 and 3 |
 | Reinforcement Learning | [Reinforcement learning](extras/reinforcement-learning.qmd) |
 
 ## Symbols used throughout

@@ -130,7 +130,7 @@ This type works quite differently from the other two, so it has [its own lesson]
 | **Given** | Inputs $X$ and labels $y$ | Inputs $X$ only | An environment and rewards |
 | **Learns** | $\hat f$ so that $\hat f(x)\approx y$ | Structure in $X$ | A policy: which action to take when |
 | **How you check it** | Compare with known answers | Human judgement, indirect scores | Total reward earned |
-| **In this module** | Units 2.2, 2.3, 2.4 | Unit 2.5 | [Extra lesson](../extras/reinforcement-learning.qmd) |
+| **In this module** | Units 2.2, 2.3, 2.4 | Unit 2.6 | [Extra lesson](../extras/reinforcement-learning.qmd) |
 
 ::: {.worked}
 **Worked example: decide in three questions.** A hospital has these three wishes.

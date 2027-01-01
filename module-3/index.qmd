@@ -15,4 +15,4 @@ This module is not released yet. It will follow the handbook's units:
 | 3.3 | Back Propagation and Regularization | 1 | 6 |
 | 3.4 | Deep Learning Architectures | 3 | 12 |
 
-Two lessons in Module 2 prepare you directly for it: [loss functions and gradient descent](../module-2/unit-2-2/02-loss-and-gradient-descent.qmd), and [logistic regression](../module-2/unit-2-3/01-logistic-regression.qmd), which is a neural network with a single neuron.
+Two lessons in Module 2 prepare you directly for it: [loss functions and gradient descent](../module-2/unit-2-2/03-loss-and-gradient-descent.qmd), and [logistic regression](../module-2/unit-2-3/01-logistic-regression.qmd), which is a neural network with a single neuron.
