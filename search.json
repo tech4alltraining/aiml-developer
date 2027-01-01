@@ -21,6 +21,389 @@
     "text": "The tools, and what each one is for\n\n\n\n\n\n\n\n\nLibrary\nWhat it does\nYou will use it for\n\n\n\n\nNumPy\nFast arrays of numbers, and linear algebra\nHolding the data matrix, doing the maths by hand\n\n\npandas\nTables with named columns (a DataFrame)\nLoading, inspecting and cleaning data\n\n\nmatplotlib\nDrawing plots\nSeeing the data and the model\n\n\nseaborn\nStatistical plots in one line, built on matplotlib\nPair plots, heatmaps, box plots\n\n\nscikit-learn\nReady-made machine learning algorithms\nTraining and evaluating every model in Module 2\n\n\nJupyter / Colab\nA notebook that mixes notes, code and output\nWorking through the lessons\n\n\n\n\n\n\n\n\n\nWarning⚠️ If you see an error\n\n\n\n\nModuleNotFoundError: No module named 'sklearn': the library is not installed in the environment you are using. Run conda activate quarto and then the pip install line again. The package is installed as scikit-learn but imported as sklearn.\nNameError: name 'X' is not defined: you skipped an earlier block on the same page. Run the blocks from the top, in order."
   },
   {
+    "objectID": "module-2/unit-2-2/index.html",
+    "href": "module-2/unit-2-2/index.html",
+    "title": "Unit 2.2: Supervised Learning: Regression",
+    "section": "",
+    "text": "Regression means predicting a number: a price, a temperature, a mark. The unit follows one line of thought. It starts with a straight line, measures how wrong the line is, and lets the computer make the error smaller. Then the line becomes a curve, and the curve can follow the data too closely. The last three lessons are about this trap: how to recognise it, how to measure a model fairly, and how to keep it calm.\n\n\n\nLesson\nTitle\nAfter it you can\nHandbook page\n\n\n\n\n2.2.1\nThe datasets of this module\nLoad and describe every dataset used later\n102\n\n\n2.2.2\nLinear regression\nDerive, fit and interpret a straight-line model\nnot included\n\n\n2.2.3\nLoss functions and gradient descent\nCompute a loss by hand and take a gradient descent step\n102\n\n\n2.2.4\nMeasuring a regression model\nCompute and explain MAE, MSE, RMSE and R²\n184\n\n\n2.2.5\nPolynomial regression\nFit curves with a linear model, and know when to stop\n109\n\n\n2.2.6\nGeneralisation, overfitting and underfitting\nDiagnose a model from its training and test scores\n101\n\n\n2.2.7\nCross-validation\nGet a stable score, and choose a setting without the test set\n162\n\n\n2.2.8\nRidge, lasso and elastic net\nControl overfitting by penalising large weights\n105\n\n\n\n\n\n\n\n\n\nNote📌 If you read along in the handbook\n\n\n\nThe handbook opens this unit with overfitting and begins its models at ridge regression. Here each idea comes when you need it, so the order is different. The last column shows the page on which each topic starts in the handbook.\n\n\n\n\n\n Back to top",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/07-cross-validation.html",
+    "href": "module-2/unit-2-2/07-cross-validation.html",
+    "title": "2.2.7 Cross-validation",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nExplain why one train/test split is not enough\nCarry out k-fold cross-validation and read its result\nChoose a setting without touching the test set\nSay what cross-validation gives you, and what it does not",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.7 Cross-validation"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/07-cross-validation.html#one-split-can-be-lucky",
+    "href": "module-2/unit-2-2/07-cross-validation.html#one-split-can-be-lucky",
+    "title": "2.2.7 Cross-validation",
+    "section": "1. One split can be lucky",
+    "text": "1. One split can be lucky\nSo far we have split the data once and trusted the score. How much does that score depend on which rows happened to land in the test set? Let us split the diabetes data in 200 different ways and train the same linear regression each time.\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport seaborn as sns\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_diabetes(return_X_y=True)\nscores = []\nfor seed in range(200):\n    X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=seed)\n    scores.append(LinearRegression().fit(X_train, y_train).score(X_test, y_test))\n\nsns.histplot(scores, bins=18)\nplt.xlabel(\"R² on the test data\")\nplt.ylabel(\"number of splits\")\nplt.show()\nprint(f\"lowest {min(scores):.2f}   mean {np.mean(scores):.2f}   highest {max(scores):.2f}\")\n\n\n\n\n\n\n\nFigure 1: The same model on the same data, with 200 different random splits. A single split could have reported any of these scores.\n\n\n\n\n\nlowest 0.29   mean 0.48   highest 0.65\n\n\nSomeone with a lucky split would announce a good model, and someone with an unlucky one would throw it away. It is the same model. We need an average over several splits.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.7 Cross-validation"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/07-cross-validation.html#k-fold-cross-validation",
+    "href": "module-2/unit-2-2/07-cross-validation.html#k-fold-cross-validation",
+    "title": "2.2.7 Cross-validation",
+    "section": "2. k-fold cross-validation",
+    "text": "2. k-fold cross-validation\nCross-validation splits the data into k equal parts, called folds, and trains k models. Each fold is the test set once, while the others are used for training. The result is the average of the k scores.\n\n\nShow the plotting code\nfig, ax = plt.subplots(figsize=(8, 3.1))\nfor r in range(5):\n    for c in range(5):\n        t = r == c\n        ax.add_patch(\n            plt.Rectangle((c, 4 - r), 0.96, 0.8, color=\"#F28C28\" if t else \"#CFE0F7\")\n        )\n        ax.text(\n            c + 0.48,\n            4.4 - r,\n            \"test\" if t else \"train\",\n            ha=\"center\",\n            va=\"center\",\n            color=\"white\" if t else \"#001F46\",\n            fontsize=10,\n        )\n    ax.text(\n        -0.15,\n        4.4 - r,\n        f\"model {r + 1}\",\n        ha=\"right\",\n        va=\"center\",\n        weight=\"bold\",\n        color=\"#001F46\",\n    )\n    ax.text(5.15, 4.4 - r, f\"→  score {r + 1}\", va=\"center\")\nfor c in range(5):\n    ax.text(c + 0.48, 5.05, f\"fold {c + 1}\", ha=\"center\", color=\"#55657a\")\nax.set_xlim(-1, 6.6)\nax.set_ylim(-0.1, 5.4)\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: Five-fold cross-validation. Five models are trained, and every row is in a test fold exactly once.\n\n\n\n\n\n\n\n\n\n\n\nTip🧠 Analogy: five practice exams\n\n\n\nThe everyday thing. One practice exam can go well because your favourite topic came up. The average of five different papers says much more about how prepared you are.\nThe mapping. Each paper is a test fold, and the average mark is the cross-validation score.\nWhere it breaks down. You learn from each paper. Here every model starts from zero and knows nothing of the others.\n\n\nReport the mean and the spread:\n\\[\\bar s = \\frac1k\\sum_{i=1}^{k}s_i \\qquad\\qquad \\text{sd} = \\sqrt{\\frac1k\\sum_{i=1}^{k}(s_i-\\bar s)^2}\\]\n\nWorked by hand. Five folds give 0.90, 0.94, 0.92, 0.88 and 0.96.\nMean \\(= 4.60/5 = 0.92\\). The differences are −0.02, 0.02, 0, −0.04, 0.04, their squares add up to 0.0040, and sd \\(=\\sqrt{0.0008}=0.028\\). Report 0.92 ± 0.03.\n\nIn scikit-learn one line does all of it:\n\nfrom sklearn.model_selection import KFold, cross_val_score\n\nfolds = KFold(5, shuffle=True, random_state=0)       # five random folds\nscores = cross_val_score(LinearRegression(), X, y, cv=folds)\nprint(\"R2 of each fold:\", scores.round(2))\nprint(f\"mean {scores.mean():.2f}, sd {scores.std():.2f}\")\n\nR2 of each fold: [0.33 0.46 0.54 0.52 0.6 ]\nmean 0.49, sd 0.09\n\n\ncross_val_score takes the untrained model and does the splitting, training and scoring itself. For a regression the score is R². If you write only cv=5, the folds are cut in the order of the table, so shuffle them as above whenever the rows may be sorted.\nHow many folds? 5 or 10. More folds mean that each model trains on more data, but there are more models to train.\n\n\n\n\n\n\nNote📌 Handbook note: two corrections\n\n\n\nThe default is now 5 folds. It was 3 before scikit-learn 0.22. The handbook also says that each example is in the training set exactly once. It is the test set: with five folds, each row is used for testing once and for training four times.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.7 Cross-validation"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/07-cross-validation.html#choose-a-setting-without-touching-the-test-set",
+    "href": "module-2/unit-2-2/07-cross-validation.html#choose-a-setting-without-touching-the-test-set",
+    "title": "2.2.7 Cross-validation",
+    "section": "3. Choose a setting without touching the test set",
+    "text": "3. Choose a setting without touching the test set\nIn lesson 2.2.5 one split showed that degree 2 is the best. Were we lucky? Change random_state=1 to random_state=0 in that program, and degree 5 wins by a hair. Nothing changed except the rows in the test set.\nThere is a second problem. If the test set chooses the degree, it is no longer unseen data. You have used it to make a decision, and its score flatters the winner. So the data gets three jobs:\n\n\n\nData\nJob\nHow often\n\n\n\n\nTraining folds\nLearn the weights\nEvery time\n\n\nValidation fold\nCompare the degrees\nEvery time\n\n\nTest set\nReport the final score\nOnce, at the very end\n\n\n\nCross-validation inside the training rows does the first two jobs. Each fold is the validation set once.\n\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nnp.random.seed(42)                                   # the curved data of lesson 2.2.5\nX = 6 * np.random.rand(100, 1) - 3\ny = (0.5 * X**2 + X + 2 + np.random.randn(100, 1)).ravel()\nX_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)\n\ndef polynomial(degree):\n    return make_pipeline(\n        PolynomialFeatures(degree, include_bias=False), StandardScaler(), LinearRegression()\n    )\n\ndegrees = range(1, 11)\nerrors = np.array([\n    -cross_val_score(polynomial(d), X_train, y_train, cv=folds,\n                     scoring=\"neg_root_mean_squared_error\")\n    for d in degrees\n])                                                   # one row per degree, one column per fold\nbest = degrees[errors.mean(axis=1).argmin()]\nfinal = polynomial(best).fit(X_train, y_train)       # train again on all the training rows\nprint(f\"best degree {best}: RMSE in cross-validation {errors.mean(axis=1).min():.2f}\")\nprint(f\"test set, opened once: RMSE {root_mean_squared_error(y_test, final.predict(X_test)):.2f}\")\n\nbest degree 2: RMSE in cross-validation 0.92\ntest set, opened once: RMSE 0.91\n\n\n(neg_root_mean_squared_error is minus the RMSE. scikit-learn wants every score to be “larger is better”, so the minus sign in front turns it back into an error.)\n\n\nShow the plotting code\nfig, ax = plt.subplots(figsize=(7.4, 3.5))\nfor fold in errors.T:\n    ax.scatter(degrees, fold, s=16, color=\"#B9C2CC\", zorder=1)\nax.plot(degrees, errors.mean(axis=1), \"o-\", lw=2.4, color=\"#004FB4\", label=\"average of five folds\")\nax.scatter([best], [errors.mean(axis=1).min()], s=150, facecolor=\"none\", edgecolor=\"#F28C28\", lw=2.5, zorder=4, label=f\"lowest: degree {best}\")\nax.set_xticks(list(degrees))\nax.set_xlabel(\"degree\")\nax.set_ylabel(\"RMSE on the validation fold\")\nax.legend()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 3: Cross-validated error for ten degrees. Grey dots are single folds, and the line joins the averages. Single folds disagree, and their average points to degree 2, the true one.\n\n\n\n\n\nDegrees 2 to 5 are close together, and the spread between the folds is larger than the gap between them. When settings are practically level, take the simplest one.\nThe same recipe chooses any setting of any model: lock the test set away, compare the candidates by cross-validation on the training rows, train the winner on all the training rows, and open the test set once.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.7 Cross-validation"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/07-cross-validation.html#what-you-get-and-what-you-do-not",
+    "href": "module-2/unit-2-2/07-cross-validation.html#what-you-get-and-what-you-do-not",
+    "title": "2.2.7 Cross-validation",
+    "section": "4. What you get, and what you do not",
+    "text": "4. What you get, and what you do not\n\nYou get an estimate of how well this way of building a model works on new data, and how much the result varies.\nYou do not get a model. The k models are thrown away. Afterwards, train once on all your training data.\n\n\n\n\n\n\n\nWarning⚠️ Watch out: preprocessing belongs inside the folds\n\n\n\nIf you scale the whole table first and cross-validate afterwards, every training fold already contains information about its test fold. The score comes out a little too good, silently. Put the scaler and the model together in a pipeline, as polynomial does above, and cross-validate the pipeline. Lesson 2.5.4 shows how large the damage can be.\n\n\nCut at random, the folds suit a simple table like this one. Rare classes, several rows per patient, and dates need other ways to cut. They have their own lesson, 2.5.1.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.7 Cross-validation"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/07-cross-validation.html#practice",
+    "href": "module-2/unit-2-2/07-cross-validation.html#practice",
+    "title": "2.2.7 Cross-validation",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nWith 200 rows and 10 folds, how many models are trained, and how large are the training and test sets?\nCompute the mean and sd of the scores 0.80, 0.85 and 0.90.\nCross-validate linear regression on the diabetes data with 5 and with 10 folds. What changes?\nAdd all squares and products to the ten diabetes features (PolynomialFeatures(2)). Does cross-validation recommend it?\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. 10 models, each with 180 training and 20 test rows.\n2. Mean 0.85. sd \\(=\\sqrt{(0.0025+0+0.0025)/3}=0.041\\).\n3 and 4.\n\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import KFold, cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nX, y = load_diabetes(return_X_y=True)\nfor k in (5, 10):\n    s = cross_val_score(LinearRegression(), X, y, cv=KFold(k, shuffle=True, random_state=0))\n    print(f\"{k:&gt;2} folds: mean {s.mean():.2f}   sd {s.std():.2f}   lowest fold {s.min():.2f}\")\n\nwide = make_pipeline(PolynomialFeatures(2, include_bias=False), StandardScaler(), LinearRegression())\ns = cross_val_score(wide, X, y, cv=KFold(10, shuffle=True, random_state=0))\nprint(f\"65 features: mean {s.mean():.2f}\")\n\n 5 folds: mean 0.49   sd 0.09   lowest fold 0.33\n10 folds: mean 0.48   sd 0.11   lowest fold 0.27\n65 features: mean 0.41\n\n\nThe mean hardly changes. Single folds vary more with 10 folds, because each has only about 44 patients. The 65 features make the model clearly worse on unseen rows. The next lesson starts from exactly this table.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.7 Cross-validation"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/07-cross-validation.html#check-yourself",
+    "href": "module-2/unit-2-2/07-cross-validation.html#check-yourself",
+    "title": "2.2.7 Cross-validation",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. In 5-fold cross-validation each row is used for testing\n\n\nnever\n\n\nexactly once\n\n\nfour times\n\n\nfive times\n\n\nQ2. You want to choose between degree 2 and degree 3. You compare them on\n\n\nthe training error\n\n\nthe test set\n\n\nthe validation folds inside the training data\n\n\nnew data that you collect later\n\n\nQ3. After cross-validation you should\n\n\nuse the best of the k models\n\n\nuse the model from the last fold\n\n\ntrain a new model on all the training data\n\n\naverage the predictions of random models\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). And in training four times, which is option (c).\nA2: (c). The training error always prefers the higher degree. The test set must stay unseen until the choice is made.\nA3: (c). The best fold may just have been the easiest one. Cross-validation evaluates the recipe. Then you cook with all the ingredients.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nOne split is a lottery. Report the mean and spread of 5 or 10 folds.\nChoose settings by cross-validation on the training data. Open the test set once.\nCross-validation estimates performance. It does not produce the final model.\n\n\n\n\nNext: is there a way to keep many features and still avoid overfitting? 2.2.8 Ridge, lasso and elastic net",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.7 Cross-validation"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/05-polynomial-regression.html",
+    "href": "module-2/unit-2-2/05-polynomial-regression.html",
+    "title": "2.2.5 Polynomial regression",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nFit a curve with linear regression by adding powers of the features\nExplain why the model is still called linear\nChoose the degree using data the model has not seen\nExplain the curse of dimensionality with numbers",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.5 Polynomial regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/05-polynomial-regression.html#when-a-line-will-not-do",
+    "href": "module-2/unit-2-2/05-polynomial-regression.html#when-a-line-will-not-do",
+    "title": "2.2.5 Polynomial regression",
+    "section": "1. When a line will not do",
+    "text": "1. When a line will not do\nPolynomial regression fits a curve by giving a linear model extra features: \\(x^2\\), \\(x^3\\) and so on.\n\\[\\hat y = b + w_1x + w_2x^2 + \\cdots + w_dx^d\\]\nThe highest power, \\(d\\), is the degree. Degree 1 is a line, degree 2 is a parabola with one bend, and each further degree allows one more bend.\nLet us make curved data from a known rule, \\(y = 0.5x^2 + x + 2\\) plus noise, and see whether the model can recover it.\n\nimport numpy as np\n\nnp.random.seed(42)\nX = 6 * np.random.rand(100, 1) - 3                      # 100 values between -3 and 3\ny = (0.5 * X**2 + X + 2 + np.random.randn(100, 1)).ravel()\nprint(X.shape, y.shape)\n\n(100, 1) (100,)\n\n\n\nThe trick: make a new column\nPolynomialFeatures adds the powers as new columns. Look at one row before and after:\n\nfrom sklearn.preprocessing import PolynomialFeatures\n\npoly = PolynomialFeatures(degree=2, include_bias=False)\nX_poly = poly.fit_transform(X)\nprint(\"before:\", X[0].round(3))\nprint(\"after :\", X_poly[0].round(3), \" &lt;- x and x squared\")\n\nbefore: [-0.753]\nafter : [-0.753  0.567]  &lt;- x and x squared\n\n\nThen use ordinary linear regression on the wider table:\n\nfrom sklearn.linear_model import LinearRegression\n\nmodel = LinearRegression().fit(X_poly, y)\nprint(f\"y = {model.coef_[1]:.2f} x^2 + {model.coef_[0]:.2f} x + {model.intercept_:.2f}\")\n\ny = 0.56 x^2 + 0.93 x + 1.78\n\n\nThe true rule was \\(0.5x^2 + 1x + 2\\). The model came close to all three numbers, using noisy data and no knowledge of the rule.\n\n\nShow the plotting code\nimport matplotlib.pyplot as plt\n\ngrid = np.linspace(-3, 3, 200).reshape(-1, 1)\nplt.scatter(X, y, s=18, color=\"#8FB4E8\")\nplt.plot(\n    grid,\n    LinearRegression().fit(X, y).predict(grid),\n    color=\"#748394\",\n    lw=2,\n    ls=\"--\",\n    label=\"degree 1\",\n)\nplt.plot(\n    grid, model.predict(poly.transform(grid)), color=\"#F28C28\", lw=2.8, label=\"degree 2\"\n)\nplt.xlabel(\"x\")\nplt.ylabel(\"y\")\nplt.legend()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: A straight line misses the shape. Adding one column, x², lets the same algorithm follow it.\n\n\n\n\n\n\n\nWhy is this still a “linear” model?\n“Linear” refers to the weights, not to \\(x\\). The prediction is still a sum of weight × column. The model does not know that one column happens to be the square of another. So everything from the last lessons still applies: least squares, gradient descent, RMSE and R².\n\n\n\n\n\n\nTip🧠 Analogy: seeing the same thing from another angle\n\n\n\nThe everyday thing. A coiled spring looks like a flat circle from above. Look from the side and you see its real shape. Nothing about the spring changed, only the view.\nThe mapping. Adding \\(x^2\\) is a new viewing direction. In the space with axes \\(x\\) and \\(x^2\\), the curved data lies on a flat plane, and flat surfaces are exactly what linear models fit.\nWhere it breaks down. You can walk around a spring freely. Every extra “view” here costs one more weight to estimate, and that is what goes wrong next.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.5 Polynomial regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/05-polynomial-regression.html#with-several-features",
+    "href": "module-2/unit-2-2/05-polynomial-regression.html#with-several-features",
+    "title": "2.2.5 Polynomial regression",
+    "section": "2. With several features",
+    "text": "2. With several features\nGiven features \\(a\\) and \\(b\\), degree 2 creates \\(a, b, a^2, ab, b^2\\). The product \\(ab\\) is an interaction: it lets the effect of one feature depend on the other. Fertiliser helps a crop more when there is also water, and no sum of separate effects can say that.\nThe number of columns grows very quickly:\n\\[\\text{columns} = \\binom{p+d}{d} - 1\\]\n\nfrom math import comb\n\nprint(\"features   degree 2   degree 3   degree 4\")\nfor p in (2, 10, 30, 100):\n    print(f\"{p:&gt;8}   {comb(p+2, 2)-1:&gt;8,}   {comb(p+3, 3)-1:&gt;8,}   {comb(p+4, 4)-1:&gt;8,}\")\n\nfeatures   degree 2   degree 3   degree 4\n       2          5          9         14\n      10         65        285      1,000\n      30        495      5,455     46,375\n     100      5,150    176,850   4,598,125\n\n\nThirty measurements at degree 3 give 5,455 columns. The breast cancer data has only 569 rows.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.5 Polynomial regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/05-polynomial-regression.html#choosing-the-degree",
+    "href": "module-2/unit-2-2/05-polynomial-regression.html#choosing-the-degree",
+    "title": "2.2.5 Polynomial regression",
+    "section": "3. Choosing the degree",
+    "text": "3. Choosing the degree\n\n\nShow the plotting code\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n\ndef curve(d):\n    return make_pipeline(\n        PolynomialFeatures(d, include_bias=False), StandardScaler(), LinearRegression()\n    )\n\n\nfig, axes = plt.subplots(1, 4, figsize=(9, 2.7), sharey=True)\nfor ax, d in zip(axes, (1, 2, 5, 20)):\n    ax.scatter(X, y, s=8, color=\"#8FB4E8\")\n    ax.plot(grid, curve(d).fit(X, y).predict(grid), color=\"#F28C28\", lw=2)\n    ax.set_ylim(-1, 11)\n    ax.set_title(f\"degree {d}\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: The same data with four degrees. Degree 20 chases individual points and swings wildly at the edges.\n\n\n\n\n\nPictures help only with one feature. In general, let unseen data decide. Put 25 of the 100 points aside, train on the other 75, and measure the RMSE on both:\n\nfrom sklearn.metrics import root_mean_squared_error\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)\n\nfor degree in (1, 2, 5, 10, 20):\n    m = make_pipeline(\n        PolynomialFeatures(degree, include_bias=False), StandardScaler(), LinearRegression()\n    )\n    m.fit(X_train, y_train)\n    seen = root_mean_squared_error(y_train, m.predict(X_train))\n    unseen = root_mean_squared_error(y_test, m.predict(X_test))\n    print(f\"degree {degree:&gt;2}: RMSE on training data {seen:.2f}   on unseen data {unseen:5.2f}\")\n\ndegree  1: RMSE on training data 1.70   on unseen data  1.90\ndegree  2: RMSE on training data 0.90   on unseen data  0.86\ndegree  5: RMSE on training data 0.88   on unseen data  0.90\ndegree 10: RMSE on training data 0.86   on unseen data  1.07\ndegree 20: RMSE on training data 0.81   on unseen data 10.42\n\n\nRead the two columns downwards. On the training data, the error only falls. On unseen data it falls, reaches its lowest value at degree 2, which is the true degree, and then rises. Every higher degree looks better on the training data and is worse in reality.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.5 Polynomial regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/05-polynomial-regression.html#the-curse-of-dimensionality",
+    "href": "module-2/unit-2-2/05-polynomial-regression.html#the-curse-of-dimensionality",
+    "title": "2.2.5 Polynomial regression",
+    "section": "4. The curse of dimensionality",
+    "text": "4. The curse of dimensionality\nAs the number of features grows, the amount of data needed to fill the space grows explosively. Space becomes mostly empty, and a model has to guess in the gaps.\n\nWorked by hand. Divide each feature’s range into 10 intervals, and ask for one example in every cell.\n\n1 feature: 10 cells, 10 examples\n2 features: \\(10^2 = 100\\)\n3 features: \\(10^3 = 1{,}000\\)\n10 features: \\(10^{10} = 10\\) billion, more than the number of people on Earth\n\n\n\n\nShow the plotting code\nr = np.random.default_rng(0)\nP = r.random((40, 3))\nfig = plt.figure(figsize=(8.8, 3))\nfilled = [len({tuple(c) for c in (P[:, :k] * 10).astype(int)}) / 10**k for k in (1, 2, 3)]\na = fig.add_subplot(131)\na.scatter(P[:, 0], np.zeros(40), s=14)\na.set_yticks([])\na.set_xticks(np.arange(0, 1.1, 0.1), [])\na.grid()\nb = fig.add_subplot(132)\nb.scatter(P[:, 0], P[:, 1], s=14)\nb.set_xticks(np.arange(0, 1.1, 0.1), [])\nb.set_yticks(np.arange(0, 1.1, 0.1), [])\nb.grid()\nc = fig.add_subplot(133, projection=\"3d\")\nc.scatter(*P.T, s=14)\nc.set_xticklabels([])\nc.set_yticklabels([])\nc.set_zticklabels([])\nfor ax, k, f in zip((a, b, c), (1, 2, 3), filled):\n    ax.set_title(f\"{k} feature{'s' if k &gt; 1 else ''}: {f:.0%} of cells filled\", fontsize=10)\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 3: The same 40 points in one, two and three dimensions. The share of cells that contain a point falls from all of them to about 4%.\n\n\n\n\n\nYou will meet this again with k-nearest neighbours, where it does the most damage, and with PCA, which is one of the cures.\n\n\n\n\n\n\nWarning⚠️ Watch out: polynomials are dangerous outside the data\n\n\n\nJust beyond the last data point, a high-degree curve shoots off to very large values, because \\(x^{20}\\) grows enormously. The prediction is confident and absurd. Never use a polynomial model to look beyond the range you trained on.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.5 Polynomial regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/05-polynomial-regression.html#practice",
+    "href": "module-2/unit-2-2/05-polynomial-regression.html#practice",
+    "title": "2.2.5 Polynomial regression",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nList every column that degree 2 creates from features \\(a\\), \\(b\\) and \\(c\\). Check your count against the formula.\nPredict \\(y\\) at \\(x = 5\\) with degree 2 and with degree 15, using the data above. The true value is \\(0.5(25)+5+2 = 19.5\\).\nYou have 200 rows and 40 features. Would you use degree 3? Give a number in your answer.\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. \\(a, b, c, a^2, b^2, c^2, ab, ac, bc\\): nine columns. \\(\\binom{5}{2} - 1 = 9\\). ✓\n2.\n\nimport numpy as np\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nnp.random.seed(42)\nX = 6 * np.random.rand(100, 1) - 3\ny = (0.5 * X**2 + X + 2 + np.random.randn(100, 1)).ravel()\nfor d in (2, 15):\n    m = make_pipeline(PolynomialFeatures(d), StandardScaler(), LinearRegression()).fit(X, y)\n    print(f\"degree {d:&gt;2}: prediction at x = 5 is {m.predict([[5]])[0]:,.1f}\")\n\ndegree  2: prediction at x = 5 is 20.6\ndegree 15: prediction at x = 5 is 3,172.7\n\n\n3. No. It creates \\(\\binom{43}{3}-1 = 12{,}340\\) columns for 200 rows, about 62 unknowns for every example. Use the plain features, or add only the few squares and products that you have a reason for.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.5 Polynomial regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/05-polynomial-regression.html#check-yourself",
+    "href": "module-2/unit-2-2/05-polynomial-regression.html#check-yourself",
+    "title": "2.2.5 Polynomial regression",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. Polynomial regression is a linear model because\n\n\nits graph is a straight line\n\n\nthe prediction is linear in the weights\n\n\nit uses only one feature\n\n\nit has no intercept\n\n\nQ2. Raising the degree from 2 to 20 most likely\n\n\nlowers training error and raises error on new data\n\n\nraises both errors\n\n\nlowers both errors\n\n\nchanges nothing\n\n\nQ3. The curse of dimensionality says that with more features\n\n\ntraining is always faster\n\n\ndata becomes sparse, and far more examples are needed\n\n\nevery feature becomes useful\n\n\nnoise disappears\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). Each term is a weight times a column. The curve in option (a) is certainly not straight.\nA2: (a). The RMSE table in section 3 shows it: the training error keeps falling while the error on unseen data rises.\nA3: (b). The space grows exponentially while your data does not.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nAdd powers and products as new columns, then use ordinary linear regression.\nChoose the degree on unseen data. The training error always prefers the highest degree.\nColumns multiply quickly, and data thins out: the curse of dimensionality.\n\n\n\n\nNext: the error on unseen data fell, then rose. Why does this happen, and how do you recognise it in any model? 2.2.6 Generalisation, overfitting and underfitting",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.5 Polynomial regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/03-loss-and-gradient-descent.html",
+    "href": "module-2/unit-2-2/03-loss-and-gradient-descent.html",
+    "title": "2.2.3 Loss functions and gradient descent",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nExplain what a loss function is, and compute MSE, MAE and the smooth (Huber) loss by hand\nChoose between them when the data contains outliers\nExplain a derivative as a slope, and take a gradient descent step\nRecognise a learning rate that is too small or too large\nFind the line of the last lesson again, this time without a formula",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.3 Loss functions and gradient descent"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/03-loss-and-gradient-descent.html#a-loss-function-measures-how-wrong-you-are",
+    "href": "module-2/unit-2-2/03-loss-and-gradient-descent.html#a-loss-function-measures-how-wrong-you-are",
+    "title": "2.2.3 Loss functions and gradient descent",
+    "section": "1. A loss function measures how wrong you are",
+    "text": "1. A loss function measures how wrong you are\nA loss function takes the true answers and the predictions, and returns one number: the size of the mistake. Zero is perfect. Training a model means finding the parameters that make this number as small as possible.\nYou have used one already. Least squares chose the line with the smallest total of squared residuals, and that total is a loss.\nThe function being optimised is also called the objective function. When we minimise it, we call it a loss or cost.\nFor one example, start with its residual, the true value minus the prediction:\n\\[e_i = y_i - \\hat{y}_i\\]\nWe cannot simply add the residuals, because \\(+5\\) and \\(-5\\) would cancel and look like a perfect score. The three standard losses for regression remove the sign in different ways.\n\n\n\n\n\n\n\n\nLoss\nFormula for one residual \\(e\\)\nCharacter\n\n\n\n\nSquared error (gives MSE)\n\\(e^2\\)\nPunishes large mistakes very heavily\n\n\nAbsolute error (gives MAE)\n\\(\\lvert e\\rvert\\)\nEvery unit of error costs the same\n\n\nHuber, or smooth absolute error\n\\(\\tfrac12 e^2\\) if \\(\\lvert e\\rvert\\le\\delta\\), otherwise \\(\\delta\\lvert e\\rvert-\\tfrac12\\delta^2\\)\nSquared when small, absolute when large\n\n\n\nAveraging over all \\(n\\) examples gives the mean squared error and the mean absolute error:\n\\[\\text{MSE} = \\frac{1}{n}\\sum_{i=1}^{n}(y_i-\\hat y_i)^2 \\qquad\\qquad \\text{MAE} = \\frac{1}{n}\\sum_{i=1}^{n}\\lvert y_i-\\hat y_i\\rvert\\]\n\n\nShow the plotting code\nimport numpy as np\nimport matplotlib.pyplot as plt\n\ne = np.linspace(-4, 4, 400)\nhuber = np.where(np.abs(e) &lt;= 1, 0.5 * e**2, np.abs(e) - 0.5)\nplt.plot(e, e**2, lw=2.2, label=\"squared: $e^2$\")\nplt.plot(e, np.abs(e), lw=2.2, label=\"absolute: $|e|$\")\nplt.plot(e, huber, lw=2.2, label=\"Huber ($\\\\delta=1$)\")\nplt.ylim(0, 9)\nplt.xlabel(\"residual $e = y - \\\\hat y$\")\nplt.ylabel(\"cost\")\nplt.legend()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Cost against residual. The squared loss climbs steeply, so one large mistake can outweigh many small ones. Huber follows the squared loss near zero, then becomes a straight line.\n\n\n\n\n\n\nWorked by hand: what one outlier does\nTrue values 10, 12, 14, 50. A model predicts 11, 12, 13, 15. The last row is an outlier, a value far from the rest.\n\n\n\n\\(y\\)\n\\(\\hat y\\)\n\\(e\\)\n\\(\\lvert e\\rvert\\)\n\\(e^2\\)\n\n\n\n\n10\n11\n−1\n1\n1\n\n\n12\n12\n0\n0\n0\n\n\n14\n13\n1\n1\n1\n\n\n50\n15\n35\n35\n1225\n\n\n\n\\(\\text{MAE} = 37/4 = 9.25\\) and \\(\\text{MSE} = 1227/4 = 306.75\\). The outlier causes 95% of the MAE but 99.8% of the MSE. A model trained on MSE will bend towards that one point at the expense of the other three.\n\nWhich to use? Squared error is the default: it is smooth, easy to optimise, and right when large mistakes are truly much worse. Use absolute or Huber loss when outliers are errors or rare events that should not steer the model. The losses used for classification are different, and you will meet them in Unit 2.3.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.3 Loss functions and gradient descent"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/03-loss-and-gradient-descent.html#the-loss-as-a-landscape",
+    "href": "module-2/unit-2-2/03-loss-and-gradient-descent.html#the-loss-as-a-landscape",
+    "title": "2.2.3 Loss functions and gradient descent",
+    "section": "2. The loss as a landscape",
+    "text": "2. The loss as a landscape\nTake the simplest possible model, \\(\\hat y = w x\\), with one parameter. The data stays fixed, so the loss depends only on \\(w\\). Try many values of \\(w\\), plot the loss for each, and you get a valley.\n\nWorked by hand. The data is \\((1, 2), (2, 4), (3, 6)\\), so the best \\(w\\) is clearly 2.\n\n\\(w = 1\\): residuals 1, 2, 3. MSE \\(= (1+4+9)/3 = 4.67\\)\n\\(w = 2\\): residuals 0, 0, 0. MSE \\(= 0\\)\n\\(w = 3\\): residuals −1, −2, −3. MSE \\(= 4.67\\)\n\nThe loss is a valley with its floor at \\(w=2\\).\n\nWith one parameter we could try every value. With a million parameters we cannot. We need a way to find the floor without looking everywhere.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.3 Loss functions and gradient descent"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/03-loss-and-gradient-descent.html#gradient-descent",
+    "href": "module-2/unit-2-2/03-loss-and-gradient-descent.html#gradient-descent",
+    "title": "2.2.3 Loss functions and gradient descent",
+    "section": "3. Gradient descent",
+    "text": "3. Gradient descent\nGradient descent finds the bottom of the valley by repeatedly taking a small step downhill.\n\n\n\n\n\n\nTip🧠 Analogy: walking down a hill in thick fog\n\n\n\nThe everyday thing. You cannot see the valley, but you can feel with your foot which way the ground slopes. You step downhill, feel again, and step again.\nThe mapping. Your position is the parameter \\(w\\). Your height is the loss. The slope under your foot is the gradient. The length of your step is the learning rate.\nWhere it breaks down. A hill has two directions to move in. A model may have millions, and all of them are adjusted at once.\n\n\n\nThe slope is a derivative\nThe derivative \\(\\dfrac{dL}{dw}\\) says how much the loss \\(L\\) changes when \\(w\\) increases a little:\n\nPositive slope: increasing \\(w\\) increases the loss, so move \\(w\\) down.\nNegative slope: increasing \\(w\\) reduces the loss, so move \\(w\\) up.\nZero slope: flat ground. You have arrived.\n\nIn every case, move against the slope. That gives the update rule:\n\\[\\boxed{\\,w_{\\text{new}} = w_{\\text{old}} - \\eta\\,\\frac{dL}{dw}\\,}\\]\n\\(\\eta\\) (“eta”) is the learning rate, a small positive number you choose. When there are several parameters, the list of all their slopes is called the gradient, written \\(\\nabla L\\) (“nabla L”).\n\n\nThe derivative for our model\nWith \\(L(w) = \\frac1n\\sum (y_i - w x_i)^2\\), use the chain rule: bring the power down, then multiply by the derivative of the inside, which is \\(-x_i\\).\n\\[\\frac{dL}{dw} = \\frac1n\\sum_{i=1}^{n} 2\\,(y_i - w x_i)(-x_i) = -\\frac{2}{n}\\sum_{i=1}^{n} x_i\\,(y_i - w x_i)\\]\n\nWorked by hand: two steps of gradient descent\nSame data. Start at \\(w = 0\\) with \\(\\eta = 0.1\\).\nStep 1. Residuals are 2, 4, 6. The slope is \\(-\\frac23(1\\cdot2 + 2\\cdot4 + 3\\cdot6) = -\\frac23(28) = -18.67\\). Update: \\(w = 0 - 0.1\\times(-18.67) = 1.867\\).\nStep 2. Residuals are \\(0.133, 0.267, 0.4\\). The slope is \\(-\\frac23(0.133 + 0.533 + 1.2) = -1.244\\). Update: \\(w = 1.867 + 0.124 = 1.991\\).\nTwo steps, and we are within 0.01 of the answer. The steps shrink by themselves, because the slope flattens near the bottom.\n\n\nimport numpy as np\n\nx = np.array([1, 2, 3])\ny = np.array([2, 4, 6])\n\nw = 0.0\nlearning_rate = 0.1\nfor step in range(1, 7):\n    residual = y - w * x\n    slope = -2 * np.mean(x * residual)      # dL/dw\n    w = w - learning_rate * slope           # step against the slope\n    print(f\"step {step}: slope {slope:8.3f}   w = {w:.4f}   loss = {np.mean((y - w*x)**2):.6f}\")\n\nstep 1: slope  -18.667   w = 1.8667   loss = 0.082963\nstep 2: slope   -1.244   w = 1.9911   loss = 0.000369\nstep 3: slope   -0.083   w = 1.9994   loss = 0.000002\nstep 4: slope   -0.006   w = 2.0000   loss = 0.000000\nstep 5: slope   -0.000   w = 2.0000   loss = 0.000000\nstep 6: slope   -0.000   w = 2.0000   loss = 0.000000\n\n\n\n\nThe same line as before, without the formula\nIn the last lesson the formula gave the best line for five students: \\(\\hat y = -1.40 + 9.08\\,x\\). Now let gradient descent look for it. There are two parameters, so there are two slopes, and both are updated in every step:\n\\[\\frac{\\partial L}{\\partial w} = -\\frac2n\\sum_i x_i e_i \\qquad\\qquad \\frac{\\partial L}{\\partial b} = -\\frac2n\\sum_i e_i\\]\n\nhours = np.array([2.5, 5.1, 3.2, 8.5, 3.5])\nscore = np.array([21, 47, 27, 75, 30])\n\nw, b = 0.0, 0.0\nfor step in range(1, 1001):\n    residual = score - (b + w * hours)\n    slope_w = -2 * np.mean(hours * residual)\n    slope_b = -2 * np.mean(residual)\n    w = w - 0.03 * slope_w\n    b = b - 0.03 * slope_b\n    if step in (1, 10, 100, 1000):\n        loss = np.mean((score - b - w * hours) ** 2)\n        print(f\"step {step:&gt;4}: w = {w:6.3f}   b = {b:6.3f}   loss = {loss:7.3f}\")\n\nstep    1: w = 13.453   b =  2.400   loss = 653.181\nstep   10: w =  8.567   b =  1.243   loss =   2.431\nstep  100: w =  8.894   b = -0.378   loss =   1.319\nstep 1000: w =  9.079   b = -1.399   loss =   1.130\n\n\nIt arrives at the same line. For a straight line this is a detour. But the same loop works for models that have no formula, and a neural network with millions of weights is trained in just this way.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.3 Loss functions and gradient descent"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/03-loss-and-gradient-descent.html#the-learning-rate",
+    "href": "module-2/unit-2-2/03-loss-and-gradient-descent.html#the-learning-rate",
+    "title": "2.2.3 Loss functions and gradient descent",
+    "section": "4. The learning rate",
+    "text": "4. The learning rate\nThe learning rate decides whether this works at all.\n\n\nShow the plotting code\nimport matplotlib.pyplot as plt\n\nloss = lambda w: np.mean((y[:, None] - np.outer(x, np.atleast_1d(w))) ** 2, axis=0)\nfig, axes = plt.subplots(1, 3, figsize=(8.6, 3.2), sharey=True)\nfor ax, lr, name in zip(\n    axes, (0.01, 0.08, 0.22), (\"Too small: 0.01\", \"Good: 0.08\", \"Too large: 0.22\")\n):\n    grid = np.linspace(-1.5, 5.5, 200)\n    ax.plot(grid, loss(grid), color=\"#8FB4E8\", lw=2.5)\n    w = 0.0\n    path = [w]\n    for _ in range(6):\n        w = w + lr * 2 * np.mean(x * (y - w * x))\n        path.append(w)\n    path = np.array(path)\n    ax.plot(path, loss(path), \"o-\", color=\"#F28C28\", lw=1.3, ms=5)\n    ax.set_title(name)\n    ax.set_xlabel(\"w\")\n    ax.set_ylim(-2, 60)\naxes[0].set_ylabel(\"loss\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: Six steps on the same valley with three learning rates. Too small creeps, a good value settles, too large jumps across the valley and climbs.\n\n\n\n\n\n\nTry it yourself\nMove the sliders. Find the largest learning rate that still settles at the bottom. What happens just above it?\n\nviewof lr = Inputs.range([0.005, 0.24], {value: 0.05, step: 0.005, label: \"Learning rate\"})\nviewof steps = Inputs.range([1, 25], {value: 6, step: 1, label: \"Number of steps\"})\ngdData = { const d = [[1,2],[2,4],[3,6]]; return d; }\nlossAt = w =&gt; d3.mean(gdData, d =&gt; (d[1] - w*d[0])**2)\npath = {\n  let w = 0; const out = [{step: 0, w, loss: lossAt(0)}];\n  for (let i = 1; i &lt;= steps; i++) {\n    w = w + lr * 2 * d3.mean(gdData, d =&gt; d[0]*(d[1] - w*d[0]));\n    out.push({step: i, w, loss: lossAt(w)});\n  }\n  return out;\n}\nPlot.plot({\n  width: 680, height: 330, marginLeft: 55,\n  x: {domain: [-1.5, 5.5], label: \"parameter w\"}, y: {domain: [0, 60], label: \"loss\", grid: true}, clip: true,\n  marks: [\n    Plot.line(d3.range(-1.5, 5.55, 0.05).map(w =&gt; ({w, loss: lossAt(w)})), {x: \"w\", y: \"loss\", stroke: \"#8FB4E8\", strokeWidth: 3}),\n    Plot.line(path, {x: \"w\", y: \"loss\", stroke: \"#F28C28\"}),\n    Plot.dot(path, {x: \"w\", y: \"loss\", fill: \"#F28C28\", r: 4, title: d =&gt; `step ${d.step}: w = ${d.w.toFixed(3)}`})\n  ]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nmd`After **${steps}** steps: w = **${path[path.length-1].w.toFixed(3)}**, loss = **${path[path.length-1].loss.toFixed(3)}**. The best value is w = 2.`\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nWarning⚠️ Watch out: a rising loss means the learning rate is too large\n\n\n\nIf the loss grows from step to step, or turns into nan, divide the learning rate by 10 and try again. If it barely moves, multiply by 3. Features on very different scales cause the same trouble, because one learning rate cannot suit both. That is one more reason to standardise.\n\n\n\n\nThree versions you will hear about\n\n\n\n\n\n\n\n\nVersion\nUses how many examples per step\nNotes\n\n\n\n\nBatch\nAll of them\nSmooth path, slow on large data\n\n\nStochastic (SGD)\nOne\nNoisy path, very cheap steps\n\n\nMini-batch\nA small group, often 32 or 64\nThe usual choice in deep learning",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.3 Loss functions and gradient descent"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/03-loss-and-gradient-descent.html#practice",
+    "href": "module-2/unit-2-2/03-loss-and-gradient-descent.html#practice",
+    "title": "2.2.3 Loss functions and gradient descent",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nTrue values 3, 5, 7 and predictions 2, 5, 10. Compute the MAE and the MSE.\nFor the same residuals, compute the average Huber loss with \\(\\delta = 1\\).\nMinimise \\(L(w) = (w-4)^2\\) from \\(w=0\\) with \\(\\eta = 0.25\\). Do three steps by hand. The derivative is \\(2(w-4)\\).\nRepeat task 3 with \\(\\eta = 1\\). What happens?\nHouse prices are recorded in rupees and a few entries have an extra zero typed by mistake. Which loss would you train with, and why?\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. The residuals are 1, 0, −3. MAE \\(= 4/3 = 1.33\\) and MSE \\(= 10/3 = 3.33\\).\n2. For \\(e=1\\): \\(0.5\\). For \\(e = 0\\): \\(0\\). For \\(e=-3\\): \\(3 - 0.5 = 2.5\\). The average is \\(1.0\\).\n3 and 4.\n\nfor eta in (0.25, 1.0):\n    w = 0\n    path = [w]\n    for _ in range(3):\n        w = w - eta * 2 * (w - 4)\n        path.append(w)\n    print(f\"eta = {eta}: {path}\")\n\neta = 0.25: [0, 2.0, 3.0, 3.5]\neta = 1.0: [0, 8.0, 0.0, 8.0]\n\n\nWith \\(\\eta=0.25\\) the distance to 4 halves each time. With \\(\\eta=1\\) it jumps from 0 to 8 and back for ever: each step is exactly twice the distance to the bottom.\n5. Absolute or Huber loss. An entry ten times too large would dominate the squared error. Better still, find and fix those entries first.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.3 Loss functions and gradient descent"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/03-loss-and-gradient-descent.html#check-yourself",
+    "href": "module-2/unit-2-2/03-loss-and-gradient-descent.html#check-yourself",
+    "title": "2.2.3 Loss functions and gradient descent",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. Which loss is affected most by a single outlier?\n\n\nMAE\n\n\nHuber\n\n\nMSE\n\n\nAll equally\n\n\nQ2. The derivative of the loss at the current \\(w\\) is \\(+6\\). Gradient descent will\n\n\nincrease \\(w\\)\n\n\ndecrease \\(w\\)\n\n\nstop\n\n\nreset \\(w\\) to 0\n\n\nQ3. During training the loss goes 2.1, 5.8, 31, 420. The most likely cause is\n\n\ntoo little data\n\n\na learning rate that is too large\n\n\na learning rate that is too small\n\n\nthe minimum has been reached\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (c). Squaring turns an error of 35 into 1225. Huber becomes linear for large residuals, so it is much less affected.\nA2: (b). The rule subtracts the slope, so a positive slope lowers \\(w\\). Option (a) walks uphill.\nA3: (b). Growing loss means each step overshoots further than the last. A small learning rate would give a slow fall.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nTraining means minimising a loss. For regression the default is mean squared error.\nMSE punishes large errors strongly; MAE and Huber resist outliers.\nGradient descent: new value = old value − learning rate × slope.\n\n\n\n\nNext: the loss tells the computer how to learn. What do you tell people about the result? 2.2.4 Measuring a regression model",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.3 Loss functions and gradient descent"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html",
+    "href": "module-2/unit-2-2/01-datasets.html",
+    "title": "2.2.1 The datasets of this module",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nLoad every dataset used in this module\nSay for each one what a row is, what the target is, and whether it is regression or classification\nExplain why we study small invented data before real data",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html#why-invented-data",
+    "href": "module-2/unit-2-2/01-datasets.html#why-invented-data",
+    "title": "2.2.1 The datasets of this module",
+    "section": "Why invented data?",
+    "text": "Why invented data?\nA dataset is a collection of related records arranged in a structure, usually a table. We use two kinds:\n\nSmall synthetic (invented) sets with one or two features. You can draw them completely, so you can see what an algorithm does.\nReal sets with many features, which show whether the idea survives contact with reality.\n\n\n\n\n\n\n\nTip🧠 Analogy: the flight simulator\n\n\n\nThe everyday thing. A pilot first trains in a simulator, where every situation can be set up on purpose and nothing breaks. Only then comes the real aircraft.\nThe mapping. The simulator is synthetic data: we decide the shape, the noise and the number of points. The aircraft is real data.\nWhere it breaks down. Simulators are built to be as realistic as possible. Our synthetic sets are deliberately too simple, so that one idea at a time stands out.\n\n\nWhat you see in two dimensions does not always carry over to thirty. Use the small sets for intuition and the real sets for conclusions.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html#forge-two-classes-two-features",
+    "href": "module-2/unit-2-2/01-datasets.html#forge-two-classes-two-features",
+    "title": "2.2.1 The datasets of this module",
+    "section": "1. Forge: two classes, two features",
+    "text": "1. Forge: two classes, two features\n26 points with two features and a class, 0 or 1.\n\nimport numpy as np\nfrom sklearn.datasets import make_blobs\n\ndef make_forge():\n    X, y = make_blobs(centers=2, random_state=4, n_samples=30)\n    y[[7, 27]] = 0                              # two deliberately awkward points\n    keep = np.setdiff1d(np.arange(30), [0, 1, 5, 26])\n    return X[keep], y[keep]\n\nX, y = make_forge()\nprint(\"X shape:\", X.shape, \"  class counts:\", np.bincount(y))\n\nX shape: (26, 2)   class counts: [13 13]\n\n\n\nimport matplotlib.pyplot as plt\n\nplt.scatter(*X[y == 0].T, s=45, label=\"class 0\")\nplt.scatter(*X[y == 1].T, s=50, marker=\"^\", label=\"class 1\")\nplt.xlabel(\"first feature\")\nplt.ylabel(\"second feature\")\nplt.legend()\nplt.show()\n\n\n\n\n\n\n\nFigure 1: The forge dataset. The two groups are nearly, but not perfectly, separable by a straight line.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html#wave-one-feature-one-number-to-predict",
+    "href": "module-2/unit-2-2/01-datasets.html#wave-one-feature-one-number-to-predict",
+    "title": "2.2.1 The datasets of this module",
+    "section": "2. Wave: one feature, one number to predict",
+    "text": "2. Wave: one feature, one number to predict\n\ndef make_wave(n_samples=40):\n    rng = np.random.RandomState(42)\n    x = rng.uniform(-3, 3, size=n_samples)\n    y = (np.sin(4 * x) + x + rng.normal(size=n_samples)) / 2\n    return x.reshape(-1, 1), y\n\nX_wave, y_wave = make_wave()\nprint(\"X shape:\", X_wave.shape, \"  y shape:\", y_wave.shape)\n\nX shape: (40, 1)   y shape: (40,)\n\n\nreshape(-1, 1) turns a flat list of 40 numbers into a table with 40 rows and 1 column. scikit-learn always expects \\(X\\) to be a table, even with a single feature.\n\nplt.scatter(X_wave, y_wave, s=30)\nplt.xlabel(\"feature\")\nplt.ylabel(\"target\")\nplt.show()\n\n\n\n\n\n\n\nFigure 2: The wave dataset: a rising trend with ripples and noise.\n\n\n\n\n\n\n\n\n\n\n\nNote📌 Handbook note: mglearn\n\n\n\nThe handbook loads these two sets with import mglearn. That helper package relies on an older scikit-learn and often fails to install today. The two functions above create the same data, with nothing extra to install.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html#breast-cancer-a-real-classification-problem",
+    "href": "module-2/unit-2-2/01-datasets.html#breast-cancer-a-real-classification-problem",
+    "title": "2.2.1 The datasets of this module",
+    "section": "3. Breast cancer: a real classification problem",
+    "text": "3. Breast cancer: a real classification problem\nMeasurements of cell nuclei from 569 tumours. The task is to predict whether a tumour is malignant (cancerous) or benign (harmless).\n\nfrom sklearn.datasets import load_breast_cancer\n\ncancer = load_breast_cancer()\nprint(\"shape  :\", cancer.data.shape)\nfor code, name in enumerate(cancer.target_names):\n    print(f\"class {code}: {name:&lt;10}{(cancer.target == code).sum()} samples\")\nprint(\"features:\", \", \".join(cancer.feature_names[:4]), \"...\")\n\nshape  : (569, 30)\nclass 0: malignant 212 samples\nclass 1: benign    357 samples\nfeatures: mean radius, mean texture, mean perimeter, mean area ...\n\n\n\n\n\n\n\n\nWarning⚠️ Watch out: which class is 1?\n\n\n\nIn this dataset 0 means malignant and 1 means benign. Most people assume the opposite. Get it wrong, and you will report how well you detect healthy patients. Always print target_names first.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html#diabetes-a-real-regression-problem",
+    "href": "module-2/unit-2-2/01-datasets.html#diabetes-a-real-regression-problem",
+    "title": "2.2.1 The datasets of this module",
+    "section": "4. Diabetes: a real regression problem",
+    "text": "4. Diabetes: a real regression problem\nTen measurements for each of 442 patients. The target is a score for how far the disease had progressed one year later.\n\nfrom sklearn.datasets import load_diabetes\n\ndiabetes = load_diabetes(scaled=False)\nprint(\"shape   :\", diabetes.data.shape)\nprint(\"features:\", diabetes.feature_names)\nt = diabetes.target\nprint(f\"target from {t.min():.0f} to {t.max():.0f}, mean {t.mean():.0f}\")\n\nshape   : (442, 10)\nfeatures: ['age', 'sex', 'bmi', 'bp', 's1', 's2', 's3', 's4', 's5', 's6']\ntarget from 25 to 346, mean 152\n\n\nbmi is body mass index, bp is blood pressure, and s1 to s6 are blood test results.\n\n\n\n\n\n\nNote📌 Handbook note: Boston Housing is gone\n\n\n\nThe handbook and the slides use the Boston Housing data. It was removed from scikit-learn in version 1.2, so load_boston now raises an error. One of its columns was built on an assumption that racial segregation raised house prices, and the library’s authors decided it should not be used for teaching regression. We use the diabetes data instead. It has the same role: a real regression problem with around ten features.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html#the-others",
+    "href": "module-2/unit-2-2/01-datasets.html#the-others",
+    "title": "2.2.1 The datasets of this module",
+    "section": "5. The others",
+    "text": "5. The others\n\n\n\n\n\n\n\n\n\n\nDataset\nLoad with\nRows × features\nTask\nUsed in\n\n\n\n\nIris\nload_iris()\n150 × 4\n3 classes\n2.1, 2.3, 2.5\n\n\nWine\nload_wine()\n178 × 13\n3 classes\nPractice\n\n\nDigits\nload_digits()\n1797 × 64\n10 classes\n2.3, 2.5, 2.6\n\n\nMoons\nmake_moons()\nany × 2\n2 classes, curved\n2.3, 2.4, 2.6\n\n\nBlobs\nmake_blobs()\nany × any\nRound groups\n2.3, 2.5, 2.6\n\n\n\nThe digits need a picture to make sense. Each image is a small grid of grey values, and unrolling the grid gives one row of the table.\n\nfrom sklearn.datasets import load_digits\n\ndigits = load_digits()\nfig, axes = plt.subplots(1, 10, figsize=(8.6, 1.3))\nfor ax, image, label in zip(axes, digits.images, digits.target):\n    ax.imshow(image, cmap=\"gray_r\")\n    ax.set_title(label)\n    ax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\nFigure 3: The first ten images in the digits dataset. Each is an 8 × 8 grid of pixels, so each row has 64 features.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html#look-before-you-model",
+    "href": "module-2/unit-2-2/01-datasets.html#look-before-you-model",
+    "title": "2.2.1 The datasets of this module",
+    "section": "6. Look before you model",
+    "text": "6. Look before you model\nBefore any algorithm, look at the data. seaborn is a plotting library built on top of matplotlib that draws the most useful statistical pictures in one line.\nA pair plot draws every feature against every other. On the diagonal it shows how each single feature is distributed.\n\nimport seaborn as sns\nfrom sklearn.datasets import load_iris\n\niris = load_iris(as_frame=True).frame\niris[\"species\"] = iris[\"target\"].map({0: \"setosa\", 1: \"versicolor\", 2: \"virginica\"})\nsns.pairplot(iris.drop(columns=\"target\"), hue=\"species\", height=1.7, markers=[\"o\", \"^\", \"s\"],\n             plot_kws={\"s\": 18})\nplt.show()\n\n\n\n\n\n\n\nFigure 4: A pair plot of iris. The petal measurements separate setosa completely and the other two almost completely. The sepal measurements alone would not.\n\n\n\n\n\nA correlation heatmap shows how strongly two columns rise and fall together. Correlation runs from −1 (one rises as the other falls) through 0 (no straight-line relationship) to +1 (they rise together).\n\ntable = load_diabetes(as_frame=True, scaled=False).frame\n\nplt.figure(figsize=(7.6, 5.6))\nsns.heatmap(table.corr(), annot=True, fmt=\".2f\", cmap=\"RdBu_r\", vmin=-1, vmax=1,\n            annot_kws={\"size\": 8}, linewidths=0.5)\nplt.show()\n\n\n\n\n\n\n\nFigure 5: Correlations in the diabetes data. Read the last row first: bmi and s5 are the most promising single predictors. Then notice s1 and s2: at 0.90 they are nearly copies of each other.\n\n\n\n\n\n\nWorked by hand: one correlation. Take \\(x = 1, 2, 3\\) and \\(y = 2, 4, 9\\), with averages 2 and 5.\n\n\n\n\\(x-\\bar x\\)\n\\(y-\\bar y\\)\nproduct\n\\((x-\\bar x)^2\\)\n\\((y-\\bar y)^2\\)\n\n\n\n\n−1\n−3\n3\n1\n9\n\n\n0\n−1\n0\n0\n1\n\n\n1\n4\n4\n1\n16\n\n\n\nSum\n7\n2\n26\n\n\n\n\\[r = \\frac{\\sum(x-\\bar x)(y-\\bar y)}{\\sqrt{\\sum(x-\\bar x)^2\\ \\sum(y-\\bar y)^2}} = \\frac{7}{\\sqrt{2\\times26}} = 0.97\\]\nClose to 1: they rise together, almost in a straight line.\n\nThe observation about s1 and s2 explains something you will meet in the next lesson: when two features are near copies, a linear model cannot decide how to share the credit between them, and their weights become unreliable.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html#practice",
+    "href": "module-2/unit-2-2/01-datasets.html#practice",
+    "title": "2.2.1 The datasets of this module",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nFor the breast cancer data, what percentage of the samples is benign? What accuracy would a model get by always answering “benign”?\nDraw a scatter plot of mean radius against mean texture, coloured by class. Which of the two features separates the classes better?\nIn the diabetes data, plot bmi against the target. Describe the relationship in one sentence.\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import load_breast_cancer, load_diabetes\n\nc = load_breast_cancer()\nd = load_diabetes(scaled=False)\nprint(f\"benign: {(c.target == 1).mean():.1%}\")\n\nfig, ax = plt.subplots(1, 2, figsize=(8.4, 3.2))\nfor k, m in ((0, \"^\"), (1, \"o\")):\n    rows = c.target == k\n    ax[0].scatter(c.data[rows, 0], c.data[rows, 1], s=12, marker=m, label=c.target_names[k])\nax[0].set_xlabel(\"mean radius\")\nax[0].set_ylabel(\"mean texture\")\nax[0].legend()\nax[1].scatter(d.data[:, 2], d.target, s=12)\nax[1].set_xlabel(\"bmi\")\nax[1].set_ylabel(\"disease progression\")\nplt.tight_layout()\nplt.show()\n\nbenign: 62.7%\n\n\n\n\n\n\n\n\n\n1. 62.7%, so “always benign” already scores 62.7%. Any useful model must beat that clearly. 2. mean radius: the groups separate left to right far more than bottom to top. 3. Progression tends to rise with BMI (body mass index, weight divided by height squared), but with a very wide spread, so BMI alone cannot predict it well.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/01-datasets.html#check-yourself",
+    "href": "module-2/unit-2-2/01-datasets.html#check-yourself",
+    "title": "2.2.1 The datasets of this module",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. In the breast cancer data, the class code 1 means\n\n\nmalignant\n\n\nbenign\n\n\nunknown\n\n\none tumour\n\n\nQ2. Why do we study invented data with two features?\n\n\nReal data is not allowed\n\n\nIt can be drawn completely, so we can see what an algorithm does\n\n\nIt gives higher accuracy\n\n\nAlgorithms accept only two features\n\n\nQ3. Two features have a correlation of −0.95. This means that\n\n\nthey are unrelated\n\n\nas one rises, the other falls, almost in a straight line\n\n\none of them is wrong\n\n\none causes the other to fall\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). Most people expect (a). Always print target_names.\nA2: (b). The conclusions still have to be tested on real data.\nA3: (b). Option (d) goes too far: a correlation shows that two things move together, not why.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nSmall invented data builds intuition; real data tests it.\nBefore modelling, print the shape, the class counts and the meaning of each class code.\nBoston Housing is no longer available. The diabetes data replaces it here.\n\n\n\n\nNext: the first model that you will understand down to its last formula. 2.2.2 Linear regression",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.1 The datasets of this module"
+    ]
+  },
+  {
     "objectID": "module-2/unit-2-1/05-data-preprocessing.html",
     "href": "module-2/unit-2-1/05-data-preprocessing.html",
     "title": "2.1.5 Data preprocessing",
@@ -392,7 +775,7 @@
     "href": "index.html#course-modules",
     "title": "AI & ML Developer: Fundamentals",
     "section": "Course modules",
-    "text": "Course modules\nModules, and the units inside them, are released one at a time. Work through whatever is marked Available.\n\n\nModule 1\nPython Programming with Scientific and Mathematical Applications (53 hours)\nComing soon What it will cover\n\n\nModule 2\nCore Concepts in Machine Learning (42 hours)\nUnit 2.1 available Open Module 2\n\n\nModule 3\nDeep Learning Foundations to Prompt Engineering (25 hours)\nComing soon What it will cover"
+    "text": "Course modules\nModules, and the units inside them, are released one at a time. Work through whatever is marked Available.\n\n\nModule 1\nPython Programming with Scientific and Mathematical Applications (53 hours)\nComing soon What it will cover\n\n\nModule 2\nCore Concepts in Machine Learning (42 hours)\nUnits 2.1 and 2.2 available Open Module 2\n\n\nModule 3\nDeep Learning Foundations to Prompt Engineering (25 hours)\nComing soon What it will cover"
   },
   {
     "objectID": "index.html#how-every-lesson-is-laid-out",
@@ -453,7 +836,7 @@
     "href": "module-2/index.html#the-units",
     "title": "Module 2: Core Concepts in Machine Learning",
     "section": "The units",
-    "text": "The units\nUnits are released one at a time. Unit 2.1 is open now, and the others follow as the course moves on.\n\n\n\nUnit\nTitle\nTheory (h)\nPractical (h)\nQuestion it answers\nStatus\n\n\n\n\n2.1\nIntroduction to Machine Learning\n3\n0\nWhat does it mean for a machine to learn?\nAvailable\n\n\n2.2\nSupervised Learning: Regression\n3\n4\nHow do I predict a number?\nComing soon\n\n\n2.3\nSupervised Learning: Classification\n4\n8\nHow do I predict a category?\nComing soon\n\n\n2.4\nNon-Parametric Techniques\n2\n1\nWhat if I do not want to assume a formula?\nComing soon\n\n\n2.5\nModel Evaluation\n2\n4\nHow do I know the model is any good?\nComing soon\n\n\n2.6\nUnsupervised Learning\n4\n7\nWhat if nobody has labelled the data?\nComing soon\n\n\n\nThe units build on each other. Units 2.2 to 2.4 give you models that learn from labelled examples. Unit 2.5 returns to all of them and asks whether you should believe them. Unit 2.6 then removes the labels. (In the handbook, the last two units are in the other order: unsupervised learning is Unit 2.5 and model evaluation is Unit 2.6.)\n\n\n\n\n\nflowchart LR\n  A[\"2.1 What is ML?\"] --&gt; B[\"2.2 Regression&lt;br/&gt;predict a number\"]\n  B --&gt; C[\"2.3 Classification&lt;br/&gt;predict a category\"]\n  C --&gt; D[\"2.4 Non-parametric&lt;br/&gt;k-NN, trees, ensembles\"]\n  D --&gt; E[\"2.5 Evaluation&lt;br/&gt;can I trust it?\"]\n  A --&gt; F[\"2.6 Unsupervised&lt;br/&gt;no labels\"]\n\n\n How the units of Module 2 fit together.",
+    "text": "The units\nUnits are released one at a time. Units 2.1 and 2.2 are open now, and the others follow as the course moves on.\n\n\n\nUnit\nTitle\nTheory (h)\nPractical (h)\nQuestion it answers\nStatus\n\n\n\n\n2.1\nIntroduction to Machine Learning\n3\n0\nWhat does it mean for a machine to learn?\nAvailable\n\n\n2.2\nSupervised Learning: Regression\n3\n4\nHow do I predict a number?\nAvailable\n\n\n2.3\nSupervised Learning: Classification\n4\n8\nHow do I predict a category?\nComing soon\n\n\n2.4\nNon-Parametric Techniques\n2\n1\nWhat if I do not want to assume a formula?\nComing soon\n\n\n2.5\nModel Evaluation\n2\n4\nHow do I know the model is any good?\nComing soon\n\n\n2.6\nUnsupervised Learning\n4\n7\nWhat if nobody has labelled the data?\nComing soon\n\n\n\nThe units build on each other. Units 2.2 to 2.4 give you models that learn from labelled examples. Unit 2.5 returns to all of them and asks whether you should believe them. Unit 2.6 then removes the labels. (In the handbook, the last two units are in the other order: unsupervised learning is Unit 2.5 and model evaluation is Unit 2.6.)\n\n\n\n\n\nflowchart LR\n  A[\"2.1 What is ML?\"] --&gt; B[\"2.2 Regression&lt;br/&gt;predict a number\"]\n  B --&gt; C[\"2.3 Classification&lt;br/&gt;predict a category\"]\n  C --&gt; D[\"2.4 Non-parametric&lt;br/&gt;k-NN, trees, ensembles\"]\n  D --&gt; E[\"2.5 Evaluation&lt;br/&gt;can I trust it?\"]\n  A --&gt; F[\"2.6 Unsupervised&lt;br/&gt;no labels\"]\n\n\n How the units of Module 2 fit together.",
     "crumbs": [
       "Module 2",
       "Module 2 overview"
@@ -670,6 +1053,402 @@
     "crumbs": [
       "Module 2",
       "2.1 Introduction to ML"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html",
+    "href": "module-2/unit-2-2/02-linear-regression.html",
+    "title": "2.2.2 Linear regression",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nFind a line in a small table, and say in plain words what its two numbers mean\nPredict with the line, and check it on days that were kept aside\nDerive the least-squares formulas, and compute the best line by hand\nFit simple and multiple linear regression in scikit-learn, and read the weights\nKnow when a straight line is the wrong model",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#the-cycle-shop",
+    "href": "module-2/unit-2-2/02-linear-regression.html#the-cycle-shop",
+    "title": "2.2.2 Linear regression",
+    "section": "1. The cycle shop",
+    "text": "1. The cycle shop\nA shop sells cycles. The owner has noticed that warm days are good days, so every evening two numbers go into a diary: the temperature and the number of cycles sold. Tomorrow will be 70 °F. How many cycles should be ready in the shop?\nThe answer is a number, not a label such as yes or no. Predicting a number is called regression. Here is the diary:\n\n\n\nDay\n1\n2\n3\n4\n5\n6\n\n\n\n\nTemperature \\(x\\)\n56\n61\n67\n72\n76\n82\n\n\nCycles sold \\(y\\)\n115\n126\n137\n140\n152\n156\n\n\n\nThe temperature is in degrees Fahrenheit: 56 °F is a cool day of 13 °C, and 82 °F is a warm day of 28 °C.\nThe two rows have names that you will meet in every book:\n\n\n\n\n\n\n\n\n\nIn the cycle shop\nOther names\n\n\n\n\n\\(x\\)\nThe temperature. We know it before the day begins\nFeature, input, independent variable\n\n\n\\(y\\)\nThe cycles sold. We want to predict it\nLabel, target, output, dependent variable: its value depends on \\(x\\)\n\n\n\n\nKeep some days aside\nThe diary has five more days. We do not use them to find our rule. They wait until the rule is ready, and then they show whether it also works on days that it has never seen.\n\n\n\nDay\n7\n8\n9\n10\n11\n\n\n\n\nTemperature \\(x\\)\n54\n62\n68\n74\n80\n\n\nCycles sold \\(y\\)\n114\n129\n130\n152\n154\n\n\n\nThe first six days are the training data. The last five are the validation data. It is like an exam: a question that you have already practised with the answer shows nothing about what you understood.\n\nimport numpy as np\nimport pandas as pd\n\ntrain = pd.DataFrame({\n    \"temp\":   [56, 61, 67, 72, 76, 82],\n    \"cycles\": [115, 126, 137, 140, 152, 156],\n})\nvalid = pd.DataFrame({\n    \"temp\":   [54, 62, 68, 74, 80],\n    \"cycles\": [114, 129, 130, 152, 154],\n})\nprint(\"training days  :\", len(train))\nprint(\"validation days:\", len(valid))\n\ntraining days  : 6\nvalidation days: 5",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#from-points-to-a-line",
+    "href": "module-2/unit-2-2/02-linear-regression.html#from-points-to-a-line",
+    "title": "2.2.2 Linear regression",
+    "section": "2. From points to a line",
+    "text": "2. From points to a line\nDraw one point for each training day: the temperature to the right, the cycles sold upwards. The points climb from left to right, almost in a row. So take a ruler and draw a straight line through the middle of them. That is linear regression: a straight line that describes how \\(y\\) changes with \\(x\\).\n\n\nShow the plotting code\nimport matplotlib.pyplot as plt\n\ndef by_eye(t):\n    return 35 + 1.5 * t\n\nfig, ax = plt.subplots(1, 2, figsize=(8.6, 3.3), sharey=True)\nax[0].scatter(train.temp, train.cycles, s=45, zorder=3)\nax[1].scatter(train.temp, train.cycles, s=45, zorder=3)\nax[1].plot([52, 86], [by_eye(52), by_eye(86)], color=\"#F28C28\", lw=2.5)\nax[0].set_title(\"1. Plot the six training days\")\nax[1].set_title(\"2. Draw a line through the middle\")\nax[0].set_ylabel(\"cycles sold $y$\")\nax[0].set_xlabel(\"temperature $x$ (°F)\")\nax[1].set_xlabel(\"temperature $x$ (°F)\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: The same six days twice. Left: one point for each day. Right: a line drawn by eye with a ruler. Some points lie above it and some below.\n\n\n\n\n\n\nRead the line: where it starts and how steeply it climbs\nTwo numbers are enough to describe a straight line.\n\nThe start. Follow the line to the left until the temperature is 0. There it meets the vertical axis at 35. This is the intercept.\nThe climb. Go one degree to the right, and the line rises by 1.5. This is the slope.\n\n\n\nShow the plotting code\nfig, ax = plt.subplots(figsize=(7.4, 3.9))\nax.plot([0, 54], [by_eye(0), by_eye(54)], color=\"#F28C28\", lw=2, ls=\"--\")\nax.plot([54, 88], [by_eye(54), by_eye(88)], color=\"#F28C28\", lw=2.5)\nax.scatter(train.temp, train.cycles, s=35, zorder=3)\nax.plot([60, 80, 80], [125, 125, 155], color=\"#001F46\", lw=2)\nax.text(61, 109, \"20 degrees warmer\")\nax.text(81.5, 136, \"30 cycles more\")\nax.scatter([0], [35], s=80, color=\"#001F46\", zorder=4, clip_on=False)\nax.text(3, 24, \"start (intercept): 35\")\nax.text(27, 88, \"no days here\", ha=\"right\", color=\"#748394\")\nax.set_xlim(0, 103)\nax.set_ylim(0, 180)\nax.set_xlabel(\"temperature $x$ (°F)\")\nax.set_ylabel(\"cycles sold $y$\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: The line, followed to the left until the temperature is 0. It starts at 35. From 60 to 80 degrees it climbs by 30 cycles, which is 1.5 cycles for each degree.\n\n\n\n\n\n\nWorked by hand: two points on the line give both numbers\nRead two points from the line, for example 125 cycles at 60 °F and 155 cycles at 80 °F.\n\nSlope = how far up ÷ how far right \\(= \\dfrac{155-125}{80-60} = \\dfrac{30}{20} = 1.5\\)\nStart = go back from 60 °F to 0 °F: \\(125 - 1.5\\times60 = 125 - 90 = 35\\)\n\n\nPut the two numbers together, and the rule of the shop is ready:\n\\[f(x) = 35 + 1.5\\,x\\]\nIn words: take 35 and add one and a half cycles for every degree. Tomorrow will be 70 °F, so\n\\[f(70) = 35 + 1.5\\times70 = 35 + 105 = 140 \\text{ cycles}\\]\nThe owner should have about 140 cycles ready.\n\n\nThe same equation in different letters\nThe result of the line is a prediction, not something that anybody has counted. To show this, we put a hat on the \\(y\\) and read it “y hat”:\n\\[\\hat y = b + w\\,x\\]\n\n\\(b\\) is the intercept: the prediction when \\(x=0\\). Here it is 35.\n\\(w\\) is the slope, also called weight or coefficient: how much \\(\\hat y\\) changes when \\(x\\) rises by 1. Here it is 1.5.\n\nAt school you wrote \\(y = mx + c\\). Some books write \\(y = b_0 + b_1x\\). It is always the same: a start plus a slope times \\(x\\). With only one feature this is called simple linear regression.\n\n\n\n\n\n\nWarning⚠️ Watch out: the intercept is not always a fact about the world\n\n\n\nThe 35 does not mean that the shop sells 35 cycles at 0 °F, which is −18 °C. The diary has no such day. The number 35 only puts the line at the right height for the temperatures that we do know, from 54 to 82 °F.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#check-the-line-on-the-days-kept-aside",
+    "href": "module-2/unit-2-2/02-linear-regression.html#check-the-line-on-the-days-kept-aside",
+    "title": "2.2.2 Linear regression",
+    "section": "3. Check the line on the days kept aside",
+    "text": "3. Check the line on the days kept aside\nNow the five validation days come out of the drawer. For each of them we compute the prediction, and compare it with the cycles that were really sold.\n\nWorked by hand: five predictions and five errors\n\n\n\n\n\n\n\n\n\nTemperature \\(x\\)\nSold \\(y\\)\nPredicted \\(\\hat y = 35+1.5x\\)\nError \\(y-\\hat y\\)\n\n\n\n\n54\n114\n\\(35+81=116\\)\n−2\n\n\n62\n129\n\\(35+93=128\\)\n+1\n\n\n68\n130\n\\(35+102=137\\)\n−7\n\n\n74\n152\n\\(35+111=146\\)\n+6\n\n\n80\n154\n\\(35+120=155\\)\n−1\n\n\n\nForget the signs and take the average: \\((2+1+7+6+1)/5 = 17/5 = 3.4\\).\nThe line is wrong by 3.4 cycles on average, on days that sold 114 to 154. That is a useful rule for the owner.\n\nThe error at one point is called its residual: the true value minus the prediction.\n\\[e_i = y_i - \\hat y_i\\]\nIn the picture it is the vertical gap between the point and the line. A positive residual means that the shop sold more than predicted, a negative one that it sold less.\n\n\nShow the plotting code\ndef gap(x, y, text):\n    ax.plot([x, x], [by_eye(x), y], color=\"#F28C28\", lw=2.5)\n    side = 9 if y &gt; by_eye(x) else -9          # above or below the point\n    ax.annotate(text, (x, y), xytext=(0, side), weight=\"bold\",\n                textcoords=\"offset points\", ha=\"center\",\n                va=\"bottom\" if side &gt; 0 else \"top\")\n\nfig, ax = plt.subplots(figsize=(7, 3.7))\nax.plot([52, 84], [by_eye(52), by_eye(84)], color=\"#001F46\", lw=2,\n        label=\"$\\\\hat y = 35 + 1.5x$\")\nax.scatter(train.temp, train.cycles, color=\"#A9BCD6\", label=\"training days\")\nax.scatter(valid.temp, valid.cycles, marker=\"^\", s=60, color=\"#F28C28\",\n           zorder=3, label=\"validation days\")\ngap(54, 114, \"−2\")\ngap(62, 129, \"+1\")\ngap(68, 130, \"−7\")\ngap(74, 152, \"+6\")\ngap(80, 154, \"−1\")\nax.set_ylim(106, 164)\nax.set_xlabel(\"temperature $x$ (°F)\")\nax.set_ylabel(\"cycles sold $y$\")\nax.legend()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 3: The five validation days and the line. Each vertical gap is a residual. The line never saw these days, and it is still close to them.\n\n\n\n\n\nThe same check in code, one column after the other:\n\nvalid[\"predicted\"] = 35 + 1.5 * valid[\"temp\"]\nvalid[\"error\"] = valid[\"cycles\"] - valid[\"predicted\"]\nprint(valid)\nprint(\"average size of the error:\", valid[\"error\"].abs().mean())\n\n   temp  cycles  predicted  error\n0    54     114      116.0   -2.0\n1    62     129      128.0    1.0\n2    68     130      137.0   -7.0\n3    74     152      146.0    6.0\n4    80     154      155.0   -1.0\naverage size of the error: 3.4\n\n\nWhy is the line not exact? Temperature is not the only thing that decides. Perhaps it rained on one day, and another was a holiday. The diary does not say so, and the line cannot know it. Lesson 2.2.4 returns to these five errors and turns them into the usual scores.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#which-line-is-best",
+    "href": "module-2/unit-2-2/02-linear-regression.html#which-line-is-best",
+    "title": "2.2.2 Linear regression",
+    "section": "4. Which line is best?",
+    "text": "4. Which line is best?\nWe drew the line by eye. Another person with another ruler gets another line. We need a fair way to say which one is better.\nFirst idea: add up the residuals. It fails. Take a flat line at the average of the six training days, 137.67. It says “about 138 cycles” on every day, warm or cold. Its residuals are\n\\[-22.67 - 11.67 - 0.67 + 2.33 + 14.33 + 18.33 \\approx 0\\]\nLarge errors above and below cancel, and a useless line looks perfect.\nBetter idea: square every residual first, then add. A square is never negative, so nothing can cancel. The best line is the one with the smallest sum of squared residuals. This is called ordinary least squares (OLS).\n\n\n\n\n\n\n\n\nLine, judged on the six training days\nSum of residuals\nSum of squared residuals\n\n\n\n\nFlat, \\(\\hat y = 137.67\\)\n0\n1197.3\n\n\nToo flat, \\(\\hat y = 80 + 0.8x\\)\n14.8\n354.8\n\n\nOurs by eye, \\(\\hat y = 35 + 1.5x\\)\n−5\n40.5\n\n\nThe best possible line (section 5)\n0\n33.1\n\n\n\n\n\nShow the plotting code\nfrom matplotlib.patches import Rectangle\n\ndef squares(ax, b, w, title):\n    for x, y in zip(train.temp, train.cycles):\n        p = b + w * x\n        ax.add_patch(Rectangle((x, min(y, p)), abs(y - p), abs(y - p),\n                               color=\"#F28C28\", alpha=0.35))\n        ax.plot([x, x], [y, p], color=\"#F28C28\", lw=2)\n    ax.plot([50, 96], [b + w * 50, b + w * 96], color=\"#001F46\", lw=2)\n    ax.scatter(train.temp, train.cycles, zorder=3)\n    total = ((train.cycles - b - w * train.temp) ** 2).sum()\n    ax.set_title(f\"{title}\\nsum of squares {total:.1f}\")\n    ax.set_xlabel(\"temperature (°F)\")\n    ax.set_aspect(\"equal\")\n    ax.set_xlim(50, 96)\n    ax.set_ylim(110, 164)\n\nfig, ax = plt.subplots(1, 2, figsize=(8.6, 4.5), sharey=True)\nsquares(ax[0], 80, 0.8, \"A poor line\")\nsquares(ax[1], 28.367, 1.58405, \"The least-squares line\")\nax[0].set_ylabel(\"cycles sold\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 4: Each residual drawn as a square. Least squares looks for the line with the smallest orange area in total.\n\n\n\n\n\n\n\n\n\n\n\nTip🧠 Analogy: a rod held by springs\n\n\n\nThe everyday thing. Fix one end of a spring to each nail in a board and the other end to a stiff rod. Let go. The rod settles where the springs are, all together, stretched as little as possible.\nThe mapping. Nails are data points, the rod is the line, and the stretch of a spring is a residual. The energy in a spring grows with the square of its stretch, so the resting position is exactly the least-squares line. One nail far away pulls hard, just as an outlier does.\nWhere it breaks down. These springs may only pull straight up and down, because we measure the error in \\(y\\). Real springs would pull at an angle.\n\n\n\nTry it: be the algorithm\nMove the line and watch the sum of the squared residuals. First set our line by eye, \\(w=1.5\\) and \\(b=35\\), and read 40.5. Can you beat it?\n\nviewof slope = Inputs.range([0, 3], {value: 0.8, step: 0.01, label: \"Slope w\"})\nviewof icept = Inputs.range([0, 120], {value: 80, step: 0.5, label: \"Intercept b\"})\ndays = [{t: 56, c: 115}, {t: 61, c: 126}, {t: 67, c: 137}, {t: 72, c: 140}, {t: 76, c: 152}, {t: 82, c: 156}]\nfitted = days.map(d =&gt; ({...d, p: icept + slope*d.t}))\ntotal = d3.sum(fitted, d =&gt; (d.c - d.p)**2)\nPlot.plot({\n  width: 680, height: 340, x: {domain: [50, 88], label: \"temperature (°F)\"}, y: {domain: [95, 175], label: \"cycles sold\", grid: true}, clip: true,\n  marks: [\n    Plot.line([{t: 50, c: icept + slope*50}, {t: 88, c: icept + slope*88}], {x: \"t\", y: \"c\", stroke: \"#001F46\", strokeWidth: 2.5}),\n    Plot.link(fitted, {x1: \"t\", x2: \"t\", y1: \"c\", y2: \"p\", stroke: \"#F28C28\", strokeWidth: 2}),\n    Plot.dot(fitted, {x: \"t\", y: \"c\", fill: \"#004FB4\", r: 6})\n  ]\n})\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nmd`Sum of squared residuals: **${total.toFixed(1)}**. ${total &lt; 34 ? \"Excellent, that is almost the least-squares line.\" : total &lt; 40.5 ? \"Better than our line by eye. The best line reaches 33.1.\" : \"Our line by eye reaches 40.5, the best line 33.1.\"}`",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#the-formula-for-the-best-line",
+    "href": "module-2/unit-2-2/02-linear-regression.html#the-formula-for-the-best-line",
+    "title": "2.2.2 Linear regression",
+    "section": "5. The formula for the best line",
+    "text": "5. The formula for the best line\nNobody has to move a ruler. A short calculation finds the best line at once.\n\nWhere the formulas come from\nCall the sum of the squared residuals \\(S(w,b)=\\sum_i (y_i - b - w x_i)^2\\). Every choice of \\(w\\) and \\(b\\) gives one value of \\(S\\), and together these values form a valley. At its lowest point the ground is flat in every direction. The steepness of a curve is its derivative, so we set both derivatives to zero.\nFirst, for \\(b\\):\n\\[\\frac{\\partial S}{\\partial b} = -2\\sum_i (y_i - b - w x_i) = 0 \\;\\Rightarrow\\; b = \\bar y - w\\bar x\\]\n\\(\\bar x\\) and \\(\\bar y\\) (“x bar”, “y bar”) are the averages. So the best line always passes through the average point \\((\\bar x,\\bar y)\\).\nThen, for \\(w\\), substituting that \\(b\\):\n\\[w = \\frac{\\sum_i (x_i-\\bar x)(y_i-\\bar y)}{\\sum_i (x_i-\\bar x)^2}\\]\nRead it slowly. The top is large when \\(x\\) and \\(y\\) are above average together and below average together: warm days with many cycles, cool days with few. The bottom measures how spread out \\(x\\) is. The slope is “how much they move together” divided by “how much \\(x\\) moves”.\n\nWorked by hand: the six days of the cycle shop\nThe averages are \\(\\bar x = 414/6 = 69\\) degrees and \\(\\bar y = 826/6 = 137.67\\) cycles.\n\n\n\n\\(x\\)\n\\(y\\)\n\\(x-\\bar x\\)\n\\(y-\\bar y\\)\nproduct\n\\((x-\\bar x)^2\\)\n\n\n\n\n56\n115\n−13\n−22.67\n294.67\n169\n\n\n61\n126\n−8\n−11.67\n93.33\n64\n\n\n67\n137\n−2\n−0.67\n1.33\n4\n\n\n72\n140\n3\n2.33\n7.00\n9\n\n\n76\n152\n7\n14.33\n100.33\n49\n\n\n82\n156\n13\n18.33\n238.33\n169\n\n\n\n\n\nSum\n735\n464\n\n\n\n\\[w = \\frac{735}{464} = 1.584 \\qquad b = 137.67 - 1.584\\times69 = 28.37\\]\nThe best line is \\(\\hat y = 28.37 + 1.584\\,x\\). Each degree goes with about 1.6 more cycles. For tomorrow, at 70 °F, it predicts \\(28.37 + 110.88 \\approx 139\\) cycles.\n\n\n\nThe same in code\nFirst the two formulas, written as on paper:\n\nx = train[\"temp\"]\ny = train[\"cycles\"]\n\ndx = x - x.mean()\ndy = y - y.mean()\nw = (dx * dy).sum() / (dx ** 2).sum()\nb = y.mean() - w * x.mean()\nprint(\"by formula   : w =\", w.round(3), \" b =\", b.round(3))\n\nby formula   : w = 1.584  b = 28.367\n\n\nThen scikit-learn, which does the same calculation for us:\n\nfrom sklearn.linear_model import LinearRegression\n\nmodel = LinearRegression()\nmodel.fit(train[[\"temp\"]], train[\"cycles\"])\nw_sk = model.coef_[0].round(3)\nb_sk = model.intercept_.round(3)\nprint(\"scikit-learn : w =\", w_sk, \" b =\", b_sk)\n\ntomorrow = pd.DataFrame({\"temp\": [70]})\nprint(\"at 70 degrees:\", model.predict(tomorrow).round(1))\n\nscikit-learn : w = 1.584  b = 28.367\nat 70 degrees: [139.3]\n\n\n\nfit finds the line from the training days. The double brackets in train[[\"temp\"]] give a table with one column, because a model may have many features.\ncoef_ holds the slope and intercept_ the start. The underscore at the end always marks something learned from data.\npredict puts new values of \\(x\\) into the line.\n\nLast, the check on the validation days, as before:\n\npredicted = model.predict(valid[[\"temp\"]])\nerror = valid[\"cycles\"] - predicted\nprint(error.round(1).tolist())\nprint(\"average size of the error:\", error.abs().mean().round(2))\n\n[0.1, 2.4, -6.1, 6.4, -1.1]\naverage size of the error: 3.22\n\n\nThe line by eye was wrong by 3.4 cycles on average, and the computed line is wrong by 3.2.\n\n\nTwo lines, nearly the same\nBy eye we had \\(35 + 1.5x\\). The formula gives \\(28.4 + 1.58x\\). The starting values look very different, and still both lines are almost equal where the data is.\n\n\n\n\n\n\n\n\n\nTemperature\nBy eye: \\(35+1.5x\\)\nBy formula: \\(28.37+1.584x\\)\nDifference\n\n\n\n\n56 °F\n119.0\n117.1\n1.9\n\n\n70 °F\n140.0\n139.3\n0.7\n\n\n82 °F\n158.0\n158.3\n0.3\n\n\n0 °F, far outside\n35.0\n28.4\n6.6\n\n\n\n\n\nShow the plotting code\nfig, ax = plt.subplots(1, 2, figsize=(8.6, 3.3))\nnear, far = np.array([52, 86]), np.array([0, 86])\nax[0].plot(near, by_eye(near), color=\"#F28C28\", lw=2.5, label=\"by eye\")\nax[0].plot(near, b + w * near, color=\"#001F46\", lw=2, ls=\"--\", label=\"by formula\")\nax[1].plot(far, by_eye(far), color=\"#F28C28\", lw=2.5)\nax[1].plot(far, b + w * far, color=\"#001F46\", lw=2, ls=\"--\")\nax[0].scatter(x, y, zorder=3)\nax[1].scatter(x, y, s=18, zorder=3)\nax[1].set_ylim(0, 172)\nax[1].text(1, 47, \"35\", color=\"#B85F00\", weight=\"bold\")\nax[1].text(5, 14, \"28.4\", color=\"#001F46\", weight=\"bold\")\nax[0].set_title(\"Where the data is\")\nax[1].set_title(\"Followed back to 0 °F\")\nax[0].set_xlabel(\"temperature (°F)\")\nax[1].set_xlabel(\"temperature (°F)\")\nax[0].set_ylabel(\"cycles sold\")\nax[0].legend()\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 5: Left: among the six days the two lines can hardly be told apart. Right: a small tilt moves the far end a lot, so the starting values differ.\n\n\n\n\n\n\n\nThe way of every regression\nThe cycle shop has shown the whole way. It stays the same for a thousand features and a million rows:\n\nCollect data with features \\(x\\) and the known answers \\(y\\).\nSplit it: most rows for training, some kept aside.\nFit: let the algorithm find the function from \\(x\\) to \\(\\hat y\\).\nCheck the predictions on the rows kept aside.\nUse the model for new cases, if you are content with the size of the errors.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#more-examples-the-same-method",
+    "href": "module-2/unit-2-2/02-linear-regression.html#more-examples-the-same-method",
+    "title": "2.2.2 Linear regression",
+    "section": "6. More examples, the same method",
+    "text": "6. More examples, the same method\n\nTaxi receipts: a rule without errors\nYou keep your taxi receipts. Nobody tells you how the fare is calculated.\n\nrides = pd.DataFrame({\n    \"miles\": [1, 3.5, 5, 2, 10, 7.5, 12, 4, 15, 8],\n    \"fare\":  [7, 12, 15, 9, 25, 20, 29, 13, 35, 21],\n})\nrides.T\n\n\n\n\n\n\n\n\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n\n\n\n\nmiles\n1.0\n3.5\n5.0\n2.0\n10.0\n7.5\n12.0\n4.0\n15.0\n8.0\n\n\nfare\n7.0\n12.0\n15.0\n9.0\n25.0\n20.0\n29.0\n13.0\n35.0\n21.0\n\n\n\n\n\n\n\nHere \\(x\\) is the distance and \\(y\\) is the fare. Let linear regression look for the rule:\n\ntaxi = LinearRegression().fit(rides[[\"miles\"]], rides[\"fare\"])\nprint(\"start:\", taxi.intercept_.round(2))\nprint(\"slope:\", taxi.coef_.round(2))\n\nstart: 5.0\nslope: [2.]\n\n\n\n\nShow the plotting code\nfig, ax = plt.subplots(figsize=(6.8, 3.5))\nax.plot([0, 16], [5, 37], color=\"#F28C28\", lw=2.5)\nax.scatter(rides.miles, rides.fare, s=45, zorder=3)\nax.scatter([0], [5], s=80, color=\"#001F46\", zorder=4, clip_on=False)\nax.text(0.6, 2.6, \"base fare: 5 dollars\")\nax.plot([8, 10, 10], [21, 21, 25], color=\"#001F46\", lw=2)\nax.text(8.1, 17.6, \"2 miles more\")\nax.text(10.3, 22, \"4 dollars more\")\nax.set_xlim(0, 16.5)\nax.set_ylim(0, 39)\nax.set_xlabel(\"miles $x$\")\nax.set_ylabel(\"fare $y$ (dollars)\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 6: All ten receipts lie exactly on the line. Where it starts is the base fare, and how steeply it climbs is the price of a mile.\n\n\n\n\n\nThe model has found the price list: a base fare of 5 dollars, plus 2 dollars for every mile. Check it with the first receipt: \\(5 + 2\\times1 = 7\\). Compare it with the cycle shop:\n\n\n\n\n\n\n\n\n\nCycle shop\nTaxi\n\n\n\n\nSlope\n1.5 cycles more for each degree\n2 dollars more for each mile\n\n\nIntercept\nOnly sets the height of the line\nA real price: the base fare\n\n\nResiduals\nA few cycles each day. Other things count too\nAll zero. Nothing else decides the fare\n\n\n\n\n\nHours of study and exam marks\nFive students, their hours of study and their marks. As in the cycle shop, the points do not lie exactly on a line.\n\n\n\nHours \\(x\\)\n2.5\n5.1\n3.2\n8.5\n3.5\n\n\n\n\nMarks \\(y\\)\n21\n47\n27\n75\n30\n\n\n\nFill in the table with the two sums yourself before you open the solution.\n\n\n\n\n\n\nTipWorked by hand: the five students\n\n\n\n\n\n\\(\\bar x = 22.8/5 = 4.56\\) and \\(\\bar y = 200/5 = 40\\).\n\n\n\n\\(x\\)\n\\(y\\)\n\\(x-\\bar x\\)\n\\(y-\\bar y\\)\nproduct\n\\((x-\\bar x)^2\\)\n\n\n\n\n2.5\n21\n−2.06\n−19\n39.14\n4.24\n\n\n5.1\n47\n0.54\n7\n3.78\n0.29\n\n\n3.2\n27\n−1.36\n−13\n17.68\n1.85\n\n\n8.5\n75\n3.94\n35\n137.90\n15.52\n\n\n3.5\n30\n−1.06\n−10\n10.60\n1.12\n\n\n\n\n\nSum\n209.10\n23.03\n\n\n\n\\[w = \\frac{209.10}{23.03} = 9.08 \\qquad b = 40 - 9.08\\times4.56 = -1.40\\]\n\n\n\n\nstudy = pd.DataFrame({\n    \"hours\": [2.5, 5.1, 3.2, 8.5, 3.5],\n    \"marks\": [21, 47, 27, 75, 30],\n})\nexam = LinearRegression().fit(study[[\"hours\"]], study[\"marks\"])\nprint(\"start:\", exam.intercept_.round(2))\nprint(\"slope:\", exam.coef_.round(2))\n\nsix = pd.DataFrame({\"hours\": [6]})\nprint(\"6 hours:\", exam.predict(six).round(0))\n\nstart: -1.4\nslope: [9.08]\n6 hours: [53.]\n\n\nReading it: each extra hour of study goes with about 9 more marks. The intercept of −1.40 is no real mark. As in the cycle shop, it only sets the height of the line. The next lesson finds this line again, without any formula.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#several-features-multiple-linear-regression",
+    "href": "module-2/unit-2-2/02-linear-regression.html#several-features-multiple-linear-regression",
+    "title": "2.2.2 Linear regression",
+    "section": "7. Several features: multiple linear regression",
+    "text": "7. Several features: multiple linear regression\nTemperature is not everything. Rain keeps customers at home. Suppose the owner also writes down whether it rained, 1 for yes and 0 for no, and the model becomes\n\\[\\hat y = 35 + 1.5\\times\\text{temperature} - 20\\times\\text{rain}\\]\nOn a dry day of 70 °F it predicts \\(35+105-0=140\\) cycles. On a rainy day of 70 °F it predicts \\(35+105-20=120\\). (The −20 is invented for this example.) Every feature gets its own weight, and a negative weight pulls the prediction down.\nWith \\(p\\) features:\n\\[\\hat y = b + w_1x_1 + w_2x_2 + \\cdots + w_px_p = b + \\mathbf{w}\\cdot\\mathbf{x}\\]\n\\(\\mathbf{w}\\cdot\\mathbf{x}\\) is the dot product: multiply matching entries, then add. With one feature the model is a line, with two it is a flat plane, and beyond that a hyperplane. This is multiple linear regression.\n\nSalary from age and experience\nHere are ten employees with two features each.\n\nstaff = pd.DataFrame({\n    \"age\":        [37, 45, 26, 34, 32, 48, 39, 28, 33, 42],\n    \"experience\": [14, 18, 2, 5, 3, 22, 11, 3, 7, 10],\n    \"salary\":     [2400, 2500, 500, 1000, 700,\n                   3000, 2100, 600, 1500, 2000],\n})\nX = staff[[\"age\", \"experience\"]]\ny = staff[\"salary\"]\n\nmodel = LinearRegression().fit(X, y)\nprint(\"start  :\", model.intercept_.round(2))\nprint(\"weights:\", model.coef_.round(2))\n\nstart  : -278.28\nweights: [ 25.78 102.11]\n\n\nAt the same experience, one more year of age goes with about 26 more. At the same age, one more year of experience goes with about 102 more.\n\n\nShow the plotting code\nfig = plt.figure(figsize=(6.6, 4.4))\nax = fig.add_subplot(projection=\"3d\")\nax.tick_params(labelsize=8.5)\nax.scatter(staff.age, staff.experience, y, s=40, color=\"#F28C28\", depthshade=False)\ng1, g2 = np.meshgrid(np.linspace(25, 49, 10), np.linspace(1, 23, 10))\nax.plot_surface(\n    g1,\n    g2,\n    model.intercept_ + model.coef_[0] * g1 + model.coef_[1] * g2,\n    alpha=0.35,\n    color=\"#004FB4\",\n)\nfor i in range(len(staff)):\n    p = model.intercept_ + model.coef_ @ X.iloc[i]\n    ax.plot([staff.age[i]] * 2, [staff.experience[i]] * 2, [y[i], p], color=\"#001F46\", lw=1)\nax.set_xlabel(\"age\")\nax.set_ylabel(\"experience\")\nax.set_title(\"salary (height) against age and experience\", fontsize=11)\nax.view_init(18, -125)\nax.set_box_aspect((1.25, 1.25, 0.8), zoom=0.9)\nplt.show()\n\n\n\n\n\n\n\n\nFigure 7: With two features the model is a flat plane through a cloud of points.\n\n\n\n\n\n\n\nThe formula for many features\nIn matrix form, add a column of ones to \\(X\\) for the intercept. All the slopes are zero when\n\\[\\mathbf{w} = (X^\\top X)^{-1}X^\\top \\mathbf{y}\\]\nThis is the normal equation. \\(X^\\top\\) is \\(X\\) with rows and columns swapped, and the power \\(-1\\) is the matrix inverse, the matrix version of dividing. It is the same idea as before: “how features move with \\(y\\)” divided by “how features move with each other”.\n\nA = np.column_stack([np.ones(len(X)), X])\nprint(np.linalg.solve(A.T @ A, A.T @ y).round(2))\n\n[-278.28   25.78  102.11]\n\n\nThese are the same three numbers: the start, then the two weights.\n\n\nReading several coefficients\nEach weight is the change in the prediction when that feature rises by 1 and all the others stay fixed. The words after “and” matter. Age and experience rise together, so the model has to share the credit between them, and with only ten people the split is uncertain.\n\n\n\n\n\n\nWarning⚠️ Watch out: two traps in reading coefficients\n\n\n\nSize depends on units. In the cycle shop, 1.5 cycles for each degree Fahrenheit and 2.7 cycles for each degree Celsius are the same slope, because one degree Celsius is 1.8 degrees Fahrenheit. Compare weights only after standardising the features.\nA coefficient is not a cause. Ice-cream sales predict drownings, because hot days raise both. Banning ice cream saves nobody.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#when-a-straight-line-is-wrong",
+    "href": "module-2/unit-2-2/02-linear-regression.html#when-a-straight-line-is-wrong",
+    "title": "2.2.2 Linear regression",
+    "section": "8. When a straight line is wrong",
+    "text": "8. When a straight line is wrong\nLinear regression is fast, needs little data and explains itself. Two checks tell you when not to trust it.\n\nStay near the data\nWhat does our line say for a day of 110 °F, which is 43 °C? It says \\(35 + 1.5\\times110 = 200\\) cycles, a record. In truth few people go out to buy a cycle in such heat. The line knows only days from 54 to 82 °F, and it goes straight on for ever. Using a model far outside its data is called extrapolation. Do not do it.\n\n\nShow the plotting code\nfig, ax = plt.subplots(figsize=(7, 3.3))\nax.axvspan(54, 82, color=\"#DCE8F7\")\nax.plot([54, 82], [by_eye(54), by_eye(82)], color=\"#F28C28\", lw=2.5)\nax.plot([82, 115], [by_eye(82), by_eye(115)], color=\"#F28C28\", lw=2, ls=\"--\")\nax.scatter(train.temp, train.cycles, zorder=3)\nax.scatter([110], [200], s=70, marker=\"X\", color=\"#B3261E\", zorder=3)\nax.text(108, 203, \"200 cycles?\", ha=\"right\", color=\"#B3261E\")\nax.text(68, 104, \"days in the diary\", ha=\"center\")\nax.set_xlim(48, 118)\nax.set_ylim(98, 215)\nax.set_xlabel(\"temperature (°F)\")\nax.set_ylabel(\"cycles sold\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 8: The line is supported by data between 54 and 82 °F only. Beyond that it is a guess.\n\n\n\n\n\n\n\nLook for a pattern in the residuals\nLinear regression assumes that the relationship is roughly straight, and that errors have about the same size everywhere. Check by plotting the residuals. A good fit leaves a shapeless cloud. A visible pattern means the line has missed something.\n\n\nShow the plotting code\nrng = np.random.default_rng(0)\nt = np.linspace(0, 10, 60)\nfig, ax = plt.subplots(1, 2, figsize=(8.4, 2.9))\nfor a, v, title in zip(\n    ax,\n    (3 + 2 * t + rng.normal(0, 1.5, 60), 3 + 0.35 * t**2 + rng.normal(0, 1.2, 60)),\n    (\"Straight data: no pattern\", \"Curved data: a clear pattern\"),\n):\n    m = np.polyfit(t, v, 1)\n    a.scatter(t, v - np.polyval(m, t), s=18)\n    a.axhline(0, color=\"#001F46\")\n    a.set_title(title)\n    a.set_xlabel(\"x\")\n    a.set_ylabel(\"residual\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 9: Left: residuals with no pattern, so the line is adequate. Right: a clear curve, so a straight line is the wrong shape.\n\n\n\n\n\nThe lesson on polynomial regression shows what to do in the second case.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#practice",
+    "href": "module-2/unit-2-2/02-linear-regression.html#practice",
+    "title": "2.2.2 Linear regression",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nThe cycle shop. Use the line \\(\\hat y = 35 + 1.5x\\).\n\nHow many cycles do you expect at 65 °F?\nOn that day 140 cycles were sold. What is the residual?\nThe next day is 6 degrees warmer. How many more cycles do you expect?\n\nFit the line again on all eleven days of the cycle shop. Do the two numbers change much?\nBy hand, find the least-squares line for \\((1, 2), (2, 3), (3, 5), (4, 6)\\). Predict \\(y\\) at \\(x=5\\).\nThese are years of experience and salary for 16 people. Fit a line, and explain the slope and the intercept in words.\nyears = [1.1, 1.3, 1.5, 2.0, 2.2, 2.9, 3.0, 3.2,\n         3.2, 3.7, 3.9, 4.0, 4.0, 4.1, 4.5, 4.9]\nsalary = [39343, 46205, 37731, 43525, 39891, 56642,\n          60150, 54445, 64445, 57189, 63218, 55794,\n          56957, 57081, 61111, 67938]\nUse your model from task 4 for a person with 30 years of experience. Should you report the answer?\nFit LinearRegression on the diabetes data with a train/test split. Which standardised feature has the largest positive weight?\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. (a) \\(35 + 1.5\\times65 = 132.5\\), so about 133 cycles. (b) \\(140 - 132.5 = +7.5\\): the shop sold more than predicted. (c) \\(6\\times1.5 = 9\\) more. You do not need the intercept for this.\n2.\n\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\ndays = pd.DataFrame({\n    \"temp\":   [56, 61, 67, 72, 76, 82,\n               54, 62, 68, 74, 80],\n    \"cycles\": [115, 126, 137, 140, 152, 156,\n               114, 129, 130, 152, 154],\n})\nm = LinearRegression().fit(days[[\"temp\"]], days[\"cycles\"])\nprint(\"start:\", m.intercept_.round(2))\nprint(\"slope:\", m.coef_.round(3))\n\nstart: 27.84\nslope: [1.594]\n\n\nHardly: 28.37 becomes 27.84, and 1.584 becomes 1.594. The five new days tell the same story, which is a good sign.\n3. \\(\\bar x = 2.5\\), \\(\\bar y = 4\\). The products are \\(3, 0.5, 0.5, 3\\), with sum 7. The squares sum to 5. So \\(w = 1.4\\), \\(b = 4 - 3.5 = 0.5\\), and \\(\\hat y(5) = 7.5\\).\n4 and 5.\n\nimport numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nyears = np.array([1.1, 1.3, 1.5, 2.0, 2.2, 2.9, 3.0, 3.2,\n                  3.2, 3.7, 3.9, 4.0, 4.0, 4.1, 4.5, 4.9])\nsalary = np.array([39343, 46205, 37731, 43525, 39891, 56642,\n                   60150, 54445, 64445, 57189, 63218, 55794,\n                   56957, 57081, 61111, 67938])\nm = LinearRegression().fit(years.reshape(-1, 1), salary)\nprint(\"slope    :\", m.coef_.round(0))\nprint(\"intercept:\", m.intercept_.round(0))\nprint(\"30 years :\", m.predict([[30]]).round(0))\n\nslope    : [7012.]\nintercept: 32160.0\n30 years : [242522.]\n\n\nEach extra year goes with about 7,000 more salary, starting from about 32,000 for a newcomer. reshape(-1, 1) turns the flat list into a table with one column.\nThe data covers 1 to 5 years only, so the figure for 30 years is extrapolation and should not be reported.\n6.\n\nimport pandas as pd\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nd = load_diabetes(scaled=False)\nX_train, X_test, y_train, y_test = train_test_split(\n    d.data, d.target, random_state=0)\nm = make_pipeline(StandardScaler(), LinearRegression())\nm.fit(X_train, y_train)\nweights = pd.Series(m[-1].coef_, index=d.feature_names)\nprint(weights.sort_values(ascending=False).round(1))\n\ns5     34.5\nbmi    28.9\nbp     14.3\ns2     12.4\ns4      6.6\ns6      1.4\ns3     -0.4\nage    -2.1\nsex    -9.9\ns1    -26.5\ndtype: float64\n\n\nBe careful with s1 and s5: the blood tests are strongly related to one another, so their weights partly cancel.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/02-linear-regression.html#check-yourself",
+    "href": "module-2/unit-2-2/02-linear-regression.html#check-yourself",
+    "title": "2.2.2 Linear regression",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. The cycle shop uses \\(\\hat y = 35 + 1.5\\times\\text{temperature}\\). The 1.5 means\n\n\nthe shop sells 1.5 cycles at 0 °F\n\n\neach extra degree goes with 1.5 more cycles\n\n\nthe line is wrong by 1.5 cycles on average\n\n\n1.5% of the predictions are wrong\n\n\nQ2. Why did the owner keep five days aside?\n\n\nThey were not warm enough\n\n\nA line needs exactly six points\n\n\nTo see whether the line also works on days it has never seen\n\n\nTo make the computer faster\n\n\nQ3. Least squares chooses the line that minimises\n\n\nthe number of points off the line\n\n\nthe sum of the residuals\n\n\nthe sum of squared residuals\n\n\nthe largest residual\n\n\nQ4. A plot of the residuals shows a clear U shape. This suggests\n\n\nthe model is excellent\n\n\nthe relationship is curved\n\n\nthere is too much data\n\n\nthe intercept is zero\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). It is the slope. Option (a) mixes it up with the intercept, 35. The average error in (c) was 3.4.\nA2: (c). The line was drawn to fit the six training days. Only other days can show whether the rule is real.\nA3: (c). Option (b) fails because positive and negative residuals cancel: even the flat line at the average has a residual sum of zero.\nA4: (b). Good residuals have no pattern. A U shape means that a curve was forced into a straight line.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nA line has two numbers: a start and a slope. In the cycle shop, 35 cycles plus 1.5 for each degree.\n\\(\\hat y = b + \\mathbf{w}\\cdot\\mathbf{x}\\): the intercept is the starting point, and each weight is the effect of one feature with the others held fixed.\nLeast squares minimises the sum of squared residuals, and has an exact formula. For the cycle shop it gives \\(28.37 + 1.584x\\).\nCheck every model on rows that it has not seen, and do not use it far outside its data.\nPlot the residuals. A pattern means the straight line has missed something.\n\n\n\n\nNext: for a straight line, a formula gives the best weights at once. Most models have no such formula. How do they learn? 2.2.3 Loss functions and gradient descent",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.2 Linear regression"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/04-regression-metrics.html",
+    "href": "module-2/unit-2-2/04-regression-metrics.html",
+    "title": "2.2.4 Measuring a regression model",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nCompute the four standard metrics (MAE, MSE, RMSE and R²) by hand\nState what each one says in the units of the problem\nExplain R² as “how much better than guessing the average”\nPick a suitable metric, and spot a misleading one",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.4 Measuring a regression model"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/04-regression-metrics.html#a-model-to-judge",
+    "href": "module-2/unit-2-2/04-regression-metrics.html#a-model-to-judge",
+    "title": "2.2.4 Measuring a regression model",
+    "section": "1. A model to judge",
+    "text": "1. A model to judge\nBack to the cycle shop. \\(x\\) is the temperature of a day in °F, and \\(y\\) is the number of cycles sold. Six days were used for training, which gave the line by eye, \\(\\hat y = 35 + 1.5x\\). The other five days were kept aside for validation, meaning to check the model.\n\n\n\n\n\n\n\n\n\nTemperature \\(x\\)\nCycles sold \\(y\\)\nPredicted \\(\\hat y = 35+1.5x\\)\nResidual \\(e=y-\\hat y\\)\n\n\n\n\n54\n114\n116\n−2\n\n\n62\n129\n128\n+1\n\n\n68\n130\n137\n−7\n\n\n74\n152\n146\n+6\n\n\n80\n154\n155\n−1\n\n\n\n\n\nShow the plotting code\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nx_tr = np.array([56, 61, 67, 72, 76, 82])\ny_tr = np.array([115, 126, 137, 140, 152, 156])\nx_va = np.array([54, 62, 68, 74, 80])\ny_va = np.array([114, 129, 130, 152, 154])\nline = lambda x: 35 + 1.5 * x\ng = np.array([52, 84])\nplt.plot(g, line(g), color=\"#001F46\", lw=2, label=\"$\\\\hat y = 35 + 1.5x$\")\nplt.vlines(x_va, y_va, line(x_va), color=\"#F28C28\", lw=2)\nplt.scatter(x_tr, y_tr, label=\"training\")\nplt.scatter(x_va, y_va, marker=\"^\", s=55, label=\"validation\", zorder=3)\nplt.xlabel(\"temperature $x$ (°F)\")\nplt.ylabel(\"cycles sold $y$\")\nplt.legend()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: The model was built from the blue days. The orange triangles are the days kept aside, and the vertical lines are its errors on them.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.4 Measuring a regression model"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/04-regression-metrics.html#the-four-metrics",
+    "href": "module-2/unit-2-2/04-regression-metrics.html#the-four-metrics",
+    "title": "2.2.4 Measuring a regression model",
+    "section": "2. The four metrics",
+    "text": "2. The four metrics\nA metric is a number that tells people how good a model is. Two of the four, MAE and MSE, you know already as losses. The formula is the same and the job is different: a loss guides the computer while it learns, a metric informs you afterwards.\n\n\n\n\n\n\nTip🧠 Analogy: judging a weather forecaster\n\n\n\nThe everyday thing. You compare a week of forecasts with the real temperatures. You could ask how far off they were on average, whether there were any terrible misses, or whether they beat a lazy colleague who says “28 degrees” every single day.\nThe mapping. The three questions are MAE, RMSE and R². The lazy colleague is the model that always predicts the average.\nWhere it breaks down. You forgive a forecaster on a stormy day. A metric knows nothing of circumstances.\n\n\n\nMAE: the average miss\nThe mean absolute error (MAE) ignores the signs of the residuals and averages their sizes.\n\\[\\text{MAE} = \\frac{1}{n}\\sum_{i=1}^{n}\\lvert y_i-\\hat y_i\\rvert = \\frac{2+1+7+6+1}{5} = 3.4\\]\nIn words: “on average the model is off by 3.4 cycles.” It is the easiest metric to explain to anyone.\n\n\nMSE: the average squared miss\nThe mean squared error (MSE) squares each residual before averaging.\n\\[\\text{MSE} = \\frac{1}{n}\\sum_{i=1}^{n}(y_i-\\hat y_i)^2 = \\frac{4+1+49+36+1}{5} = 18.2\\]\nLarge misses dominate: the residuals 7 and 6 supply 85 of the 91. The unit is squared, so 18.2 “squared cycles” are hard to picture.\n\n\nRMSE: back to normal units\nThe root mean squared error (RMSE) is the square root of the MSE.\n\\[\\text{RMSE} = \\sqrt{\\text{MSE}} = \\sqrt{18.2} = 4.27\\]\nIt counts in cycles again, like \\(y\\), but still weights large errors more. RMSE is never smaller than MAE. The further apart they are, the more the total error comes from a few large misses.\n\n\nR²: how much better than guessing the average?\nSuppose you had no model. The best single guess for every day is the average, \\(\\bar y = 135.8\\) cycles. R², the coefficient of determination, compares your model with that simple guess.\n\\[R^2 = 1-\\frac{\\text{RSS}}{\\text{TSS}}\n\\qquad\n\\text{RSS}=\\sum_i (y_i-\\hat y_i)^2\n\\qquad\n\\text{TSS}=\\sum_i (y_i-\\bar y)^2\\]\n\nRSS, the residual sum of squares, is the error left over with the model: 91.\nTSS, the total sum of squares, is the error from always guessing the average: 1148.8.\n\n\\[R^2 = 1 - \\frac{91}{1148.8} = 0.921\\]\nIn words: “the model removes 92% of the squared error you would make by always guessing the average.”\n\nWorked by hand: the TSS step by step. The average is \\((114+129+130+152+154)/5 = 135.8\\).\n\n\n\n\\(y\\)\n\\(y-\\bar y\\)\n\\((y-\\bar y)^2\\)\n\n\n\n\n114\n−21.8\n475.24\n\n\n129\n−6.8\n46.24\n\n\n130\n−5.8\n33.64\n\n\n152\n16.2\n262.44\n\n\n154\n18.2\n331.24\n\n\n\nTSS\n1148.80\n\n\n\nThe RSS is the sum of the squared residuals from the table at the top: \\(4+1+49+36+1 = 91\\).\n\n\n\nShow the plotting code\nfrom matplotlib.patches import Rectangle\n\nfig, ax = plt.subplots(1, 2, figsize=(8.6, 3.9), sharey=True)\nfor a, pred, title in (\n    (ax[0], np.full(5, y_va.mean()), \"Guess the average: TSS = 1148.8\"),\n    (ax[1], line(x_va), \"Use the model: RSS = 91.0\"),\n):\n    for x, y, p in zip(x_va, y_va, pred):\n        a.add_patch(\n            Rectangle((x, min(y, p)), abs(y - p), abs(y - p), color=\"#F28C28\", alpha=0.4)\n        )\n    a.scatter(x_va, y_va, marker=\"^\", s=50, color=\"#F28C28\", edgecolor=\"#001F46\", zorder=3)\n    a.set_title(title)\n    a.set_xlim(50, 102)\n    a.set_ylim(108, 160)\n    a.set_aspect(\"equal\")\n    a.set_xlabel(\"temperature (°F)\")\nax[0].axhline(y_va.mean(), color=\"#001F46\", lw=2)\nax[1].plot(g, line(g), color=\"#001F46\", lw=2)\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: R² compares two areas. Left: squared errors when always guessing the average. Right: squared errors that remain with the model.\n\n\n\n\n\n\n\n\nR²\nMeaning\n\n\n\n\n1\nPerfect predictions\n\n\n0\nNo better than always guessing the average\n\n\nNegative\nWorse than guessing the average",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.4 Measuring a regression model"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/04-regression-metrics.html#in-code",
+    "href": "module-2/unit-2-2/04-regression-metrics.html#in-code",
+    "title": "2.2.4 Measuring a regression model",
+    "section": "3. In code",
+    "text": "3. In code\n\nimport numpy as np\nfrom sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score\n\ny_true = np.array([114, 129, 130, 152, 154])\ny_pred = np.array([116, 128, 137, 146, 155])\n\nmae = mean_absolute_error(y_true, y_pred)\nmse = mean_squared_error(y_true, y_pred)\nprint(f\"MAE  = {mae:.2f}\")\nprint(f\"MSE  = {mse:.2f}\")\nprint(f\"RMSE = {np.sqrt(mse):.2f}\")\nprint(f\"R2   = {r2_score(y_true, y_pred):.3f}\")\n\nMAE  = 3.40\nMSE  = 18.20\nRMSE = 4.27\nR2   = 0.921\n\n\nThe score method of every scikit-learn regressor returns R².",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.4 Measuring a regression model"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/04-regression-metrics.html#which-one-should-you-report",
+    "href": "module-2/unit-2-2/04-regression-metrics.html#which-one-should-you-report",
+    "title": "2.2.4 Measuring a regression model",
+    "section": "4. Which one should you report?",
+    "text": "4. Which one should you report?\n\n\n\n\n\n\n\n\nIf you want to\nUse\nBecause\n\n\n\n\nExplain the error to a non-specialist\nMAE\n“Off by 3.4 cycles on average” needs no explanation\n\n\nPunish large errors, in the original units\nRMSE\nSquaring raises the price of large misses\n\n\nTrain or compare models internally\nMSE\nSmooth and easy to optimise\n\n\nSay how much of the variation is explained\nR²\nIt has no units, so it reads the same on any problem\n\n\n\nReport at least two: one in real units and R².\n\n\n\n\n\n\nWarning⚠️ Watch out: a high R² can still be useless, and a low one useful\n\n\n\nR² = 0.95 on house prices may still mean a typical error of ₹8 lakh. R² = 0.3 for something as noisy as human behaviour may be the best anyone has done. Read R² together with an error in real units. And measure it on test data: R² on the training data never falls when you add a feature, even a column of random numbers.\n\n\nHere is that last claim, tested. We add pure noise columns to the diabetes data:\n\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_diabetes(return_X_y=True)\nnoise = np.random.default_rng(0).normal(size=(len(X), 150))      # meaningless columns\n\nfor k in (0, 50, 100, 150):\n    Xk = np.hstack([X, noise[:, :k]])\n    X_train, X_test, y_train, y_test = train_test_split(Xk, y, random_state=0)\n    m = LinearRegression().fit(X_train, y_train)\n    print(f\"{k:&gt;3} noise columns: train R2 = {m.score(X_train, y_train):.2f}\"\n          f\"   test R2 = {m.score(X_test, y_test):6.2f}\")\n\n  0 noise columns: train R2 = 0.56   test R2 =   0.36\n 50 noise columns: train R2 = 0.62   test R2 =   0.16\n100 noise columns: train R2 = 0.70   test R2 =   0.06\n150 noise columns: train R2 = 0.80   test R2 =  -0.29\n\n\nTraining R² climbs steadily on nonsense, while test R² collapses. The model has learned accidents of the training rows. Keep this table in mind: lesson 2.2.6 gives the problem its name, and lesson 2.2.8 gives a remedy.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.4 Measuring a regression model"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/04-regression-metrics.html#practice",
+    "href": "module-2/unit-2-2/04-regression-metrics.html#practice",
+    "title": "2.2.4 Measuring a regression model",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nTrue values 3, 5, 8, 10. Predictions 2, 6, 7, 11. Compute all four metrics by hand.\nTwo models have the same MAE of 4. Model A has RMSE 4.1 and model B has RMSE 9.5. What do you know about their errors?\nCompute R² for a model that predicts 100 for every row of y_true = [114, 129, 130, 152, 154]. Explain the sign.\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. All residuals are \\(\\pm1\\), so MAE = 1, MSE = 1 and RMSE = 1. The mean is 6.5, and TSS \\(= 12.25 + 2.25 + 2.25 + 12.25 = 29\\). \\(R^2 = 1 - 4/29 = 0.862\\).\n2. A’s errors are all about the same size. B makes mostly small errors and a few very large ones.\n3.\n\nfrom sklearn.metrics import r2_score\ny_true = [114, 129, 130, 152, 154]\nprint(round(r2_score(y_true, [100] * 5), 2))\n\n-5.58\n\n\nIt is negative because 100 is a worse constant guess than the average, 135.8.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.4 Measuring a regression model"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/04-regression-metrics.html#check-yourself",
+    "href": "module-2/unit-2-2/04-regression-metrics.html#check-yourself",
+    "title": "2.2.4 Measuring a regression model",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. RMSE is preferred to MSE for reporting because it\n\n\nis always smaller\n\n\nhas the same units as the target\n\n\nignores outliers\n\n\nlies between 0 and 1\n\n\nQ2. A model has R² = 0 on test data. It is\n\n\nperfect\n\n\nexactly as good as always predicting the average\n\n\nalways wrong\n\n\nimpossible to compute\n\n\nQ3. You add a useless feature. On the training data, R² will\n\n\nfall sharply\n\n\nstay the same or rise slightly\n\n\nbecome negative\n\n\nbecome exactly 1\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). Option (a) is not even true: when MSE is below 1, RMSE is larger than MSE.\nA2: (b). RSS equals TSS. It is a poor model, but not “always wrong”.\nA3: (b). Extra freedom can only help the fit on training data. That is why training R² cannot be trusted.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nMAE is the average miss. RMSE is similar but punishes large misses. Both are in the units of \\(y\\).\n\\(R^2 = 1 - \\text{RSS}/\\text{TSS}\\): the share of the “guess the average” error that the model removes.\nAlways compute metrics on unseen data.\n\n\n\n\nNext: how can a linear model draw a curve? 2.2.5 Polynomial regression",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.4 Measuring a regression model"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/06-generalisation.html",
+    "href": "module-2/unit-2-2/06-generalisation.html",
+    "title": "2.2.6 Generalisation, overfitting and underfitting",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nSay what it means for a model to generalise\nDiagnose overfitting and underfitting from two scores\nExplain model complexity and find the sweet spot on a graph\nBreak prediction error into bias, variance and noise",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.6 Generalisation, overfitting and underfitting"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/06-generalisation.html#the-goal-is-new-data-not-old-data",
+    "href": "module-2/unit-2-2/06-generalisation.html#the-goal-is-new-data-not-old-data",
+    "title": "2.2.6 Generalisation, overfitting and underfitting",
+    "section": "1. The goal is new data, not old data",
+    "text": "1. The goal is new data, not old data\nYou have now met the same surprise twice. Columns of random numbers raised the training R² while the test R² collapsed. A polynomial of degree 20 beat degree 2 on the training data and lost on unseen data. The model that fits the old data best is not the model that predicts best. This lesson gives the problem its name, explains where it comes from, and shows how to diagnose it.\nA model generalises if it works well on examples it has never seen. Doing well on the training data is easy: a program that memorises every row scores 100%. It is also useless, because tomorrow’s customer is not in the table.\nSo every model has two scores:\n\nTraining performance: how well it fits the examples it learned from.\nGeneralisation performance: how well it does on new examples, estimated with the test set.\n\nTwo things can go wrong.\n\nOverfitting: the model follows the training data so closely that it learns its accidents as well as its pattern. Training score high, test score clearly lower.\nUnderfitting: the model is too simple to capture the pattern at all. Both scores are poor.\n\n\n\n\n\n\n\nTip🧠 Analogy: three students\n\n\n\nThe everyday thing. Student A memorises the answers to last year’s paper. Student B reads only the chapter titles. Student C works to understand the method.\nThe mapping. A overfits: perfect on last year’s paper, lost on a new one. B underfits: weak on both. C generalises.\nWhere it breaks down. Student A chose to memorise. A model has no intention. It overfits because it has more freedom than the data can pin down.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.6 Generalisation, overfitting and underfitting"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/06-generalisation.html#seeing-it",
+    "href": "module-2/unit-2-2/06-generalisation.html#seeing-it",
+    "title": "2.2.6 Generalisation, overfitting and underfitting",
+    "section": "2. Seeing it",
+    "text": "2. Seeing it\nHere are 15 noisy points made from a gentle curve, and three polynomials: degree 1, 3 and 12. The dots are training data. The triangles are new data from the same source.\n\n\nShow the plotting code\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(1)\ntruth = lambda x: np.sin(1.5 * x)\nx = np.sort(rng.uniform(0, 4, 15))\ny = truth(x) + rng.normal(0, 0.2, 15)\nx_new = np.sort(rng.uniform(0.2, 3.8, 15))\ny_new = truth(x_new) + rng.normal(0, 0.2, 15)\ngrid = np.linspace(x.min(), x.max(), 400)\n\nfig, axes = plt.subplots(1, 3, figsize=(8.6, 3.1), sharey=True)\nfor ax, degree, name in zip(axes, (1, 3, 12), (\"Underfitting\", \"Good fit\", \"Overfitting\")):\n    curve = np.polynomial.Polynomial.fit(x, y, degree)\n    ax.scatter(x, y, s=24, label=\"training\", zorder=3)\n    ax.scatter(x_new, y_new, s=24, marker=\"^\", color=\"#F28C28\", label=\"new\", zorder=3)\n    ax.plot(grid, curve(grid), color=\"#001F46\", lw=2)\n    tr = np.mean((y - curve(x)) ** 2)\n    te = np.mean((y_new - curve(x_new)) ** 2)\n    ax.set_title(name)\n    ax.set_ylim(-2, 2)\n    ax.set_xlabel(f\"training error {tr:.3f}\\nerror on new data {te:.3f}\")\naxes[0].legend(loc=\"lower left\", fontsize=9)\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: The same training points, three models. Left: too stiff. Middle: about right. Right: passes near every training point and is wildly wrong between them.\n\n\n\n\n\nRead the two numbers under each panel. The right-hand model has the smallest training error of the three and the largest error on new data. If you had looked only at the training error, you would have chosen the worst model.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.6 Generalisation, overfitting and underfitting"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/06-generalisation.html#model-complexity-and-the-sweet-spot",
+    "href": "module-2/unit-2-2/06-generalisation.html#model-complexity-and-the-sweet-spot",
+    "title": "2.2.6 Generalisation, overfitting and underfitting",
+    "section": "3. Model complexity and the sweet spot",
+    "text": "3. Model complexity and the sweet spot\nComplexity (also called flexibility or capacity) is how many different shapes a model is able to take. A straight line has little. A polynomial of degree 20 has a lot. As complexity rises:\n\ntraining error keeps falling, because more freedom always allows a closer fit;\nerror on new data falls at first, then rises again.\n\n\n\nShow the plotting code\ndegrees = range(1, 10)\ntrain_err, test_err = [], []\nfor d in degrees:\n    tr, te = [], []\n    for seed in range(200):\n        r = np.random.default_rng(seed)\n        a = np.linspace(0, 4, 18)\n        b = truth(a) + r.normal(0, 0.3, 18)\n        c = r.uniform(0.1, 3.9, 100)\n        e = truth(c) + r.normal(0, 0.3, 100)\n        m = np.polynomial.Polynomial.fit(a, b, d)\n        tr.append(np.mean((b - m(a)) ** 2))\n        te.append(np.mean((e - m(c)) ** 2))\n    train_err.append(np.mean(tr))\n    test_err.append(np.mean(te))\nbest = int(np.argmin(test_err)) + 1\n\nfig, ax = plt.subplots(figsize=(7.4, 3.8))\nax.plot(degrees, train_err, \"o-\", label=\"training error\")\nax.plot(degrees, test_err, \"^-\", label=\"error on new data\")\nax.axvline(best, ls=\"--\", color=\"#2E9E6B\")\nax.text(best + 0.1, 0.44, \"sweet spot\", color=\"#1d6b48\")\nax.text(1.0, 0.03, \"underfitting\", color=\"#55657a\")\nax.text(8.0, 0.18, \"overfitting\", color=\"#55657a\")\nax.set_xlabel(\"model complexity (1 = straight line, higher = more bends)\")\nax.set_ylabel(\"mean squared error\")\nax.set_ylim(0, 0.6)\nax.legend(loc=\"upper right\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: Error against model complexity, averaged over 200 random training sets. The best model is at the bottom of the orange curve, not at the end of the blue one.\n\n\n\n\n\nEvery kind of model has a dial of this sort. For polynomials it is the degree. Later you will turn it under other names: alpha, C, the number of neighbours, the depth of a tree. Whatever the name of the dial, the two curves look like this.\n\nHow to diagnose your own model\n\n\n\nTraining score\nTest score\nDiagnosis\nWhat to try\n\n\n\n\nLow\nLow, similar\nUnderfitting\nA more flexible model, better features, less regularisation\n\n\nHigh\nClearly lower\nOverfitting\nMore data, a simpler model, more regularisation, fewer features\n\n\nHigh\nHigh, similar\nGood fit\nStop tuning and move on\n\n\nLow\nHigher than training\nUnusual\nSuspect a lucky split or a bug, and check with cross-validation\n\n\n\nRegularisation means deliberately holding a model back so that it stays simple. You will use it in lesson 2.2.8.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.6 Generalisation, overfitting and underfitting"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/06-generalisation.html#the-biasvariance-trade-off",
+    "href": "module-2/unit-2-2/06-generalisation.html#the-biasvariance-trade-off",
+    "title": "2.2.6 Generalisation, overfitting and underfitting",
+    "section": "4. The bias–variance trade-off",
+    "text": "4. The bias–variance trade-off\nWhy does the orange curve turn upwards? Imagine training the same kind of model many times, each time on a fresh random sample of data. Two things can go wrong with the collection of models you get.\n\nBias is a consistent miss: on average the models aim at the wrong place, because the model type is too stiff to hit the truth.\nVariance is scatter: each training set gives a very different model, because the model type reacts to every accident in the data.\n\n\n\nShow the plotting code\nr = np.random.default_rng(5)\nfig, axes = plt.subplots(1, 3, figsize=(8.4, 3))\ncases = [\n    (\"High bias, low variance\\n(underfitting)\", (1.5, 1.3), 0.25),\n    (\"Low bias, low variance\\n(what we want)\", (0, 0), 0.25),\n    (\"Low bias, high variance\\n(overfitting)\", (0, 0), 1.15),\n]\nfor ax, (title, centre, spread) in zip(axes, cases):\n    for radius, colour in ((3, \"#E8F0FB\"), (2, \"#BFD5F3\"), (1, \"#8FB4E8\")):\n        ax.add_patch(plt.Circle((0, 0), radius, color=colour))\n    pts = r.normal(centre, spread, (18, 2))\n    ax.scatter(*pts.T, s=28, color=\"#F28C28\", edgecolor=\"#001F46\", lw=0.6, zorder=3)\n    ax.set_title(title, fontsize=10.5)\n    ax.set_xlim(-3.2, 3.2)\n    ax.set_ylim(-3.2, 3.2)\n    ax.set_aspect(\"equal\")\n    ax.axis(\"off\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 3: Each dot is one model trained on a different sample. The centre is the truth.\n\n\n\n\n\nFor squared error these pieces add up exactly. Let the truth be \\(y = f(x) + \\varepsilon\\), where \\(\\varepsilon\\) (“epsilon”) is random noise with variance \\(\\sigma^2\\). Then the expected error at a point \\(x\\) is\n\\[\n\\mathbb{E}\\big[(y - \\hat f(x))^2\\big] =\n\\underbrace{\\big(\\mathbb{E}[\\hat f(x)] - f(x)\\big)^2}_{\\text{bias}^2} +\n\\underbrace{\\mathbb{E}\\big[(\\hat f(x) - \\mathbb{E}[\\hat f(x)])^2\\big]}_{\\text{variance}} +\n\\underbrace{\\sigma^2}_{\\text{noise}}\n\\]\nRead \\(\\mathbb{E}[\\cdot]\\) as “the average over many training sets”. In words:\n\nBias²: how far the average model is from the truth, squared.\nVariance: how much individual models move around that average.\nNoise: randomness in the data itself. No model can remove it.\n\n\nWorked by hand. The true value at some point is 10. Four models trained on four samples predict 7, 9, 8 and 8.\n\nAverage prediction: \\((7+9+8+8)/4 = 8\\). Bias \\(= 8 - 10 = -2\\), so bias² \\(= 4\\).\nVariance: \\(\\big((-1)^2 + 1^2 + 0^2 + 0^2\\big)/4 = 0.5\\).\nAverage squared distance from the truth: \\((9 + 1 + 4 + 4)/4 = 4.5\\), which is \\(4 + 0.5\\). ✓\n\nBias is eight times the variance here, so more data of the same kind will hardly help. This model needs more flexibility.\n\nIt is called a trade-off because the usual way to lower one raises the other. More flexibility lowers bias and raises variance.\nLet us measure it. We train a stiff model and a flexible one on 500 different samples, and look at their predictions at a single point.\n\nimport numpy as np\n\ndef bias_variance(degree, x0=1.0, runs=500, noise=0.3):\n    predictions = []\n    for seed in range(runs):\n        rng = np.random.default_rng(seed)\n        x = np.linspace(0, 4, 18)\n        y = np.sin(1.5 * x) + rng.normal(0, noise, 18)     # a fresh training set\n        model = np.polynomial.Polynomial.fit(x, y, degree)\n        predictions.append(model(x0))\n    predictions = np.array(predictions)\n    bias2 = (predictions.mean() - np.sin(1.5 * x0)) ** 2\n    return bias2, predictions.var()\n\nfor d in (1, 3, 9):\n    b2, var = bias_variance(d)\n    print(f\"degree {d}: bias^2 = {b2:.4f}   variance = {var:.4f}   sum = {b2 + var:.4f}\")\n\ndegree 1: bias^2 = 0.3046   variance = 0.0080   sum = 0.3125\ndegree 3: bias^2 = 0.0000   variance = 0.0154   sum = 0.0154\ndegree 9: bias^2 = 0.0000   variance = 0.0356   sum = 0.0357\n\n\nBias falls sharply as flexibility rises, and variance climbs. The middle model has the smallest sum.\n\n\n\n\n\n\nWarning⚠️ Watch out: the smallest training error is not the best model\n\n\n\nChoosing by training error always selects the most flexible model available, which is the one most likely to be memorising. Nothing warns you. Always choose by performance on data the model did not see.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.6 Generalisation, overfitting and underfitting"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/06-generalisation.html#practice",
+    "href": "module-2/unit-2-2/06-generalisation.html#practice",
+    "title": "2.2.6 Generalisation, overfitting and underfitting",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nDiagnose each model: (a) train 0.99, test 0.71; (b) train 0.62, test 0.60; (c) train 0.91, test 0.90.\nThe truth is 20. Five models predict 18, 22, 20, 25 and 15. Compute the bias², the variance and the average squared error, and check that they add up.\nIn the code above, change the noise to 0.6. Which of bias² and variance changes for degree 9? Why?\nYour model overfits and you can collect more data or switch to a more complex model. Which helps?\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. (a) Overfitting: a gap of 0.28. (b) Underfitting: both low. (c) Good fit.\n2. The mean is 20, so bias² is 0. The variance is \\((4+4+0+25+25)/5 = 11.6\\). The average squared error is also 11.6. ✓\n3. Only the variance rises. Noise changes from sample to sample, and a flexible model follows it. Bias depends on the average prediction, where the noise cancels.\n\nimport numpy as np\nfor noise in (0.3, 0.6):\n    p = []\n    for seed in range(500):\n        x = np.linspace(0, 4, 18)\n        y = np.sin(1.5 * x) + np.random.default_rng(seed).normal(0, noise, 18)\n        p.append(np.polynomial.Polynomial.fit(x, y, 9)(1.0))\n    print(f\"noise {noise}: bias^2 {(np.mean(p) - np.sin(1.5))**2:.4f}  variance {np.var(p):.4f}\")\n\nnoise 0.3: bias^2 0.0000  variance 0.0356\nnoise 0.6: bias^2 0.0001  variance 0.1425\n\n\n4. More data. With more points there is less room to follow accidents. A more complex model would make the overfitting worse.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.6 Generalisation, overfitting and underfitting"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/06-generalisation.html#check-yourself",
+    "href": "module-2/unit-2-2/06-generalisation.html#check-yourself",
+    "title": "2.2.6 Generalisation, overfitting and underfitting",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. Training accuracy is 100% and test accuracy is 74%. The model is\n\n\nunderfitting\n\n\noverfitting\n\n\nwell fitted\n\n\nimpossible\n\n\nQ2. As model complexity increases, the training error usually\n\n\nfalls\n\n\nrises\n\n\nfalls, then rises\n\n\nstays constant\n\n\nQ3. Which part of the error can no model remove?\n\n\nbias\n\n\nvariance\n\n\nnoise\n\n\nall of them can be removed\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). The large gap is the signature of overfitting. Underfitting would show a poor training score too.\nA2: (a). More freedom always fits the training points at least as well. Option (c) describes the error on new data.\nA3: (c). Noise is randomness in the data itself. Bias and variance both depend on the model you choose.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nJudge a model on data it has not seen.\nHigh training score with a low test score is overfitting; both low is underfitting.\nError = bias² + variance + noise. Flexibility trades bias for variance.\n\n\n\n\nNext: to find the sweet spot you need a score that you can trust. One split is not enough. 2.2.7 Cross-validation",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.6 Generalisation, overfitting and underfitting"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/08-ridge-lasso.html",
+    "href": "module-2/unit-2-2/08-ridge-lasso.html",
+    "title": "2.2.8 Ridge, lasso and elastic net",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nExplain regularisation as a penalty on large weights\nWrite the ridge and lasso objectives, and say what each term does\nExplain with a picture why lasso sets weights to exactly zero\nTune alpha, and choose between ridge, lasso and elastic net",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.8 Ridge, lasso and elastic net"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/08-ridge-lasso.html#the-problem-too-many-features",
+    "href": "module-2/unit-2-2/08-ridge-lasso.html#the-problem-too-many-features",
+    "title": "2.2.8 Ridge, lasso and elastic net",
+    "section": "1. The problem: too many features",
+    "text": "1. The problem: too many features\nYou have seen least squares overfit in three ways: with columns of random numbers, with a polynomial of degree 20, and with 65 features in the last practice. With many features, least squares finds clever combinations that match accidents in the training data. The sign of it is large weights that nearly cancel one another.\nRegularisation adds a cost for large weights, so the model uses a feature only if it earns its place.\n\n\n\n\n\n\nTip🧠 Analogy: packing for a flight\n\n\n\nThe everyday thing. With no baggage limit you take everything. With a charge for every kilogram, you pack what is truly useful.\nThe mapping. Items are features, their weight is the size of the coefficient, and the charge per kilogram is alpha.\nWhere it breaks down. An airline fixes the charge. Here you choose it, and a charge that is too high leaves you with an empty suitcase: a model that ignores the data.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.8 Ridge, lasso and elastic net"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/08-ridge-lasso.html#ridge-regression-the-l2-penalty",
+    "href": "module-2/unit-2-2/08-ridge-lasso.html#ridge-regression-the-l2-penalty",
+    "title": "2.2.8 Ridge, lasso and elastic net",
+    "section": "2. Ridge regression: the L2 penalty",
+    "text": "2. Ridge regression: the L2 penalty\nRidge makes predictions with the same formula as linear regression. Only the thing it minimises changes:\n\\[\nL_{\\text{ridge}}(\\mathbf{w}, b) = \\underbrace{\\sum_{i=1}^{n}(y_i - \\mathbf{w}\\cdot\\mathbf{x}_i - b)^2}_{\\text{fit the data}} \\;+\\; \\underbrace{\\alpha\\sum_{j=1}^{p} w_j^2}_{\\text{keep the weights small}}\n\\]\n\nThe second term is called L2 regularisation, because \\(\\sqrt{\\sum w_j^2}\\) is the L2 norm (the ordinary length) of the weight vector.\n\\(\\alpha\\) (“alpha”) sets the balance. \\(\\alpha=0\\) gives ordinary least squares. As \\(\\alpha\\) grows, all the weights shrink towards zero, and the model flattens towards predicting the average.\nThe intercept \\(b\\) is not penalised. It only sets the level.\n\n\nWorked by hand: one feature, no intercept\nData \\((1, 2), (2, 4), (3, 6)\\). Minimise \\(\\sum(y_i - w x_i)^2 + \\alpha w^2\\). Setting the derivative to zero gives\n\\[w = \\frac{\\sum x_i y_i}{\\sum x_i^2 + \\alpha} = \\frac{28}{14+\\alpha}\\]\n\n\n\n\\(\\alpha\\)\n0\n1\n14\n100\n\n\n\n\n\\(w\\)\n2.00\n1.87\n1.00\n0.25\n\n\n\nAlpha sits in the denominator, so the weight shrinks smoothly and never quite reaches zero.\n\nFor many features the same thing happens in matrix form: \\(\\mathbf{w} = (X^\\top X + \\alpha I)^{-1}X^\\top\\mathbf{y}\\), where \\(I\\) is the identity matrix.\n\nRidge calms a wild curve\nHere is the curved data again, with degree 20. The only thing that changes from panel to panel is alpha:\n\n\nShow the plotting code\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom sklearn.linear_model import LinearRegression, Ridge\nfrom sklearn.model_selection import KFold, cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nnp.random.seed(42)\nx_curve = 6 * np.random.rand(100, 1) - 3\ny_curve = (0.5 * x_curve**2 + x_curve + 2 + np.random.randn(100, 1)).ravel()\ngrid = np.linspace(x_curve.min(), x_curve.max(), 400).reshape(-1, 1)\nfive = KFold(5, shuffle=True, random_state=0)\n\nfig, axes = plt.subplots(1, 3, figsize=(9, 3.1), sharey=True)\nfor ax, model, name in zip(\n    axes,\n    (LinearRegression(), Ridge(alpha=1), Ridge(alpha=1000)),\n    (\"no penalty\", \"alpha = 1\", \"alpha = 1000\"),\n):\n    m = make_pipeline(PolynomialFeatures(20, include_bias=False), StandardScaler(), model)\n    unseen = -cross_val_score(\n        m, x_curve, y_curve, cv=five, scoring=\"neg_root_mean_squared_error\"\n    ).mean()\n    ax.scatter(x_curve, y_curve, s=8, color=\"#8FB4E8\")\n    ax.plot(grid, m.fit(x_curve, y_curve).predict(grid), color=\"#F28C28\", lw=2)\n    ax.set_ylim(-1, 11)\n    ax.set_title(name)\n    ax.set_xlabel(f\"RMSE in cross-validation: {unseen:.2f}\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Degree 20 with three penalties. Without a penalty the curve chases single points. With alpha = 1 the same 20 columns give a calm curve. With alpha = 1000 the curve is flat over most of the range and misses the data.\n\n\n\n\n\nThe features are the same, and so is the data. Only the freedom to use large weights is gone.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.8 Ridge, lasso and elastic net"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/08-ridge-lasso.html#lasso-regression-the-l1-penalty",
+    "href": "module-2/unit-2-2/08-ridge-lasso.html#lasso-regression-the-l1-penalty",
+    "title": "2.2.8 Ridge, lasso and elastic net",
+    "section": "3. Lasso regression: the L1 penalty",
+    "text": "3. Lasso regression: the L1 penalty\nLasso (Least Absolute Shrinkage and Selection Operator) changes one thing: it adds up absolute values instead of squares.\n\\[\nL_{\\text{lasso}}(\\mathbf{w}, b) = \\frac{1}{2n}\\sum_{i=1}^{n}(y_i - \\mathbf{w}\\cdot\\mathbf{x}_i - b)^2 \\;+\\; \\alpha\\sum_{j=1}^{p} \\lvert w_j\\rvert\n\\]\nThis is L1 regularisation. The small change has a large effect: lasso sets some weights to exactly zero. Those features are dropped from the model, so lasso does automatic feature selection.\n(The factor \\(\\frac{1}{2n}\\) is scikit-learn’s convention for lasso. It means an alpha for ridge and an alpha for lasso are not on the same scale and cannot be compared.)\n\nWhy exactly zero? The picture\nThink of the penalty as a fence around the origin: the weights must stay inside. The fit pulls them towards the least-squares solution, which lies outside. The answer is the first place where the error contours touch the fence.\n\n\nShow the plotting code\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import minimize\n\ncentre = np.array([1.1, 2.3])\nH = np.array([[1.0, 0.35], [0.35, 0.9]])\nerr = lambda w: (w - centre) @ H @ (w - centre)\ng1, g2 = np.meshgrid(np.linspace(-1.7, 3, 300), np.linspace(-1.5, 3.6, 300))\nZ = (\n    H[0, 0] * (g1 - centre[0]) ** 2\n    + 2 * H[0, 1] * (g1 - centre[0]) * (g2 - centre[1])\n    + H[1, 1] * (g2 - centre[1]) ** 2\n)\nt = np.linspace(0, 2 * np.pi, 2000)\ncircle = np.column_stack([np.cos(t), np.sin(t)])\ns = np.linspace(-1, 1, 1001)\ndiamond = np.vstack([np.column_stack([s, 1 - abs(s)]), np.column_stack([s, abs(s) - 1])])\nfig, axes = plt.subplots(1, 2, figsize=(8.6, 4.2))\nfor ax, shape, name in (\n    (axes[0], circle, \"Ridge: a circle\"),\n    (axes[1], diamond, \"Lasso: a diamond\"),\n):\n    values = np.array([err(w) for w in shape])\n    touch = shape[values.argmin()]\n    ax.contour(g1, g2, Z, levels=sorted([0.15, 0.6, values.min(), 4.2]), colors=\"#8FB4E8\")\n    if shape is circle:\n        ax.fill(*circle.T, color=\"#2E9E6B\", alpha=0.3)\n    else:\n        ax.fill([1, 0, -1, 0], [0, 1, 0, -1], color=\"#2E9E6B\", alpha=0.3)\n    ax.scatter(*centre, color=\"#001F46\", zorder=3)\n    ax.text(1.2, 2.35, \"least squares\")\n    ax.scatter(*touch, color=\"#F28C28\", s=80, zorder=4, edgecolor=\"#001F46\")\n    ax.annotate(\n        f\"$w_1$={abs(touch[0]):.2f}, $w_2$={touch[1]:.2f}\",\n        touch,\n        xytext=(-1.6, 1.9),\n        arrowprops=dict(arrowstyle=\"-\", color=\"#55657a\"),\n    )\n    ax.axhline(0, color=\"#55657a\", lw=0.8)\n    ax.axvline(0, color=\"#55657a\", lw=0.8)\n    ax.set_aspect(\"equal\")\n    ax.set_title(name)\n    ax.set_xlabel(\"$w_1$\")\n    ax.set_ylabel(\"$w_2$\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: The ellipses join weights with equal error, and the dot is the least-squares solution. The circle is touched at a general point. The diamond is usually touched at a corner, where one weight is exactly zero.\n\n\n\n\n\n\nThe circle is smooth. The contours can touch it anywhere, and landing exactly on an axis would be a coincidence.\nThe diamond has corners on the axes. The contours tend to reach a corner first, and at a corner one weight is zero.\n\nThere is an algebraic way to see it too. The slope of \\(w^2\\) is \\(2w\\), which fades to nothing as \\(w\\) approaches zero, so the push weakens and never finishes the job. The slope of \\(\\lvert w\\rvert\\) is always \\(\\pm1\\), so the push towards zero is as strong at 0.001 as at 100.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.8 Ridge, lasso and elastic net"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/08-ridge-lasso.html#on-real-data",
+    "href": "module-2/unit-2-2/08-ridge-lasso.html#on-real-data",
+    "title": "2.2.8 Ridge, lasso and elastic net",
+    "section": "4. On real data",
+    "text": "4. On real data\nWe take the 10 diabetes features and add every square and every product of two features, such as bmi × blood pressure. Such products are called interactions, and creating features from existing ones is feature engineering. Ten features become 65.\n\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.linear_model import LinearRegression, Ridge, Lasso, ElasticNet\nfrom sklearn.model_selection import KFold, cross_val_score, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nX, y = load_diabetes(return_X_y=True, scaled=False)\nX_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)\n\ndef expanded(model):\n    \"\"\"scale, add squares and products, scale again, then fit the model\"\"\"\n    return make_pipeline(StandardScaler(), PolynomialFeatures(2, include_bias=False),\n                         StandardScaler(), model)\n\nfolds = KFold(10, shuffle=True, random_state=0)\n\ndef report(name, model):\n    unseen = cross_val_score(model, X_train, y_train, cv=folds).mean()     # training rows only\n    model.fit(X_train, y_train)\n    used = (abs(model[-1].coef_) &gt; 1e-10).sum()\n    print(f\"{name:&lt;28} train {model.score(X_train, y_train):.2f}   \"\n          f\"validation {unseen:.2f}   features used {used}\")\n\nreport(\"10 features, no penalty\", make_pipeline(StandardScaler(), LinearRegression()))\nreport(\"65 features, no penalty\", expanded(LinearRegression()))\n\n10 features, no penalty      train 0.54   validation 0.48   features used 10\n65 features, no penalty      train 0.63   validation 0.29   features used 65\n\n\nAdding 55 features raised the training R² and pulled the cross-validated R² down from 0.48 to 0.29. That is overfitting. Now add the penalties:\n\nfor a in (1, 10, 100, 1000):\n    report(f\"ridge  alpha={a}\", expanded(Ridge(alpha=a)))\nprint()\nfor a in (0.1, 1, 3, 10):\n    report(f\"lasso  alpha={a}\", expanded(Lasso(alpha=a, max_iter=100_000)))\n\nridge  alpha=1               train 0.63   validation 0.39   features used 65\nridge  alpha=10              train 0.62   validation 0.44   features used 65\nridge  alpha=100             train 0.59   validation 0.47   features used 65\nridge  alpha=1000            train 0.41   validation 0.33   features used 65\n\nlasso  alpha=0.1             train 0.62   validation 0.41   features used 54\nlasso  alpha=1               train 0.60   validation 0.48   features used 34\nlasso  alpha=3               train 0.56   validation 0.51   features used 17\nlasso  alpha=10              train 0.49   validation 0.46   features used 5\n\n\nRead down each block. As alpha grows, the training score falls all the way, while the validation score rises, peaks, then falls. Too little penalty overfits, and too much underfits. It is the curve of lesson 2.2.6 again, with alpha on the axis. Lasso reaches its best score using only a fraction of the 65 features.\n\n\nShow the plotting code\nXs = StandardScaler().fit_transform(X_train)\nfig, ax = plt.subplots(1, 2, figsize=(8.6, 3.4), sharey=True)\nra, la = np.logspace(0, 5, 40), np.logspace(-1.5, 1.7, 40)\nax[0].semilogx(ra, [Ridge(alpha=a).fit(Xs, y_train).coef_ for a in ra])\nax[0].set_title(\"Ridge\")\nax[1].semilogx(la, [Lasso(alpha=a, max_iter=50_000).fit(Xs, y_train).coef_ for a in la])\nax[1].set_title(\"Lasso\")\nfor a in ax:\n    a.axhline(0, color=\"#001F46\", lw=1)\n    a.set_xlabel(\"alpha (more penalty →)\")\nax[0].set_ylabel(\"weight\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 3: Weights against alpha. Ridge (left) squeezes all the weights smoothly. Lasso (right) drives them to exactly zero one after another.\n\n\n\n\n\n\nOpen the test set once\nCross-validation has chosen: alpha=100 for ridge and alpha=3 for lasso. Only now do we look at the test set.\n\nfor name, m in [(\"10 features, no penalty\", make_pipeline(StandardScaler(), LinearRegression())),\n                (\"65 features, no penalty\", expanded(LinearRegression())),\n                (\"65 features, ridge 100\", expanded(Ridge(alpha=100))),\n                (\"65 features, lasso 3\", expanded(Lasso(alpha=3, max_iter=100_000)))]:\n    print(f\"{name:&lt;26} test R2 = {m.fit(X_train, y_train).score(X_test, y_test):.2f}\")\n\n10 features, no penalty    test R2 = 0.44\n65 features, no penalty    test R2 = 0.21\n65 features, ridge 100     test R2 = 0.39\n65 features, lasso 3       test R2 = 0.41\n\n\nRegularisation repairs most of the damage done by the extra features. It does not turn them into gold: the penalised models climb from 0.21 to about 0.4, but the plain model with 10 features still does slightly better on this test set. Regularisation controls variance. It cannot create information that the features do not contain.\nRidgeCV and LassoCV from sklearn.linear_model do the whole search for alpha in one call.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.8 Ridge, lasso and elastic net"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/08-ridge-lasso.html#elastic-net-both-penalties",
+    "href": "module-2/unit-2-2/08-ridge-lasso.html#elastic-net-both-penalties",
+    "title": "2.2.8 Ridge, lasso and elastic net",
+    "section": "5. Elastic net: both penalties",
+    "text": "5. Elastic net: both penalties\n\\[\\text{penalty} = \\alpha\\left(\\rho\\sum_j\\lvert w_j\\rvert + \\frac{1-\\rho}{2}\\sum_j w_j^2\\right)\\]\n\\(\\rho\\) (“rho”, called l1_ratio in the code) slides between lasso (\\(\\rho = 1\\)) and ridge (\\(\\rho = 0\\)). It is useful when features come in related groups: lasso tends to keep one of the group and drop the others almost at random, while elastic net keeps them together.\n\nreport(\n    \"elastic net 0.5, l1_ratio 0.5\",\n    expanded(ElasticNet(alpha=0.5, l1_ratio=0.5, max_iter=100_000)),\n)\n\nelastic net 0.5, l1_ratio 0.5 train 0.59   validation 0.47   features used 55\n\n\n\nChoosing\n\n\n\n\n\n\n\n\n\n\nRidge\nLasso\nElastic net\n\n\n\n\nPenalty\nSquares (L2)\nAbsolute values (L1)\nBoth\n\n\nEffect on weights\nAll shrink, none vanish\nSome become exactly 0\nSome become 0, groups stay together\n\n\nChoose when\nMost features matter a little. Good first choice\nOnly a few features matter, or you must explain the model\nMany related features\n\n\nSettings to tune\nalpha\nalpha\nalpha, l1_ratio\n\n\n\n\n\n\n\n\n\nWarning⚠️ Watch out: always scale before you penalise\n\n\n\nThe penalty treats all weights alike, but a weight depends on units. Record height in metres instead of centimetres, and its weight becomes 100 times larger and is penalised 10,000 times more in ridge. There is no error message; the model quietly ignores that feature. Standardise first, inside a pipeline.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.8 Ridge, lasso and elastic net"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/08-ridge-lasso.html#practice",
+    "href": "module-2/unit-2-2/08-ridge-lasso.html#practice",
+    "title": "2.2.8 Ridge, lasso and elastic net",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nUsing \\(w = 28/(14+\\alpha)\\) from the worked example, which alpha gives \\(w = 0.5\\)?\nA model has weights \\((3, -4)\\). Compute the L1 and the L2 penalty for \\(\\alpha = 2\\).\nPrint the names of the original features that Lasso(alpha=5) keeps on the 10 scaled diabetes features.\nYour ridge model has a training R² of 0.41 and a cross-validated R² of 0.40. Should you raise or lower alpha?\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. \\(14 + \\alpha = 56\\), so \\(\\alpha = 42\\).\n2. L1: \\(2\\times(3+4) = 14\\). L2: \\(2\\times(9+16) = 50\\).\n3.\n\nfrom sklearn.datasets import load_diabetes\nfrom sklearn.linear_model import Lasso\nfrom sklearn.preprocessing import StandardScaler\n\nd = load_diabetes(scaled=False)\nm = Lasso(alpha=5).fit(StandardScaler().fit_transform(d.data), d.target)\nprint({n: round(float(w), 1) for n, w in zip(d.feature_names, m.coef_) if w != 0})\n\n{'sex': -2.2, 'bmi': 24.2, 'bp': 10.3, 's3': -7.0, 's5': 21.2}\n\n\n4. Lower it. The two scores are equal and low, which is underfitting, so the model is held back too much.",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.8 Ridge, lasso and elastic net"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-2/08-ridge-lasso.html#check-yourself",
+    "href": "module-2/unit-2-2/08-ridge-lasso.html#check-yourself",
+    "title": "2.2.8 Ridge, lasso and elastic net",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. Increasing alpha in ridge regression\n\n\nmakes the weights larger\n\n\nshrinks the weights and simplifies the model\n\n\nadds features\n\n\nalways improves the test score\n\n\nQ2. Which method can remove features completely?\n\n\nOrdinary least squares\n\n\nRidge\n\n\nLasso\n\n\nNone of them\n\n\nQ3. Why is scaling needed before ridge or lasso?\n\n\nTo speed up loading\n\n\nBecause the penalty depends on the size of the weights, which depends on units\n\n\nBecause negative values are not allowed\n\n\nIt is not needed\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). Option (d) is the tempting one, but past the best point the score on unseen data falls again: see the row for alpha = 1000.\nA2: (c). Ridge weights become tiny but not zero.\nA3: (b). Two features carrying the same information in different units would be penalised differently.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nRegularisation = fit the data and keep the weights small. Alpha sets the balance.\nRidge (L2) shrinks smoothly. Lasso (L1) selects features, because the diamond has corners.\nIt controls overfitting, but cannot add information that is not there.\n\n\n\n\nUnit 2.2 complete. You can predict numbers, and you know how to keep a model honest. Next: predicting categories, starting with the same weighted sum. Unit 2.3 Classification",
+    "crumbs": [
+      "Module 2",
+      "2.2 Regression",
+      "2.2.8 Ridge, lasso and elastic net"
     ]
   },
   {

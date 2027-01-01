@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2.2.3 Loss functions and gradient descent – AI &amp; ML Developer</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../module-2/unit-2-2/04-regression-metrics.html" rel="next">
+<link href="../../module-2/unit-2-2/02-linear-regression.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-ec1d5e74ab6dd16e56c9375019d7da10.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">AI &amp; ML Developer</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../setup.html"> 
+<span class="menu-text">Setup</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../module-1/index.html"> 
+<span class="menu-text">Module 1</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../module-2/index.html" aria-current="page"> 
+<span class="menu-text">Module 2</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../module-3/index.html"> 
+<span class="menu-text">Module 3</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../module-2/unit-2-2/index.html">2.2 Regression</a></li><li class="breadcrumb-item"><a href="../../module-2/unit-2-2/03-loss-and-gradient-descent.html">2.2.3 Loss functions and gradient descent</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Module 2 overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../module-2/unit-2-1/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1 Introduction to ML</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/01-what-is-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.1 What is machine learning?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/02-types-of-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.2 Types of learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/03-data-and-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.3 Data, features and the matrix X</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/04-ml-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.4 The machine learning life cycle</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/05-data-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.5 Data preprocessing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../module-2/unit-2-2/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2 Regression</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/01-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.1 The datasets of this module</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/02-linear-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.2 Linear regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/03-loss-and-gradient-descent.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">2.2.3 Loss functions and gradient descent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/04-regression-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.4 Measuring a regression model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/05-polynomial-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.5 Polynomial regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/06-generalisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.6 Generalisation, overfitting and underfitting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/07-cross-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.7 Cross-validation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/08-ridge-lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.8 Ridge, lasso and elastic net</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#a-loss-function-measures-how-wrong-you-are" id="toc-a-loss-function-measures-how-wrong-you-are" class="nav-link active" data-scroll-target="#a-loss-function-measures-how-wrong-you-are">1. A loss function measures how wrong you are</a></li>
+  <li><a href="#the-loss-as-a-landscape" id="toc-the-loss-as-a-landscape" class="nav-link" data-scroll-target="#the-loss-as-a-landscape">2. The loss as a landscape</a></li>
+  <li><a href="#gradient-descent" id="toc-gradient-descent" class="nav-link" data-scroll-target="#gradient-descent">3. Gradient descent</a>
+  <ul class="collapse">
+  <li><a href="#the-slope-is-a-derivative" id="toc-the-slope-is-a-derivative" class="nav-link" data-scroll-target="#the-slope-is-a-derivative">The slope is a derivative</a></li>
+  <li><a href="#the-derivative-for-our-model" id="toc-the-derivative-for-our-model" class="nav-link" data-scroll-target="#the-derivative-for-our-model">The derivative for our model</a></li>
+  <li><a href="#the-same-line-as-before-without-the-formula" id="toc-the-same-line-as-before-without-the-formula" class="nav-link" data-scroll-target="#the-same-line-as-before-without-the-formula">The same line as before, without the formula</a></li>
+  </ul></li>
+  <li><a href="#the-learning-rate" id="toc-the-learning-rate" class="nav-link" data-scroll-target="#the-learning-rate">4. The learning rate</a>
+  <ul class="collapse">
+  <li><a href="#try-it-yourself" id="toc-try-it-yourself" class="nav-link" data-scroll-target="#try-it-yourself">Try it yourself</a></li>
+  <li><a href="#three-versions-you-will-hear-about" id="toc-three-versions-you-will-hear-about" class="nav-link" data-scroll-target="#three-versions-you-will-hear-about">Three versions you will hear about</a></li>
+  </ul></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">✏️ Practice</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">❓ Check yourself</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../module-2/unit-2-2/index.html">2.2 Regression</a></li><li class="breadcrumb-item"><a href="../../module-2/unit-2-2/03-loss-and-gradient-descent.html">2.2.3 Loss functions and gradient descent</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">2.2.3 Loss functions and gradient descent</h1>
+<p class="subtitle lead">Putting a number on being wrong, then walking downhill to make it smaller</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="What you will learn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What you will learn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Explain what a loss function is, and compute MSE, MAE and the smooth (Huber) loss by hand</li>
+<li>Choose between them when the data contains outliers</li>
+<li>Explain a derivative as a slope, and take a gradient descent step</li>
+<li>Recognise a learning rate that is too small or too large</li>
+<li>Find the line of the last lesson again, this time without a formula</li>
+</ol>
+</div>
+</div>
+<section id="a-loss-function-measures-how-wrong-you-are" class="level2">
+<h2 class="anchored" data-anchor-id="a-loss-function-measures-how-wrong-you-are">1. A loss function measures how wrong you are</h2>
+<p><strong>A loss function takes the true answers and the predictions, and returns one number: the size of the mistake.</strong> Zero is perfect. Training a model means finding the parameters that make this number as small as possible.</p>
+<p>You have used one already. Least squares chose the line with the smallest total of squared residuals, and that total is a loss.</p>
+<p>The function being optimised is also called the <strong>objective function</strong>. When we minimise it, we call it a <strong>loss</strong> or <strong>cost</strong>.</p>
+<p>For one example, start with its <strong>residual</strong>, the true value minus the prediction:</p>
+<p><span class="math display">\[e_i = y_i - \hat{y}_i\]</span></p>
+<p>We cannot simply add the residuals, because <span class="math inline">\(+5\)</span> and <span class="math inline">\(-5\)</span> would cancel and look like a perfect score. The three standard losses for regression remove the sign in different ways.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Loss</th>
+<th>Formula for one residual <span class="math inline">\(e\)</span></th>
+<th>Character</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Squared error</strong> (gives MSE)</td>
+<td><span class="math inline">\(e^2\)</span></td>
+<td>Punishes large mistakes very heavily</td>
+</tr>
+<tr class="even">
+<td><strong>Absolute error</strong> (gives MAE)</td>
+<td><span class="math inline">\(\lvert e\rvert\)</span></td>
+<td>Every unit of error costs the same</td>
+</tr>
+<tr class="odd">
+<td><strong>Huber</strong>, or smooth absolute error</td>
+<td><span class="math inline">\(\tfrac12 e^2\)</span> if <span class="math inline">\(\lvert e\rvert\le\delta\)</span>, otherwise <span class="math inline">\(\delta\lvert e\rvert-\tfrac12\delta^2\)</span></td>
+<td>Squared when small, absolute when large</td>
+</tr>
+</tbody>
+</table>
+<p>Averaging over all <span class="math inline">\(n\)</span> examples gives the <strong>mean squared error</strong> and the <strong>mean absolute error</strong>:</p>
+<p><span class="math display">\[\text{MSE} = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2 \qquad\qquad \text{MAE} = \frac{1}{n}\sum_{i=1}^{n}\lvert y_i-\hat y_i\rvert\]</span></p>
+<div id="cell-fig-losses" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-3"><a href="#cb1-3"></a></span>
+<span id="cb1-4"><a href="#cb1-4"></a>e <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">400</span>)</span>
+<span id="cb1-5"><a href="#cb1-5"></a>huber <span class="op">=</span> np.where(np.<span class="bu">abs</span>(e) <span class="op">&lt;=</span> <span class="dv">1</span>, <span class="fl">0.5</span> <span class="op">*</span> e<span class="op">**</span><span class="dv">2</span>, np.<span class="bu">abs</span>(e) <span class="op">-</span> <span class="fl">0.5</span>)</span>
+<span id="cb1-6"><a href="#cb1-6"></a>plt.plot(e, e<span class="op">**</span><span class="dv">2</span>, lw<span class="op">=</span><span class="fl">2.2</span>, label<span class="op">=</span><span class="st">"squared: $e^2$"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7"></a>plt.plot(e, np.<span class="bu">abs</span>(e), lw<span class="op">=</span><span class="fl">2.2</span>, label<span class="op">=</span><span class="st">"absolute: $|e|$"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8"></a>plt.plot(e, huber, lw<span class="op">=</span><span class="fl">2.2</span>, label<span class="op">=</span><span class="st">"Huber ($</span><span class="ch">\\</span><span class="st">delta=1$)"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9"></a>plt.ylim(<span class="dv">0</span>, <span class="dv">9</span>)</span>
+<span id="cb1-10"><a href="#cb1-10"></a>plt.xlabel(<span class="st">"residual $e = y - </span><span class="ch">\\</span><span class="st">hat y$"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11"></a>plt.ylabel(<span class="st">"cost"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12"></a>plt.legend()</span>
+<span id="cb1-13"><a href="#cb1-13"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-losses" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Cost against residual. The squared loss climbs steeply, so one large mistake can outweigh many small ones. Huber follows the squared loss near zero, then becomes a straight line.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-losses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="03-loss-and-gradient-descent_files/figure-html/fig-losses-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Cost against residual. The squared loss climbs steeply, so one large mistake can outweigh many small ones. Huber follows the squared loss near zero, then becomes a straight line."><img src="03-loss-and-gradient-descent_files/figure-html/fig-losses-output-1.png" alt="Cost against residual. The squared loss climbs steeply, so one large mistake can outweigh many small ones. Huber follows the squared loss near zero, then becomes a straight line." width="578" height="368" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-losses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Cost against residual. The squared loss climbs steeply, so one large mistake can outweigh many small ones. Huber follows the squared loss near zero, then becomes a straight line.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="worked">
+<p><strong>Worked by hand: what one outlier does</strong></p>
+<p>True values 10, 12, 14, 50. A model predicts 11, 12, 13, 15. The last row is an <strong>outlier</strong>, a value far from the rest.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(y\)</span></th>
+<th><span class="math inline">\(\hat y\)</span></th>
+<th><span class="math inline">\(e\)</span></th>
+<th><span class="math inline">\(\lvert e\rvert\)</span></th>
+<th><span class="math inline">\(e^2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10</td>
+<td>11</td>
+<td>−1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>14</td>
+<td>13</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>50</td>
+<td>15</td>
+<td>35</td>
+<td>35</td>
+<td>1225</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math inline">\(\text{MAE} = 37/4 = 9.25\)</span> and <span class="math inline">\(\text{MSE} = 1227/4 = 306.75\)</span>. <strong>The outlier causes 95% of the MAE but 99.8% of the MSE.</strong> A model trained on MSE will bend towards that one point at the expense of the other three.</p>
+</div>
+<p><strong>Which to use?</strong> Squared error is the default: it is smooth, easy to optimise, and right when large mistakes are truly much worse. Use absolute or Huber loss when outliers are errors or rare events that should not steer the model. The losses used for classification are different, and you will meet them in Unit 2.3.</p>
+</section>
+<section id="the-loss-as-a-landscape" class="level2">
+<h2 class="anchored" data-anchor-id="the-loss-as-a-landscape">2. The loss as a landscape</h2>
+<p>Take the simplest possible model, <span class="math inline">\(\hat y = w x\)</span>, with one parameter. The data stays fixed, so the loss depends only on <span class="math inline">\(w\)</span>. Try many values of <span class="math inline">\(w\)</span>, plot the loss for each, and you get a valley.</p>
+<div class="worked">
+<p><strong>Worked by hand.</strong> The data is <span class="math inline">\((1, 2), (2, 4), (3, 6)\)</span>, so the best <span class="math inline">\(w\)</span> is clearly 2.</p>
+<ul>
+<li><span class="math inline">\(w = 1\)</span>: residuals 1, 2, 3. MSE <span class="math inline">\(= (1+4+9)/3 = 4.67\)</span></li>
+<li><span class="math inline">\(w = 2\)</span>: residuals 0, 0, 0. MSE <span class="math inline">\(= 0\)</span></li>
+<li><span class="math inline">\(w = 3\)</span>: residuals −1, −2, −3. MSE <span class="math inline">\(= 4.67\)</span></li>
+</ul>
+<p>The loss is a valley with its floor at <span class="math inline">\(w=2\)</span>.</p>
+</div>
+<p>With one parameter we could try every value. With a million parameters we cannot. We need a way to find the floor without looking everywhere.</p>
+</section>
+<section id="gradient-descent" class="level2">
+<h2 class="anchored" data-anchor-id="gradient-descent">3. Gradient descent</h2>
+<p><strong>Gradient descent finds the bottom of the valley by repeatedly taking a small step downhill.</strong></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="🧠 Analogy: walking down a hill in thick fog">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>🧠 Analogy: walking down a hill in thick fog
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>The everyday thing.</strong> You cannot see the valley, but you can feel with your foot which way the ground slopes. You step downhill, feel again, and step again.</p>
+<p><strong>The mapping.</strong> Your position is the <strong>parameter</strong> <span class="math inline">\(w\)</span>. Your height is the <strong>loss</strong>. The slope under your foot is the <strong>gradient</strong>. The length of your step is the <strong>learning rate</strong>.</p>
+<p><strong>Where it breaks down.</strong> A hill has two directions to move in. A model may have millions, and all of them are adjusted at once.</p>
+</div>
+</div>
+<section id="the-slope-is-a-derivative" class="level3">
+<h3 class="anchored" data-anchor-id="the-slope-is-a-derivative">The slope is a derivative</h3>
+<p>The <strong>derivative</strong> <span class="math inline">\(\dfrac{dL}{dw}\)</span> says how much the loss <span class="math inline">\(L\)</span> changes when <span class="math inline">\(w\)</span> increases a little:</p>
+<ul>
+<li><strong>Positive slope</strong>: increasing <span class="math inline">\(w\)</span> increases the loss, so move <span class="math inline">\(w\)</span> <strong>down</strong>.</li>
+<li><strong>Negative slope</strong>: increasing <span class="math inline">\(w\)</span> reduces the loss, so move <span class="math inline">\(w\)</span> <strong>up</strong>.</li>
+<li><strong>Zero slope</strong>: flat ground. You have arrived.</li>
+</ul>
+<p>In every case, move <em>against</em> the slope. That gives the update rule:</p>
+<p><span class="math display">\[\boxed{\,w_{\text{new}} = w_{\text{old}} - \eta\,\frac{dL}{dw}\,}\]</span></p>
+<p><span class="math inline">\(\eta\)</span> (“eta”) is the <strong>learning rate</strong>, a small positive number you choose. When there are several parameters, the list of all their slopes is called the <strong>gradient</strong>, written <span class="math inline">\(\nabla L\)</span> (“nabla L”).</p>
+</section>
+<section id="the-derivative-for-our-model" class="level3">
+<h3 class="anchored" data-anchor-id="the-derivative-for-our-model">The derivative for our model</h3>
+<p>With <span class="math inline">\(L(w) = \frac1n\sum (y_i - w x_i)^2\)</span>, use the chain rule: bring the power down, then multiply by the derivative of the inside, which is <span class="math inline">\(-x_i\)</span>.</p>
+<p><span class="math display">\[\frac{dL}{dw} = \frac1n\sum_{i=1}^{n} 2\,(y_i - w x_i)(-x_i) = -\frac{2}{n}\sum_{i=1}^{n} x_i\,(y_i - w x_i)\]</span></p>
+<div class="worked">
+<p><strong>Worked by hand: two steps of gradient descent</strong></p>
+<p>Same data. Start at <span class="math inline">\(w = 0\)</span> with <span class="math inline">\(\eta = 0.1\)</span>.</p>
+<p><strong>Step 1.</strong> Residuals are 2, 4, 6. The slope is <span class="math inline">\(-\frac23(1\cdot2 + 2\cdot4 + 3\cdot6) = -\frac23(28) = -18.67\)</span>. Update: <span class="math inline">\(w = 0 - 0.1\times(-18.67) = 1.867\)</span>.</p>
+<p><strong>Step 2.</strong> Residuals are <span class="math inline">\(0.133, 0.267, 0.4\)</span>. The slope is <span class="math inline">\(-\frac23(0.133 + 0.533 + 1.2) = -1.244\)</span>. Update: <span class="math inline">\(w = 1.867 + 0.124 = 1.991\)</span>.</p>
+<p>Two steps, and we are within 0.01 of the answer. <strong>The steps shrink by themselves</strong>, because the slope flattens near the bottom.</p>
+</div>
+<div id="74536d58" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2"></a></span>
+<span id="cb2-3"><a href="#cb2-3"></a>x <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>])</span>
+<span id="cb2-4"><a href="#cb2-4"></a>y <span class="op">=</span> np.array([<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>])</span>
+<span id="cb2-5"><a href="#cb2-5"></a></span>
+<span id="cb2-6"><a href="#cb2-6"></a>w <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-7"><a href="#cb2-7"></a>learning_rate <span class="op">=</span> <span class="fl">0.1</span></span>
+<span id="cb2-8"><a href="#cb2-8"></a><span class="cf">for</span> step <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">7</span>):</span>
+<span id="cb2-9"><a href="#cb2-9"></a>    residual <span class="op">=</span> y <span class="op">-</span> w <span class="op">*</span> x</span>
+<span id="cb2-10"><a href="#cb2-10"></a>    slope <span class="op">=</span> <span class="op">-</span><span class="dv">2</span> <span class="op">*</span> np.mean(x <span class="op">*</span> residual)      <span class="co"># dL/dw</span></span>
+<span id="cb2-11"><a href="#cb2-11"></a>    w <span class="op">=</span> w <span class="op">-</span> learning_rate <span class="op">*</span> slope           <span class="co"># step against the slope</span></span>
+<span id="cb2-12"><a href="#cb2-12"></a>    <span class="bu">print</span>(<span class="ss">f"step </span><span class="sc">{</span>step<span class="sc">}</span><span class="ss">: slope </span><span class="sc">{</span>slope<span class="sc">:8.3f}</span><span class="ss">   w = </span><span class="sc">{</span>w<span class="sc">:.4f}</span><span class="ss">   loss = </span><span class="sc">{</span>np<span class="sc">.</span>mean((y <span class="op">-</span> w<span class="op">*</span>x)<span class="op">**</span><span class="dv">2</span>)<span class="sc">:.6f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>step 1: slope  -18.667   w = 1.8667   loss = 0.082963
+step 2: slope   -1.244   w = 1.9911   loss = 0.000369
+step 3: slope   -0.083   w = 1.9994   loss = 0.000002
+step 4: slope   -0.006   w = 2.0000   loss = 0.000000
+step 5: slope   -0.000   w = 2.0000   loss = 0.000000
+step 6: slope   -0.000   w = 2.0000   loss = 0.000000</code></pre>
+</div>
+</div>
+</section>
+<section id="the-same-line-as-before-without-the-formula" class="level3">
+<h3 class="anchored" data-anchor-id="the-same-line-as-before-without-the-formula">The same line as before, without the formula</h3>
+<p>In the last lesson the formula gave the best line for five students: <span class="math inline">\(\hat y = -1.40 + 9.08\,x\)</span>. Now let gradient descent look for it. There are two parameters, so there are two slopes, and both are updated in every step:</p>
+<p><span class="math display">\[\frac{\partial L}{\partial w} = -\frac2n\sum_i x_i e_i \qquad\qquad \frac{\partial L}{\partial b} = -\frac2n\sum_i e_i\]</span></p>
+<div id="eec54f54" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>hours <span class="op">=</span> np.array([<span class="fl">2.5</span>, <span class="fl">5.1</span>, <span class="fl">3.2</span>, <span class="fl">8.5</span>, <span class="fl">3.5</span>])</span>
+<span id="cb4-2"><a href="#cb4-2"></a>score <span class="op">=</span> np.array([<span class="dv">21</span>, <span class="dv">47</span>, <span class="dv">27</span>, <span class="dv">75</span>, <span class="dv">30</span>])</span>
+<span id="cb4-3"><a href="#cb4-3"></a></span>
+<span id="cb4-4"><a href="#cb4-4"></a>w, b <span class="op">=</span> <span class="fl">0.0</span>, <span class="fl">0.0</span></span>
+<span id="cb4-5"><a href="#cb4-5"></a><span class="cf">for</span> step <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">1001</span>):</span>
+<span id="cb4-6"><a href="#cb4-6"></a>    residual <span class="op">=</span> score <span class="op">-</span> (b <span class="op">+</span> w <span class="op">*</span> hours)</span>
+<span id="cb4-7"><a href="#cb4-7"></a>    slope_w <span class="op">=</span> <span class="op">-</span><span class="dv">2</span> <span class="op">*</span> np.mean(hours <span class="op">*</span> residual)</span>
+<span id="cb4-8"><a href="#cb4-8"></a>    slope_b <span class="op">=</span> <span class="op">-</span><span class="dv">2</span> <span class="op">*</span> np.mean(residual)</span>
+<span id="cb4-9"><a href="#cb4-9"></a>    w <span class="op">=</span> w <span class="op">-</span> <span class="fl">0.03</span> <span class="op">*</span> slope_w</span>
+<span id="cb4-10"><a href="#cb4-10"></a>    b <span class="op">=</span> b <span class="op">-</span> <span class="fl">0.03</span> <span class="op">*</span> slope_b</span>
+<span id="cb4-11"><a href="#cb4-11"></a>    <span class="cf">if</span> step <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>):</span>
+<span id="cb4-12"><a href="#cb4-12"></a>        loss <span class="op">=</span> np.mean((score <span class="op">-</span> b <span class="op">-</span> w <span class="op">*</span> hours) <span class="op">**</span> <span class="dv">2</span>)</span>
+<span id="cb4-13"><a href="#cb4-13"></a>        <span class="bu">print</span>(<span class="ss">f"step </span><span class="sc">{</span>step<span class="sc">:&gt;4}</span><span class="ss">: w = </span><span class="sc">{</span>w<span class="sc">:6.3f}</span><span class="ss">   b = </span><span class="sc">{</span>b<span class="sc">:6.3f}</span><span class="ss">   loss = </span><span class="sc">{</span>loss<span class="sc">:7.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>step    1: w = 13.453   b =  2.400   loss = 653.181
+step   10: w =  8.567   b =  1.243   loss =   2.431
+step  100: w =  8.894   b = -0.378   loss =   1.319
+step 1000: w =  9.079   b = -1.399   loss =   1.130</code></pre>
+</div>
+</div>
+<p><strong>It arrives at the same line.</strong> For a straight line this is a detour. But the same loop works for models that have no formula, and a neural network with millions of weights is trained in just this way.</p>
+</section>
+</section>
+<section id="the-learning-rate" class="level2">
+<h2 class="anchored" data-anchor-id="the-learning-rate">4. The learning rate</h2>
+<p>The learning rate decides whether this works at all.</p>
+<div id="cell-fig-learning-rates" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb6-2"><a href="#cb6-2"></a></span>
+<span id="cb6-3"><a href="#cb6-3"></a>loss <span class="op">=</span> <span class="kw">lambda</span> w: np.mean((y[:, <span class="va">None</span>] <span class="op">-</span> np.outer(x, np.atleast_1d(w))) <span class="op">**</span> <span class="dv">2</span>, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb6-4"><a href="#cb6-4"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="fl">8.6</span>, <span class="fl">3.2</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-5"><a href="#cb6-5"></a><span class="cf">for</span> ax, lr, name <span class="kw">in</span> <span class="bu">zip</span>(</span>
+<span id="cb6-6"><a href="#cb6-6"></a>    axes, (<span class="fl">0.01</span>, <span class="fl">0.08</span>, <span class="fl">0.22</span>), (<span class="st">"Too small: 0.01"</span>, <span class="st">"Good: 0.08"</span>, <span class="st">"Too large: 0.22"</span>)</span>
+<span id="cb6-7"><a href="#cb6-7"></a>):</span>
+<span id="cb6-8"><a href="#cb6-8"></a>    grid <span class="op">=</span> np.linspace(<span class="op">-</span><span class="fl">1.5</span>, <span class="fl">5.5</span>, <span class="dv">200</span>)</span>
+<span id="cb6-9"><a href="#cb6-9"></a>    ax.plot(grid, loss(grid), color<span class="op">=</span><span class="st">"#8FB4E8"</span>, lw<span class="op">=</span><span class="fl">2.5</span>)</span>
+<span id="cb6-10"><a href="#cb6-10"></a>    w <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb6-11"><a href="#cb6-11"></a>    path <span class="op">=</span> [w]</span>
+<span id="cb6-12"><a href="#cb6-12"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">6</span>):</span>
+<span id="cb6-13"><a href="#cb6-13"></a>        w <span class="op">=</span> w <span class="op">+</span> lr <span class="op">*</span> <span class="dv">2</span> <span class="op">*</span> np.mean(x <span class="op">*</span> (y <span class="op">-</span> w <span class="op">*</span> x))</span>
+<span id="cb6-14"><a href="#cb6-14"></a>        path.append(w)</span>
+<span id="cb6-15"><a href="#cb6-15"></a>    path <span class="op">=</span> np.array(path)</span>
+<span id="cb6-16"><a href="#cb6-16"></a>    ax.plot(path, loss(path), <span class="st">"o-"</span>, color<span class="op">=</span><span class="st">"#F28C28"</span>, lw<span class="op">=</span><span class="fl">1.3</span>, ms<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb6-17"><a href="#cb6-17"></a>    ax.set_title(name)</span>
+<span id="cb6-18"><a href="#cb6-18"></a>    ax.set_xlabel(<span class="st">"w"</span>)</span>
+<span id="cb6-19"><a href="#cb6-19"></a>    ax.set_ylim(<span class="op">-</span><span class="dv">2</span>, <span class="dv">60</span>)</span>
+<span id="cb6-20"><a href="#cb6-20"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"loss"</span>)</span>
+<span id="cb6-21"><a href="#cb6-21"></a>plt.tight_layout()</span>
+<span id="cb6-22"><a href="#cb6-22"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-learning-rates" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Six steps on the same valley with three learning rates. Too small creeps, a good value settles, too large jumps across the valley and climbs.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-learning-rates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="03-loss-and-gradient-descent_files/figure-html/fig-learning-rates-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Six steps on the same valley with three learning rates. Too small creeps, a good value settles, too large jumps across the valley and climbs."><img src="03-loss-and-gradient-descent_files/figure-html/fig-learning-rates-output-1.png" alt="Six steps on the same valley with three learning rates. Too small creeps, a good value settles, too large jumps across the valley and climbs." width="815" height="296" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-learning-rates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Six steps on the same valley with three learning rates. Too small creeps, a good value settles, too large jumps across the valley and climbs.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<section id="try-it-yourself" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-yourself">Try it yourself</h3>
+<p>Move the sliders. Find the largest learning rate that still settles at the bottom. What happens just above it?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb7" data-startfrom="217" data-source-offset="-0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 216;"><span id="cb7-217"><a href="#cb7-217"></a>viewof lr <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.005</span><span class="op">,</span> <span class="fl">0.24</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.005</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Learning rate"</span>})</span>
+<span id="cb7-218"><a href="#cb7-218"></a>viewof steps <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">25</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">6</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Number of steps"</span>})</span>
+<span id="cb7-219"><a href="#cb7-219"></a>gdData <span class="op">=</span> { <span class="kw">const</span> d <span class="op">=</span> [[<span class="dv">1</span><span class="op">,</span><span class="dv">2</span>]<span class="op">,</span>[<span class="dv">2</span><span class="op">,</span><span class="dv">4</span>]<span class="op">,</span>[<span class="dv">3</span><span class="op">,</span><span class="dv">6</span>]]<span class="op">;</span> <span class="cf">return</span> d<span class="op">;</span> }</span>
+<span id="cb7-220"><a href="#cb7-220"></a>lossAt <span class="op">=</span> w <span class="kw">=&gt;</span> d3<span class="op">.</span><span class="fu">mean</span>(gdData<span class="op">,</span> d <span class="kw">=&gt;</span> (d[<span class="dv">1</span>] <span class="op">-</span> w<span class="op">*</span>d[<span class="dv">0</span>])<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb7-221"><a href="#cb7-221"></a>path <span class="op">=</span> {</span>
+<span id="cb7-222"><a href="#cb7-222"></a>  <span class="kw">let</span> w <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="kw">const</span> out <span class="op">=</span> [{<span class="dt">step</span><span class="op">:</span> <span class="dv">0</span><span class="op">,</span> w<span class="op">,</span> <span class="dt">loss</span><span class="op">:</span> <span class="fu">lossAt</span>(<span class="dv">0</span>)}]<span class="op">;</span></span>
+<span id="cb7-223"><a href="#cb7-223"></a>  <span class="cf">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> steps<span class="op">;</span> i<span class="op">++</span>) {</span>
+<span id="cb7-224"><a href="#cb7-224"></a>    w <span class="op">=</span> w <span class="op">+</span> lr <span class="op">*</span> <span class="dv">2</span> <span class="op">*</span> d3<span class="op">.</span><span class="fu">mean</span>(gdData<span class="op">,</span> d <span class="kw">=&gt;</span> d[<span class="dv">0</span>]<span class="op">*</span>(d[<span class="dv">1</span>] <span class="op">-</span> w<span class="op">*</span>d[<span class="dv">0</span>]))<span class="op">;</span></span>
+<span id="cb7-225"><a href="#cb7-225"></a>    out<span class="op">.</span><span class="fu">push</span>({<span class="dt">step</span><span class="op">:</span> i<span class="op">,</span> w<span class="op">,</span> <span class="dt">loss</span><span class="op">:</span> <span class="fu">lossAt</span>(w)})<span class="op">;</span></span>
+<span id="cb7-226"><a href="#cb7-226"></a>  }</span>
+<span id="cb7-227"><a href="#cb7-227"></a>  <span class="cf">return</span> out<span class="op">;</span></span>
+<span id="cb7-228"><a href="#cb7-228"></a>}</span>
+<span id="cb7-229"><a href="#cb7-229"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb7-230"><a href="#cb7-230"></a>  <span class="dt">width</span><span class="op">:</span> <span class="dv">680</span><span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">330</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">55</span><span class="op">,</span></span>
+<span id="cb7-231"><a href="#cb7-231"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">domain</span><span class="op">:</span> [<span class="op">-</span><span class="fl">1.5</span><span class="op">,</span> <span class="fl">5.5</span>]<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"parameter w"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">domain</span><span class="op">:</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">60</span>]<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"loss"</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span> <span class="dt">clip</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb7-232"><a href="#cb7-232"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb7-233"><a href="#cb7-233"></a>    Plot<span class="op">.</span><span class="fu">line</span>(d3<span class="op">.</span><span class="fu">range</span>(<span class="op">-</span><span class="fl">1.5</span><span class="op">,</span> <span class="fl">5.55</span><span class="op">,</span> <span class="fl">0.05</span>)<span class="op">.</span><span class="fu">map</span>(w <span class="kw">=&gt;</span> ({w<span class="op">,</span> <span class="dt">loss</span><span class="op">:</span> <span class="fu">lossAt</span>(w)}))<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"w"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"loss"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#8FB4E8"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">3</span>})<span class="op">,</span></span>
+<span id="cb7-234"><a href="#cb7-234"></a>    Plot<span class="op">.</span><span class="fu">line</span>(path<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"w"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"loss"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> <span class="st">"#F28C28"</span>})<span class="op">,</span></span>
+<span id="cb7-235"><a href="#cb7-235"></a>    Plot<span class="op">.</span><span class="fu">dot</span>(path<span class="op">,</span> {<span class="dt">x</span><span class="op">:</span> <span class="st">"w"</span><span class="op">,</span> <span class="dt">y</span><span class="op">:</span> <span class="st">"loss"</span><span class="op">,</span> <span class="dt">fill</span><span class="op">:</span> <span class="st">"#F28C28"</span><span class="op">,</span> <span class="dt">r</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">title</span><span class="op">:</span> d <span class="kw">=&gt;</span> <span class="vs">`step </span><span class="sc">${</span>d<span class="op">.</span><span class="at">step</span><span class="sc">}</span><span class="vs">: w = </span><span class="sc">${</span>d<span class="op">.</span><span class="at">w</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">`</span>})</span>
+<span id="cb7-236"><a href="#cb7-236"></a>  ]</span>
+<span id="cb7-237"><a href="#cb7-237"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-4" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-5" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-6" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb8" data-startfrom="238" data-source-offset="-1012"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 237;"><span id="cb8-238"><a href="#cb8-238"></a><span class="fu">md</span><span class="vs">`After **</span><span class="sc">${</span>steps<span class="sc">}</span><span class="vs">** steps: w = **</span><span class="sc">${</span>path[path<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>]<span class="op">.</span><span class="at">w</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">**, loss = **</span><span class="sc">${</span>path[path<span class="op">.</span><span class="at">length</span><span class="op">-</span><span class="dv">1</span>]<span class="op">.</span><span class="at">loss</span><span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">3</span>)<span class="sc">}</span><span class="vs">**. The best value is w = 2.`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<div id="ojs-cell-1-7" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled" title="⚠️ Watch out: a rising loss means the learning rate is too large">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>⚠️ Watch out: a rising loss means the learning rate is too large
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the loss grows from step to step, or turns into <code>nan</code>, divide the learning rate by 10 and try again. If it barely moves, multiply by 3. <strong>Features on very different scales cause the same trouble</strong>, because one learning rate cannot suit both. That is one more reason to standardise.</p>
+</div>
+</div>
+</section>
+<section id="three-versions-you-will-hear-about" class="level3">
+<h3 class="anchored" data-anchor-id="three-versions-you-will-hear-about">Three versions you will hear about</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Version</th>
+<th>Uses how many examples per step</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Batch</strong></td>
+<td>All of them</td>
+<td>Smooth path, slow on large data</td>
+</tr>
+<tr class="even">
+<td><strong>Stochastic</strong> (SGD)</td>
+<td>One</td>
+<td>Noisy path, very cheap steps</td>
+</tr>
+<tr class="odd">
+<td><strong>Mini-batch</strong></td>
+<td>A small group, often 32 or 64</td>
+<td>The usual choice in deep learning</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="practice" class="level2">
+<h2 class="anchored" data-anchor-id="practice">✏️ Practice</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="Tasks">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Tasks
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>True values 3, 5, 7 and predictions 2, 5, 10. Compute the MAE and the MSE.</li>
+<li>For the same residuals, compute the average Huber loss with <span class="math inline">\(\delta = 1\)</span>.</li>
+<li>Minimise <span class="math inline">\(L(w) = (w-4)^2\)</span> from <span class="math inline">\(w=0\)</span> with <span class="math inline">\(\eta = 0.25\)</span>. Do three steps by hand. The derivative is <span class="math inline">\(2(w-4)\)</span>.</li>
+<li>Repeat task 3 with <span class="math inline">\(\eta = 1\)</span>. What happens?</li>
+<li>House prices are recorded in rupees and a few entries have an extra zero typed by mistake. Which loss would you train with, and why?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="Solutions">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solutions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> The residuals are 1, 0, −3. MAE <span class="math inline">\(= 4/3 = 1.33\)</span> and MSE <span class="math inline">\(= 10/3 = 3.33\)</span>.</p>
+<p><strong>2.</strong> For <span class="math inline">\(e=1\)</span>: <span class="math inline">\(0.5\)</span>. For <span class="math inline">\(e = 0\)</span>: <span class="math inline">\(0\)</span>. For <span class="math inline">\(e=-3\)</span>: <span class="math inline">\(3 - 0.5 = 2.5\)</span>. The average is <span class="math inline">\(1.0\)</span>.</p>
+<p><strong>3 and 4.</strong></p>
+<div id="7d5ec81e" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a><span class="cf">for</span> eta <span class="kw">in</span> (<span class="fl">0.25</span>, <span class="fl">1.0</span>):</span>
+<span id="cb9-2"><a href="#cb9-2"></a>    w <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb9-3"><a href="#cb9-3"></a>    path <span class="op">=</span> [w]</span>
+<span id="cb9-4"><a href="#cb9-4"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb9-5"><a href="#cb9-5"></a>        w <span class="op">=</span> w <span class="op">-</span> eta <span class="op">*</span> <span class="dv">2</span> <span class="op">*</span> (w <span class="op">-</span> <span class="dv">4</span>)</span>
+<span id="cb9-6"><a href="#cb9-6"></a>        path.append(w)</span>
+<span id="cb9-7"><a href="#cb9-7"></a>    <span class="bu">print</span>(<span class="ss">f"eta = </span><span class="sc">{</span>eta<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>path<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>eta = 0.25: [0, 2.0, 3.0, 3.5]
+eta = 1.0: [0, 8.0, 0.0, 8.0]</code></pre>
+</div>
+</div>
+<p>With <span class="math inline">\(\eta=0.25\)</span> the distance to 4 halves each time. With <span class="math inline">\(\eta=1\)</span> it jumps from 0 to 8 and back for ever: each step is exactly twice the distance to the bottom.</p>
+<p><strong>5.</strong> Absolute or Huber loss. An entry ten times too large would dominate the squared error. Better still, find and fix those entries first.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">❓ Check yourself</h2>
+<p><strong>Q1.</strong> Which loss is affected most by a single outlier?</p>
+<ul>
+<li><ol type="a">
+<li>MAE</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>Huber</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>MSE</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>All equally</li>
+</ol></li>
+</ul>
+<p><strong>Q2.</strong> The derivative of the loss at the current <span class="math inline">\(w\)</span> is <span class="math inline">\(+6\)</span>. Gradient descent will</p>
+<ul>
+<li><ol type="a">
+<li>increase <span class="math inline">\(w\)</span></li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>decrease <span class="math inline">\(w\)</span></li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>stop</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>reset <span class="math inline">\(w\)</span> to 0</li>
+</ol></li>
+</ul>
+<p><strong>Q3.</strong> During training the loss goes 2.1, 5.8, 31, 420. The most likely cause is</p>
+<ul>
+<li><ol type="a">
+<li>too little data</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>a learning rate that is too large</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>a learning rate that is too small</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>the minimum has been reached</li>
+</ol></li>
+</ul>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="Answers">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>A1: (c).</strong> Squaring turns an error of 35 into 1225. Huber becomes linear for large residuals, so it is much less affected.</p>
+<p><strong>A2: (b).</strong> The rule subtracts the slope, so a positive slope lowers <span class="math inline">\(w\)</span>. Option (a) walks uphill.</p>
+<p><strong>A3: (b).</strong> Growing loss means each step overshoots further than the last. A small learning rate would give a slow <em>fall</em>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important no-icon callout-titled" title="Key takeaways">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key takeaways
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Training means minimising a loss. For regression the default is mean squared error.</li>
+<li>MSE punishes large errors strongly; MAE and Huber resist outliers.</li>
+<li>Gradient descent: new value = old value − learning rate × slope.</li>
+</ul>
+</div>
+</div>
+<div class="next-lesson">
+<p><strong>Next:</strong> the loss tells the computer how to learn. What do you tell people about the result? <a href="../../module-2/unit-2-2/04-regression-metrics.html">2.2.4 Measuring a regression model</a></p>
+</div>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6InZpZXdvZiBsciA9IElucHV0cy5yYW5nZShbMC4wMDUsIDAuMjRdLCB7dmFsdWU6IDAuMDUsIHN0ZXA6IDAuMDA1LCBsYWJlbDogXCJMZWFybmluZyByYXRlXCJ9KVxudmlld29mIHN0ZXBzID0gSW5wdXRzLnJhbmdlKFsxLCAyNV0sIHt2YWx1ZTogNiwgc3RlcDogMSwgbGFiZWw6IFwiTnVtYmVyIG9mIHN0ZXBzXCJ9KVxuZ2REYXRhID0geyBjb25zdCBkID0gW1sxLDJdLFsyLDRdLFszLDZdXTsgcmV0dXJuIGQ7IH1cbmxvc3NBdCA9IHcgPT4gZDMubWVhbihnZERhdGEsIGQgPT4gKGRbMV0gLSB3KmRbMF0pKioyKVxucGF0aCA9IHtcbiAgbGV0IHcgPSAwOyBjb25zdCBvdXQgPSBbe3N0ZXA6IDAsIHcsIGxvc3M6IGxvc3NBdCgwKX1dO1xuICBmb3IgKGxldCBpID0gMTsgaSA8PSBzdGVwczsgaSsrKSB7XG4gICAgdyA9IHcgKyBsciAqIDIgKiBkMy5tZWFuKGdkRGF0YSwgZCA9PiBkWzBdKihkWzFdIC0gdypkWzBdKSk7XG4gICAgb3V0LnB1c2goe3N0ZXA6IGksIHcsIGxvc3M6IGxvc3NBdCh3KX0pO1xuICB9XG4gIHJldHVybiBvdXQ7XG59XG5QbG90LnBsb3Qoe1xuICB3aWR0aDogNjgwLCBoZWlnaHQ6IDMzMCwgbWFyZ2luTGVmdDogNTUsXG4gIHg6IHtkb21haW46IFstMS41LCA1LjVdLCBsYWJlbDogXCJwYXJhbWV0ZXIgd1wifSwgeToge2RvbWFpbjogWzAsIDYwXSwgbGFiZWw6IFwibG9zc1wiLCBncmlkOiB0cnVlfSwgY2xpcDogdHJ1ZSxcbiAgbWFya3M6IFtcbiAgICBQbG90LmxpbmUoZDMucmFuZ2UoLTEuNSwgNS41NSwgMC4wNSkubWFwKHcgPT4gKHt3LCBsb3NzOiBsb3NzQXQodyl9KSksIHt4OiBcIndcIiwgeTogXCJsb3NzXCIsIHN0cm9rZTogXCIjOEZCNEU4XCIsIHN0cm9rZVdpZHRoOiAzfSksXG4gICAgUGxvdC5saW5lKHBhdGgsIHt4OiBcIndcIiwgeTogXCJsb3NzXCIsIHN0cm9rZTogXCIjRjI4QzI4XCJ9KSxcbiAgICBQbG90LmRvdChwYXRoLCB7eDogXCJ3XCIsIHk6IFwibG9zc1wiLCBmaWxsOiBcIiNGMjhDMjhcIiwgcjogNCwgdGl0bGU6IGQgPT4gYHN0ZXAgJHtkLnN0ZXB9OiB3ID0gJHtkLncudG9GaXhlZCgzKX1gfSlcbiAgXVxufSlcbm1kYEFmdGVyICoqJHtzdGVwc30qKiBzdGVwczogdyA9ICoqJHtwYXRoW3BhdGgubGVuZ3RoLTFdLncudG9GaXhlZCgzKX0qKiwgbG9zcyA9ICoqJHtwYXRoW3BhdGgubGVuZ3RoLTFdLmxvc3MudG9GaXhlZCgzKX0qKi4gVGhlIGJlc3QgdmFsdWUgaXMgdyA9IDIuYFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdscicpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdzdGVwcycpIn1dfQ==
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../module-2/unit-2-2";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "../..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tech4alltraining\.github\.io\/aiml-developer\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../module-2/unit-2-2/02-linear-regression.html" class="pagination-link" aria-label="2.2.2 Linear regression">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">2.2.2 Linear regression</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../module-2/unit-2-2/04-regression-metrics.html" class="pagination-link" aria-label="2.2.4 Measuring a regression model">
+        <span class="nav-page-text">2.2.4 Measuring a regression model</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>AI/ML Developer: Fundamentals · ASAP Kerala · 120 hours</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with Quarto</p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

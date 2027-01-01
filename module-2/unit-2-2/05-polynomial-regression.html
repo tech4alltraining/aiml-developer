@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2.2.5 Polynomial regression – AI &amp; ML Developer</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../module-2/unit-2-2/06-generalisation.html" rel="next">
+<link href="../../module-2/unit-2-2/04-regression-metrics.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-597958c53c93a607afca12fd375c57ed.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-ec1d5e74ab6dd16e56c9375019d7da10.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">AI &amp; ML Developer</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../setup.html"> 
+<span class="menu-text">Setup</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../module-1/index.html"> 
+<span class="menu-text">Module 1</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../module-2/index.html" aria-current="page"> 
+<span class="menu-text">Module 2</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../module-3/index.html"> 
+<span class="menu-text">Module 3</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../module-2/unit-2-2/index.html">2.2 Regression</a></li><li class="breadcrumb-item"><a href="../../module-2/unit-2-2/05-polynomial-regression.html">2.2.5 Polynomial regression</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Module 2 overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../module-2/unit-2-1/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1 Introduction to ML</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/01-what-is-ml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.1 What is machine learning?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/02-types-of-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.2 Types of learning</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/03-data-and-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.3 Data, features and the matrix X</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/04-ml-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.4 The machine learning life cycle</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-1/05-data-preprocessing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.1.5 Data preprocessing</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../module-2/unit-2-2/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2 Regression</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/01-datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.1 The datasets of this module</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/02-linear-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.2 Linear regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/03-loss-and-gradient-descent.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.3 Loss functions and gradient descent</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/04-regression-metrics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.4 Measuring a regression model</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/05-polynomial-regression.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">2.2.5 Polynomial regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/06-generalisation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.6 Generalisation, overfitting and underfitting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/07-cross-validation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.7 Cross-validation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../module-2/unit-2-2/08-ridge-lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2.2.8 Ridge, lasso and elastic net</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#when-a-line-will-not-do" id="toc-when-a-line-will-not-do" class="nav-link active" data-scroll-target="#when-a-line-will-not-do">1. When a line will not do</a>
+  <ul class="collapse">
+  <li><a href="#the-trick-make-a-new-column" id="toc-the-trick-make-a-new-column" class="nav-link" data-scroll-target="#the-trick-make-a-new-column">The trick: make a new column</a></li>
+  <li><a href="#why-is-this-still-a-linear-model" id="toc-why-is-this-still-a-linear-model" class="nav-link" data-scroll-target="#why-is-this-still-a-linear-model">Why is this still a “linear” model?</a></li>
+  </ul></li>
+  <li><a href="#with-several-features" id="toc-with-several-features" class="nav-link" data-scroll-target="#with-several-features">2. With several features</a></li>
+  <li><a href="#choosing-the-degree" id="toc-choosing-the-degree" class="nav-link" data-scroll-target="#choosing-the-degree">3. Choosing the degree</a></li>
+  <li><a href="#the-curse-of-dimensionality" id="toc-the-curse-of-dimensionality" class="nav-link" data-scroll-target="#the-curse-of-dimensionality">4. The curse of dimensionality</a></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">✏️ Practice</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">❓ Check yourself</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../module-2/unit-2-2/index.html">2.2 Regression</a></li><li class="breadcrumb-item"><a href="../../module-2/unit-2-2/05-polynomial-regression.html">2.2.5 Polynomial regression</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">2.2.5 Polynomial regression</h1>
+<p class="subtitle lead">Curves from a linear model, and the price of too much flexibility</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="What you will learn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What you will learn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Fit a curve with linear regression by adding powers of the features</li>
+<li>Explain why the model is still called linear</li>
+<li>Choose the degree using data the model has not seen</li>
+<li>Explain the curse of dimensionality with numbers</li>
+</ol>
+</div>
+</div>
+<section id="when-a-line-will-not-do" class="level2">
+<h2 class="anchored" data-anchor-id="when-a-line-will-not-do">1. When a line will not do</h2>
+<p><strong>Polynomial regression fits a curve by giving a linear model extra features: <span class="math inline">\(x^2\)</span>, <span class="math inline">\(x^3\)</span> and so on.</strong></p>
+<p><span class="math display">\[\hat y = b + w_1x + w_2x^2 + \cdots + w_dx^d\]</span></p>
+<p>The highest power, <span class="math inline">\(d\)</span>, is the <strong>degree</strong>. Degree 1 is a line, degree 2 is a parabola with one bend, and each further degree allows one more bend.</p>
+<p>Let us make curved data from a known rule, <span class="math inline">\(y = 0.5x^2 + x + 2\)</span> plus noise, and see whether the model can recover it.</p>
+<div id="9623cc3a" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2"></a></span>
+<span id="cb1-3"><a href="#cb1-3"></a>np.random.seed(<span class="dv">42</span>)</span>
+<span id="cb1-4"><a href="#cb1-4"></a>X <span class="op">=</span> <span class="dv">6</span> <span class="op">*</span> np.random.rand(<span class="dv">100</span>, <span class="dv">1</span>) <span class="op">-</span> <span class="dv">3</span>                      <span class="co"># 100 values between -3 and 3</span></span>
+<span id="cb1-5"><a href="#cb1-5"></a>y <span class="op">=</span> (<span class="fl">0.5</span> <span class="op">*</span> X<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> X <span class="op">+</span> <span class="dv">2</span> <span class="op">+</span> np.random.randn(<span class="dv">100</span>, <span class="dv">1</span>)).ravel()</span>
+<span id="cb1-6"><a href="#cb1-6"></a><span class="bu">print</span>(X.shape, y.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(100, 1) (100,)</code></pre>
+</div>
+</div>
+<section id="the-trick-make-a-new-column" class="level3">
+<h3 class="anchored" data-anchor-id="the-trick-make-a-new-column">The trick: make a new column</h3>
+<p><code>PolynomialFeatures</code> adds the powers as new columns. Look at one row before and after:</p>
+<div id="b5b6b16b" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> PolynomialFeatures</span>
+<span id="cb3-2"><a href="#cb3-2"></a></span>
+<span id="cb3-3"><a href="#cb3-3"></a>poly <span class="op">=</span> PolynomialFeatures(degree<span class="op">=</span><span class="dv">2</span>, include_bias<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-4"><a href="#cb3-4"></a>X_poly <span class="op">=</span> poly.fit_transform(X)</span>
+<span id="cb3-5"><a href="#cb3-5"></a><span class="bu">print</span>(<span class="st">"before:"</span>, X[<span class="dv">0</span>].<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb3-6"><a href="#cb3-6"></a><span class="bu">print</span>(<span class="st">"after :"</span>, X_poly[<span class="dv">0</span>].<span class="bu">round</span>(<span class="dv">3</span>), <span class="st">" &lt;- x and x squared"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>before: [-0.753]
+after : [-0.753  0.567]  &lt;- x and x squared</code></pre>
+</div>
+</div>
+<p>Then use ordinary linear regression on the wider table:</p>
+<div id="fcb4c6af" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression</span>
+<span id="cb5-2"><a href="#cb5-2"></a></span>
+<span id="cb5-3"><a href="#cb5-3"></a>model <span class="op">=</span> LinearRegression().fit(X_poly, y)</span>
+<span id="cb5-4"><a href="#cb5-4"></a><span class="bu">print</span>(<span class="ss">f"y = </span><span class="sc">{</span>model<span class="sc">.</span>coef_[<span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss"> x^2 + </span><span class="sc">{</span>model<span class="sc">.</span>coef_[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss"> x + </span><span class="sc">{</span>model<span class="sc">.</span>intercept_<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>y = 0.56 x^2 + 0.93 x + 1.78</code></pre>
+</div>
+</div>
+<p>The true rule was <span class="math inline">\(0.5x^2 + 1x + 2\)</span>. The model came close to all three numbers, using noisy data and no knowledge of the rule.</p>
+<div id="cell-fig-poly" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb7-2"><a href="#cb7-2"></a></span>
+<span id="cb7-3"><a href="#cb7-3"></a>grid <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">200</span>).reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb7-4"><a href="#cb7-4"></a>plt.scatter(X, y, s<span class="op">=</span><span class="dv">18</span>, color<span class="op">=</span><span class="st">"#8FB4E8"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5"></a>plt.plot(</span>
+<span id="cb7-6"><a href="#cb7-6"></a>    grid,</span>
+<span id="cb7-7"><a href="#cb7-7"></a>    LinearRegression().fit(X, y).predict(grid),</span>
+<span id="cb7-8"><a href="#cb7-8"></a>    color<span class="op">=</span><span class="st">"#748394"</span>,</span>
+<span id="cb7-9"><a href="#cb7-9"></a>    lw<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb7-10"><a href="#cb7-10"></a>    ls<span class="op">=</span><span class="st">"--"</span>,</span>
+<span id="cb7-11"><a href="#cb7-11"></a>    label<span class="op">=</span><span class="st">"degree 1"</span>,</span>
+<span id="cb7-12"><a href="#cb7-12"></a>)</span>
+<span id="cb7-13"><a href="#cb7-13"></a>plt.plot(</span>
+<span id="cb7-14"><a href="#cb7-14"></a>    grid, model.predict(poly.transform(grid)), color<span class="op">=</span><span class="st">"#F28C28"</span>, lw<span class="op">=</span><span class="fl">2.8</span>, label<span class="op">=</span><span class="st">"degree 2"</span></span>
+<span id="cb7-15"><a href="#cb7-15"></a>)</span>
+<span id="cb7-16"><a href="#cb7-16"></a>plt.xlabel(<span class="st">"x"</span>)</span>
+<span id="cb7-17"><a href="#cb7-17"></a>plt.ylabel(<span class="st">"y"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18"></a>plt.legend()</span>
+<span id="cb7-19"><a href="#cb7-19"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-poly" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A straight line misses the shape. Adding one column, x², lets the same algorithm follow it.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-poly-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-polynomial-regression_files/figure-html/fig-poly-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: A straight line misses the shape. Adding one column, x², lets the same algorithm follow it."><img src="05-polynomial-regression_files/figure-html/fig-poly-output-1.png" alt="A straight line misses the shape. Adding one column, x², lets the same algorithm follow it." width="587" height="358" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-poly-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: A straight line misses the shape. Adding one column, x², lets the same algorithm follow it.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="why-is-this-still-a-linear-model" class="level3">
+<h3 class="anchored" data-anchor-id="why-is-this-still-a-linear-model">Why is this still a “linear” model?</h3>
+<p>“Linear” refers to the <strong>weights</strong>, not to <span class="math inline">\(x\)</span>. The prediction is still a sum of <em>weight × column</em>. The model does not know that one column happens to be the square of another. So everything from the last lessons still applies: least squares, gradient descent, RMSE and R².</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="🧠 Analogy: seeing the same thing from another angle">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>🧠 Analogy: seeing the same thing from another angle
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>The everyday thing.</strong> A coiled spring looks like a flat circle from above. Look from the side and you see its real shape. Nothing about the spring changed, only the view.</p>
+<p><strong>The mapping.</strong> Adding <span class="math inline">\(x^2\)</span> is a new viewing direction. In the space with axes <span class="math inline">\(x\)</span> and <span class="math inline">\(x^2\)</span>, the curved data lies on a <strong>flat plane</strong>, and flat surfaces are exactly what linear models fit.</p>
+<p><strong>Where it breaks down.</strong> You can walk around a spring freely. Every extra “view” here costs one more weight to estimate, and that is what goes wrong next.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="with-several-features" class="level2">
+<h2 class="anchored" data-anchor-id="with-several-features">2. With several features</h2>
+<p>Given features <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>, degree 2 creates <span class="math inline">\(a, b, a^2, ab, b^2\)</span>. The product <span class="math inline">\(ab\)</span> is an <strong>interaction</strong>: it lets the effect of one feature depend on the other. Fertiliser helps a crop <em>more</em> when there is also water, and no sum of separate effects can say that.</p>
+<p>The number of columns grows very quickly:</p>
+<p><span class="math display">\[\text{columns} = \binom{p+d}{d} - 1\]</span></p>
+<div id="e6752214" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a><span class="im">from</span> math <span class="im">import</span> comb</span>
+<span id="cb8-2"><a href="#cb8-2"></a></span>
+<span id="cb8-3"><a href="#cb8-3"></a><span class="bu">print</span>(<span class="st">"features   degree 2   degree 3   degree 4"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4"></a><span class="cf">for</span> p <span class="kw">in</span> (<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>):</span>
+<span id="cb8-5"><a href="#cb8-5"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>p<span class="sc">:&gt;8}</span><span class="ss">   </span><span class="sc">{</span>comb(p<span class="op">+</span><span class="dv">2</span>, <span class="dv">2</span>)<span class="op">-</span><span class="dv">1</span><span class="sc">:&gt;8,}</span><span class="ss">   </span><span class="sc">{</span>comb(p<span class="op">+</span><span class="dv">3</span>, <span class="dv">3</span>)<span class="op">-</span><span class="dv">1</span><span class="sc">:&gt;8,}</span><span class="ss">   </span><span class="sc">{</span>comb(p<span class="op">+</span><span class="dv">4</span>, <span class="dv">4</span>)<span class="op">-</span><span class="dv">1</span><span class="sc">:&gt;8,}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>features   degree 2   degree 3   degree 4
+       2          5          9         14
+      10         65        285      1,000
+      30        495      5,455     46,375
+     100      5,150    176,850   4,598,125</code></pre>
+</div>
+</div>
+<p>Thirty measurements at degree 3 give 5,455 columns. The breast cancer data has only 569 rows.</p>
+</section>
+<section id="choosing-the-degree" class="level2">
+<h2 class="anchored" data-anchor-id="choosing-the-degree">3. Choosing the degree</h2>
+<div id="cell-fig-degrees" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb10-2"><a href="#cb10-2"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb10-3"><a href="#cb10-3"></a></span>
+<span id="cb10-4"><a href="#cb10-4"></a></span>
+<span id="cb10-5"><a href="#cb10-5"></a><span class="kw">def</span> curve(d):</span>
+<span id="cb10-6"><a href="#cb10-6"></a>    <span class="cf">return</span> make_pipeline(</span>
+<span id="cb10-7"><a href="#cb10-7"></a>        PolynomialFeatures(d, include_bias<span class="op">=</span><span class="va">False</span>), StandardScaler(), LinearRegression()</span>
+<span id="cb10-8"><a href="#cb10-8"></a>    )</span>
+<span id="cb10-9"><a href="#cb10-9"></a></span>
+<span id="cb10-10"><a href="#cb10-10"></a></span>
+<span id="cb10-11"><a href="#cb10-11"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">4</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">2.7</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-12"><a href="#cb10-12"></a><span class="cf">for</span> ax, d <span class="kw">in</span> <span class="bu">zip</span>(axes, (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">20</span>)):</span>
+<span id="cb10-13"><a href="#cb10-13"></a>    ax.scatter(X, y, s<span class="op">=</span><span class="dv">8</span>, color<span class="op">=</span><span class="st">"#8FB4E8"</span>)</span>
+<span id="cb10-14"><a href="#cb10-14"></a>    ax.plot(grid, curve(d).fit(X, y).predict(grid), color<span class="op">=</span><span class="st">"#F28C28"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb10-15"><a href="#cb10-15"></a>    ax.set_ylim(<span class="op">-</span><span class="dv">1</span>, <span class="dv">11</span>)</span>
+<span id="cb10-16"><a href="#cb10-16"></a>    ax.set_title(<span class="ss">f"degree </span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb10-17"><a href="#cb10-17"></a>plt.tight_layout()</span>
+<span id="cb10-18"><a href="#cb10-18"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-degrees" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The same data with four degrees. Degree 20 chases individual points and swings wildly at the edges.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-degrees-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-polynomial-regression_files/figure-html/fig-degrees-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: The same data with four degrees. Degree 20 chases individual points and swings wildly at the edges."><img src="05-polynomial-regression_files/figure-html/fig-degrees-output-1.png" alt="The same data with four degrees. Degree 20 chases individual points and swings wildly at the edges." width="853" height="248" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-degrees-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The same data with four degrees. Degree 20 chases individual points and swings wildly at the edges.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Pictures help only with one feature. In general, let unseen data decide. Put 25 of the 100 points aside, train on the other 75, and measure the RMSE on both:</p>
+<div id="6e4b595c" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> root_mean_squared_error</span>
+<span id="cb11-2"><a href="#cb11-2"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb11-3"><a href="#cb11-3"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb11-4"><a href="#cb11-4"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb11-5"><a href="#cb11-5"></a></span>
+<span id="cb11-6"><a href="#cb11-6"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(X, y, random_state<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb11-7"><a href="#cb11-7"></a></span>
+<span id="cb11-8"><a href="#cb11-8"></a><span class="cf">for</span> degree <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>):</span>
+<span id="cb11-9"><a href="#cb11-9"></a>    m <span class="op">=</span> make_pipeline(</span>
+<span id="cb11-10"><a href="#cb11-10"></a>        PolynomialFeatures(degree, include_bias<span class="op">=</span><span class="va">False</span>), StandardScaler(), LinearRegression()</span>
+<span id="cb11-11"><a href="#cb11-11"></a>    )</span>
+<span id="cb11-12"><a href="#cb11-12"></a>    m.fit(X_train, y_train)</span>
+<span id="cb11-13"><a href="#cb11-13"></a>    seen <span class="op">=</span> root_mean_squared_error(y_train, m.predict(X_train))</span>
+<span id="cb11-14"><a href="#cb11-14"></a>    unseen <span class="op">=</span> root_mean_squared_error(y_test, m.predict(X_test))</span>
+<span id="cb11-15"><a href="#cb11-15"></a>    <span class="bu">print</span>(<span class="ss">f"degree </span><span class="sc">{</span>degree<span class="sc">:&gt;2}</span><span class="ss">: RMSE on training data </span><span class="sc">{</span>seen<span class="sc">:.2f}</span><span class="ss">   on unseen data </span><span class="sc">{</span>unseen<span class="sc">:5.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>degree  1: RMSE on training data 1.70   on unseen data  1.90
+degree  2: RMSE on training data 0.90   on unseen data  0.86
+degree  5: RMSE on training data 0.88   on unseen data  0.90
+degree 10: RMSE on training data 0.86   on unseen data  1.07
+degree 20: RMSE on training data 0.81   on unseen data 10.42</code></pre>
+</div>
+</div>
+<p>Read the two columns downwards. On the training data, the error only falls. On unseen data it falls, reaches its lowest value at degree 2, which is the true degree, and then rises. <strong>Every higher degree looks better on the training data and is worse in reality.</strong></p>
+</section>
+<section id="the-curse-of-dimensionality" class="level2">
+<h2 class="anchored" data-anchor-id="the-curse-of-dimensionality">4. The curse of dimensionality</h2>
+<p><strong>As the number of features grows, the amount of data needed to fill the space grows explosively.</strong> Space becomes mostly empty, and a model has to guess in the gaps.</p>
+<div class="worked">
+<p><strong>Worked by hand.</strong> Divide each feature’s range into 10 intervals, and ask for one example in every cell.</p>
+<ul>
+<li>1 feature: 10 cells, 10 examples</li>
+<li>2 features: <span class="math inline">\(10^2 = 100\)</span></li>
+<li>3 features: <span class="math inline">\(10^3 = 1{,}000\)</span></li>
+<li>10 features: <span class="math inline">\(10^{10} = 10\)</span> billion, more than the number of people on Earth</li>
+</ul>
+</div>
+<div id="cell-fig-curse" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Show the plotting code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>r <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
+<span id="cb13-2"><a href="#cb13-2"></a>P <span class="op">=</span> r.random((<span class="dv">40</span>, <span class="dv">3</span>))</span>
+<span id="cb13-3"><a href="#cb13-3"></a>fig <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="fl">8.8</span>, <span class="dv">3</span>))</span>
+<span id="cb13-4"><a href="#cb13-4"></a>filled <span class="op">=</span> [<span class="bu">len</span>({<span class="bu">tuple</span>(c) <span class="cf">for</span> c <span class="kw">in</span> (P[:, :k] <span class="op">*</span> <span class="dv">10</span>).astype(<span class="bu">int</span>)}) <span class="op">/</span> <span class="dv">10</span><span class="op">**</span>k <span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)]</span>
+<span id="cb13-5"><a href="#cb13-5"></a>a <span class="op">=</span> fig.add_subplot(<span class="dv">131</span>)</span>
+<span id="cb13-6"><a href="#cb13-6"></a>a.scatter(P[:, <span class="dv">0</span>], np.zeros(<span class="dv">40</span>), s<span class="op">=</span><span class="dv">14</span>)</span>
+<span id="cb13-7"><a href="#cb13-7"></a>a.set_yticks([])</span>
+<span id="cb13-8"><a href="#cb13-8"></a>a.set_xticks(np.arange(<span class="dv">0</span>, <span class="fl">1.1</span>, <span class="fl">0.1</span>), [])</span>
+<span id="cb13-9"><a href="#cb13-9"></a>a.grid()</span>
+<span id="cb13-10"><a href="#cb13-10"></a>b <span class="op">=</span> fig.add_subplot(<span class="dv">132</span>)</span>
+<span id="cb13-11"><a href="#cb13-11"></a>b.scatter(P[:, <span class="dv">0</span>], P[:, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">14</span>)</span>
+<span id="cb13-12"><a href="#cb13-12"></a>b.set_xticks(np.arange(<span class="dv">0</span>, <span class="fl">1.1</span>, <span class="fl">0.1</span>), [])</span>
+<span id="cb13-13"><a href="#cb13-13"></a>b.set_yticks(np.arange(<span class="dv">0</span>, <span class="fl">1.1</span>, <span class="fl">0.1</span>), [])</span>
+<span id="cb13-14"><a href="#cb13-14"></a>b.grid()</span>
+<span id="cb13-15"><a href="#cb13-15"></a>c <span class="op">=</span> fig.add_subplot(<span class="dv">133</span>, projection<span class="op">=</span><span class="st">"3d"</span>)</span>
+<span id="cb13-16"><a href="#cb13-16"></a>c.scatter(<span class="op">*</span>P.T, s<span class="op">=</span><span class="dv">14</span>)</span>
+<span id="cb13-17"><a href="#cb13-17"></a>c.set_xticklabels([])</span>
+<span id="cb13-18"><a href="#cb13-18"></a>c.set_yticklabels([])</span>
+<span id="cb13-19"><a href="#cb13-19"></a>c.set_zticklabels([])</span>
+<span id="cb13-20"><a href="#cb13-20"></a><span class="cf">for</span> ax, k, f <span class="kw">in</span> <span class="bu">zip</span>((a, b, c), (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>), filled):</span>
+<span id="cb13-21"><a href="#cb13-21"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss"> feature</span><span class="sc">{</span><span class="st">'s'</span> <span class="cf">if</span> k <span class="op">&gt;</span> <span class="dv">1</span> <span class="cf">else</span> <span class="st">''</span><span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>f<span class="sc">:.0%}</span><span class="ss"> of cells filled"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb13-22"><a href="#cb13-22"></a>plt.tight_layout()</span>
+<span id="cb13-23"><a href="#cb13-23"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-curse" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The same 40 points in one, two and three dimensions. The share of cells that contain a point falls from all of them to about 4%.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-curse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="05-polynomial-regression_files/figure-html/fig-curse-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: The same 40 points in one, two and three dimensions. The share of cells that contain a point falls from all of them to about 4%."><img src="05-polynomial-regression_files/figure-html/fig-curse-output-1.png" alt="The same 40 points in one, two and three dimensions. The share of cells that contain a point falls from all of them to about 4%." width="704" height="264" class="figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-curse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: The same 40 points in one, two and three dimensions. The share of cells that contain a point falls from all of them to about 4%.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>You will meet this again with k-nearest neighbours, where it does the most damage, and with PCA, which is one of the cures.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled" title="⚠️ Watch out: polynomials are dangerous outside the data">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>⚠️ Watch out: polynomials are dangerous outside the data
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Just beyond the last data point, a high-degree curve shoots off to very large values, because <span class="math inline">\(x^{20}\)</span> grows enormously. <strong>The prediction is confident and absurd.</strong> Never use a polynomial model to look beyond the range you trained on.</p>
+</div>
+</div>
+</section>
+<section id="practice" class="level2">
+<h2 class="anchored" data-anchor-id="practice">✏️ Practice</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="Tasks">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Tasks
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>List every column that degree 2 creates from features <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span> and <span class="math inline">\(c\)</span>. Check your count against the formula.</li>
+<li>Predict <span class="math inline">\(y\)</span> at <span class="math inline">\(x = 5\)</span> with degree 2 and with degree 15, using the data above. The true value is <span class="math inline">\(0.5(25)+5+2 = 19.5\)</span>.</li>
+<li>You have 200 rows and 40 features. Would you use degree 3? Give a number in your answer.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="Solutions">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solutions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> <span class="math inline">\(a, b, c, a^2, b^2, c^2, ab, ac, bc\)</span>: nine columns. <span class="math inline">\(\binom{5}{2} - 1 = 9\)</span>. ✓</p>
+<p><strong>2.</strong></p>
+<div id="f1e797e9" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb14-2"><a href="#cb14-2"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression</span>
+<span id="cb14-3"><a href="#cb14-3"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb14-4"><a href="#cb14-4"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> PolynomialFeatures, StandardScaler</span>
+<span id="cb14-5"><a href="#cb14-5"></a></span>
+<span id="cb14-6"><a href="#cb14-6"></a>np.random.seed(<span class="dv">42</span>)</span>
+<span id="cb14-7"><a href="#cb14-7"></a>X <span class="op">=</span> <span class="dv">6</span> <span class="op">*</span> np.random.rand(<span class="dv">100</span>, <span class="dv">1</span>) <span class="op">-</span> <span class="dv">3</span></span>
+<span id="cb14-8"><a href="#cb14-8"></a>y <span class="op">=</span> (<span class="fl">0.5</span> <span class="op">*</span> X<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> X <span class="op">+</span> <span class="dv">2</span> <span class="op">+</span> np.random.randn(<span class="dv">100</span>, <span class="dv">1</span>)).ravel()</span>
+<span id="cb14-9"><a href="#cb14-9"></a><span class="cf">for</span> d <span class="kw">in</span> (<span class="dv">2</span>, <span class="dv">15</span>):</span>
+<span id="cb14-10"><a href="#cb14-10"></a>    m <span class="op">=</span> make_pipeline(PolynomialFeatures(d), StandardScaler(), LinearRegression()).fit(X, y)</span>
+<span id="cb14-11"><a href="#cb14-11"></a>    <span class="bu">print</span>(<span class="ss">f"degree </span><span class="sc">{</span>d<span class="sc">:&gt;2}</span><span class="ss">: prediction at x = 5 is </span><span class="sc">{</span>m<span class="sc">.</span>predict([[<span class="dv">5</span>]])[<span class="dv">0</span>]<span class="sc">:,.1f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>degree  2: prediction at x = 5 is 20.6
+degree 15: prediction at x = 5 is 3,172.7</code></pre>
+</div>
+</div>
+<p><strong>3.</strong> No.&nbsp;It creates <span class="math inline">\(\binom{43}{3}-1 = 12{,}340\)</span> columns for 200 rows, about 62 unknowns for every example. Use the plain features, or add only the few squares and products that you have a reason for.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">❓ Check yourself</h2>
+<p><strong>Q1.</strong> Polynomial regression is a linear model because</p>
+<ul>
+<li><ol type="a">
+<li>its graph is a straight line</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>the prediction is linear in the weights</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>it uses only one feature</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>it has no intercept</li>
+</ol></li>
+</ul>
+<p><strong>Q2.</strong> Raising the degree from 2 to 20 most likely</p>
+<ul>
+<li><ol type="a">
+<li>lowers training error and raises error on new data</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>raises both errors</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>lowers both errors</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>changes nothing</li>
+</ol></li>
+</ul>
+<p><strong>Q3.</strong> The curse of dimensionality says that with more features</p>
+<ul>
+<li><ol type="a">
+<li>training is always faster</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>data becomes sparse, and far more examples are needed</li>
+</ol></li>
+<li><ol start="3" type="a">
+<li>every feature becomes useful</li>
+</ol></li>
+<li><ol start="4" type="a">
+<li>noise disappears</li>
+</ol></li>
+</ul>
+<div class="callout callout-style-default callout-tip no-icon callout-titled" title="Answers">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>A1: (b).</strong> Each term is a weight times a column. The curve in option (a) is certainly not straight.</p>
+<p><strong>A2: (a).</strong> The RMSE table in section 3 shows it: the training error keeps falling while the error on unseen data rises.</p>
+<p><strong>A3: (b).</strong> The space grows exponentially while your data does not.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important no-icon callout-titled" title="Key takeaways">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key takeaways
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Add powers and products as new columns, then use ordinary linear regression.</li>
+<li>Choose the degree on unseen data. The training error always prefers the highest degree.</li>
+<li>Columns multiply quickly, and data thins out: the curse of dimensionality.</li>
+</ul>
+</div>
+</div>
+<div class="next-lesson">
+<p><strong>Next:</strong> the error on unseen data fell, then rose. Why does this happen, and how do you recognise it in any model? <a href="../../module-2/unit-2-2/06-generalisation.html">2.2.6 Generalisation, overfitting and underfitting</a></p>
+</div>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tech4alltraining\.github\.io\/aiml-developer\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../module-2/unit-2-2/04-regression-metrics.html" class="pagination-link" aria-label="2.2.4 Measuring a regression model">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">2.2.4 Measuring a regression model</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../module-2/unit-2-2/06-generalisation.html" class="pagination-link" aria-label="2.2.6 Generalisation, overfitting and underfitting">
+        <span class="nav-page-text">2.2.6 Generalisation, overfitting and underfitting</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>AI/ML Developer: Fundamentals · ASAP Kerala · 120 hours</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with Quarto</p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
