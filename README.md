@@ -64,6 +64,7 @@ If a menu still shows an old lesson title, delete the folder `.quarto` (Quarto b
 | `includes/remove-held-back.ts` | Keeps held-back pages and their pictures out of the finished site |
 | `includes/alt-text.lua` | Uses each caption as the description for screen readers |
 | `assets/images` | Illustrations |
+| `datasets` | The two messy tables of lesson 2.1.5. They go online with the site |
 | `slides` | The PowerPoints for Module 2, one per topic, numbered in teaching order (only on the trainer's computer) |
 | `_quarto.yml` | Menu, order of the lessons, release control |
 | `_quarto-all.yml` | The trainer's view, which shows every page |

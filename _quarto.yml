@@ -6,6 +6,7 @@ project:
     - "module-*/"
   resources:
     - "/assets/images/*"
+    - "/datasets/*.csv"
   execute-dir: project
   post-render: includes/remove-held-back.ts
 
