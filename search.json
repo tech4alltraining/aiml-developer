@@ -21,466 +21,6 @@
     "text": "The tools, and what each one is for\n\n\n\n\n\n\n\n\nLibrary\nWhat it does\nYou will use it for\n\n\n\n\nNumPy\nFast arrays of numbers, and linear algebra\nHolding the data matrix, doing the maths by hand\n\n\npandas\nTables with named columns (a DataFrame)\nLoading, inspecting and cleaning data\n\n\nmatplotlib\nDrawing plots\nSeeing the data and the model\n\n\nseaborn\nStatistical plots in one line, built on matplotlib\nPair plots, heatmaps, box plots\n\n\nscikit-learn\nReady-made machine learning algorithms\nTraining and evaluating every model in Module 2\n\n\nJupyter / Colab\nA notebook that mixes notes, code and output\nWorking through the lessons\n\n\n\n\n\n\n\n\n\nWarning⚠️ If you see an error\n\n\n\n\nModuleNotFoundError: No module named 'sklearn': the library is not installed in the environment you are using. Run conda activate quarto and then the pip install line again. The package is installed as scikit-learn but imported as sklearn.\nNameError: name 'X' is not defined: you skipped an earlier block on the same page. Run the blocks from the top, in order."
   },
   {
-    "objectID": "module-2/unit-2-1/index.html",
-    "href": "module-2/unit-2-1/index.html",
-    "title": "Unit 2.1: Introduction to Machine Learning",
-    "section": "",
-    "text": "This unit answers one question: what does it mean for a machine to learn? The first three lessons give you the vocabulary and the mental picture that every later unit relies on. The last two take you through a whole project, from a messy table to a model in use.\n\n\n\nLesson\nTitle\nAfter it you can\n\n\n\n\n2.1.1\nWhat is machine learning?\nPlace AI, ML and deep learning, and say when learning beats hand-written rules\n\n\n2.1.2\nTypes of learning\nDecide whether a problem is classification, regression, clustering or something else\n\n\n2.1.3\nData, features and the matrix X\nTurn a table into vectors and a matrix, and read its shape\n\n\n2.1.4\nThe machine learning life cycle\nName the eight stages of a project, and train, test and save a first model\n\n\n2.1.5\nData preprocessing\nRepair a messy table, encode, split and scale it without leakage\n\n\n\n\n\n\n Back to top",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/04-ml-workflow.html",
-    "href": "module-2/unit-2-1/04-ml-workflow.html",
-    "title": "2.1.4 The machine learning life cycle",
-    "section": "",
-    "text": "NoteWhat you will learn\n\n\n\n\nName the eight stages of a machine learning project in order, and say what each one produces\nFollow one project, a bank’s loan decision, from the first question to daily use\nExplain what training, validation and test data are for\nSay why a model that is in use must be watched and retrained\nTrain, test, use and save your first model",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.4 The machine learning life cycle"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/04-ml-workflow.html#a-loop-not-a-line",
-    "href": "module-2/unit-2-1/04-ml-workflow.html#a-loop-not-a-line",
-    "title": "2.1.4 The machine learning life cycle",
-    "section": "1. A loop, not a line",
-    "text": "1. A loop, not a line\nA machine learning project is a cycle of eight stages, and training the model is only one of them. This cycle is called the machine learning life cycle. It starts with a question from real life. It does not end when the model is ready, because the world keeps changing and the model has to follow.\n\n\nShow the plotting code\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom matplotlib.patches import FancyArrowPatch, FancyBboxPatch\n\nstages = [\n    \"1  Problem\\ndefinition\",\n    \"2  Data\\ncollection\",\n    \"3  Cleaning and\\npreprocessing\",\n    \"4  Exploring\\nthe data\",\n    \"5  Feature\\nengineering\",\n    \"6  Selecting and\\ntraining models\",\n    \"7  Evaluation\\nand tuning\",\n    \"8  Deployment\\nand monitoring\",\n]\nangle = np.deg2rad(90 - 45 * np.arange(8))\npx, py = 4.1 * np.cos(angle), 2.55 * np.sin(angle)\nfig, ax = plt.subplots(figsize=(8.4, 5.6))\nboxes = []\nfor i, (x, y, text) in enumerate(zip(px, py, stages)):\n    strong = i in (5, 6)\n    boxes.append(\n        ax.add_patch(\n            FancyBboxPatch(\n                (x - 0.95, y - 0.38),\n                1.9,\n                0.76,\n                boxstyle=\"round,pad=0.05,rounding_size=0.14\",\n                facecolor=\"#004FB4\" if strong else \"#E8F0FB\",\n                edgecolor=\"#004FB4\",\n                lw=1.3,\n            )\n        )\n    )\n    ax.text(x, y, text, ha=\"center\", va=\"center\", fontsize=10, color=\"white\" if strong else \"#001F46\")\n\n\ndef arrow(i, j, colour, bend, style=\"-\"):\n    ax.add_patch(\n        FancyArrowPatch(\n            (px[i], py[i]),\n            (px[j], py[j]),\n            patchA=boxes[i],\n            patchB=boxes[j],\n            connectionstyle=f\"arc3,rad={bend}\",\n            arrowstyle=\"-|&gt;\",\n            mutation_scale=17,\n            lw=2,\n            color=colour,\n            ls=style,\n            shrinkA=4,\n            shrinkB=4,\n        )\n    )\n\n\nfor i in range(7):\n    arrow(i, i + 1, \"#004FB4\", -0.12)\narrow(7, 1, \"#F28C28\", 0.12, \"--\")\narrow(6, 4, \"#F28C28\", -0.38, \"--\")\nax.text(0, 0.92, \"new data: retrain\", ha=\"center\", color=\"#B25900\", fontsize=9.5)\nax.text(-0.75, -0.55, \"not good enough\", ha=\"left\", color=\"#B25900\", fontsize=9.5)\nax.set_xlim(-5.3, 5.3)\nax.set_ylim(-3.1, 3.1)\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: The life cycle. Follow the blue arrows clockwise. The orange arrows are the ways back: poor results send you back to the features or the data, and new data from daily use starts the next round.\n\n\n\n\n\n\n\n\n\n\n\n\n\nStage\nThe question it answers\nWhat comes out\n\n\n\n\n1 Problem definition\nWhat decision do we want to improve?\nA goal, a measure of success, and limits\n\n\n2 Data collection\nWhich facts could help?\nRaw data in one place\n\n\n3 Cleaning and preprocessing\nCan we trust these numbers?\nA clean table of numbers\n\n\n4 Exploring the data\nWhat patterns are visible already?\nPictures, and ideas to test\n\n\n5 Feature engineering\nCan we describe each case better?\nNew and better columns\n\n\n6 Selecting and training models\nWhich algorithm fits this problem?\nA few trained candidates\n\n\n7 Evaluation and tuning\nHow well does it do on unseen cases?\nOne chosen model, with an honest score\n\n\n8 Deployment and monitoring\nDoes it still work in daily use?\nPredictions, and new data\n\n\n\nIn most projects stages 2 to 5 take more time than stages 6 and 7. A simple model on good data usually beats a clever model on bad data.\n\n\n\n\n\n\nTip🧠 Analogy: opening a tea stall\n\n\n\nThe everyday thing. You decide what to sell and to whom. You buy ingredients, throw away the spoiled ones, and wash and cut the rest. You try a few recipes, let friends taste them, and open with the best one. Then you listen to your customers and change the recipe.\nThe mapping. Deciding what to sell is problem definition. Buying is data collection, and washing and cutting is preprocessing. Trying recipes is training, the friends who taste are the evaluation, opening is deployment, and listening to customers is monitoring.\nWhere it breaks down. A good recipe stays good. A model gets worse without anybody touching it, because the people and prices it learned from change.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.4 The machine learning life cycle"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/04-ml-workflow.html#one-project-from-start-to-finish-a-loan-decision",
-    "href": "module-2/unit-2-1/04-ml-workflow.html#one-project-from-start-to-finish-a-loan-decision",
-    "title": "2.1.4 The machine learning life cycle",
-    "section": "2. One project from start to finish: a loan decision",
-    "text": "2. One project from start to finish: a loan decision\nA bank receives thousands of loan applications. Reading each one by hand is slow, and two officers may decide differently. We follow this project through all eight stages.\n\nStage 1: Problem definition\nTurn a wish into a question that data can answer. “Give better loans” is a wish. Write down four things:\n\nObjective: decide automatically whether an application is accepted or rejected.\nGoal: lose less money through loans that are not repaid, and still accept as many reliable applicants as possible.\nKey question for the model: what is the probability that this applicant will not repay? The answer is yes or no, with a probability, so this is binary classification.\nLimits: the law on lending, fairness (no group may be treated worse without reason), and explainability, because a rejected customer may ask why.\n\nDecide now how you will measure success, before you have seen any result. Later it is too easy to choose the measure that flatters your model.\n\n\nStage 2: Data collection\nGather every fact that is known at the moment of the decision, and bring it together in one table.\n\n\n\n\n\n\n\nSource\nExamples\n\n\n\n\nThe application form\nAge, type of job, monthly income\n\n\nExternal sources\nCIBIL score: a number from 300 to 900 that sums up how reliably a person has repaid in India so far\n\n\nThe bank’s own history\nOld loans, each marked “repaid” or “not repaid”\n\n\n\nThe last row gives the target. Without old loans with a known ending there is nothing to learn from.\nThe sources rarely fit together at once. One system writes the name as “R. Nair”, another as “Nair, Radha”. Bringing them into one table is called data integration, and it is real work.\n\n\n\n\n\n\nWarning⚠️ Watch out: the past shows only what the bank allowed\n\n\n\nThe bank knows the ending only of loans that it gave. People who were rejected do not appear, so the model never learns how they would have behaved. If the old decisions were unfair, the data are unfair, and the model will copy them. No error message tells you.\n\n\nOften the raw data are not even a table. In a hospital the facts about one patient are spread over a doctor’s note, a laboratory report and a questionnaire. Somebody has to pick out the values and write them into columns. This step is called feature extraction.\n\n\nShow the plotting code\nfig, ax = plt.subplots(figsize=(8.8, 4.1))\npapers = [\n    (\"Doctor's note\", \"Male, 54 years.\\nHigh blood pressure.\\nNo heart disease.\"),\n    (\"Laboratory report\", \"HbA1c     6.9 %\\nGlucose   160 mg/dl\"),\n    (\"Questionnaire\", \"Smoking: stopped\\nHeight 1.70 m\\nWeight 78 kg\"),\n]\nfor i, (head, text) in enumerate(papers):\n    x = 0.1 + i * 3.35\n    ax.add_patch(\n        FancyBboxPatch(\n            (x, 2.35),\n            3.0,\n            1.75,\n            boxstyle=\"round,pad=0.03,rounding_size=0.08\",\n            facecolor=\"#FEF1E2\",\n            edgecolor=\"#F28C28\",\n        )\n    )\n    ax.text(x + 0.15, 3.82, head, fontsize=10.5, weight=\"bold\", color=\"#B25900\")\n    ax.text(x + 0.15, 3.55, text, fontsize=9.5, va=\"top\", linespacing=1.6, color=\"#001F46\", family=\"monospace\")\n    ax.annotate(\n        \"\",\n        xy=(x + 1.5, 1.45),\n        xytext=(x + 1.5, 2.28),\n        arrowprops=dict(arrowstyle=\"-|&gt;\", color=\"#55657a\", lw=1.8),\n    )\ncolumns = [\"gender\", \"age\", \"high blood\\npressure\", \"heart\\ndisease\", \"smoking\", \"BMI\", \"HbA1c\", \"glucose\", \"diabetes\"]\nvalues = [\"male\", \"54\", \"1\", \"0\", \"former\", \"27.0\", \"6.9\", \"160\", \"1\"]\nw = 9.75 / len(columns)\nfor j, (c, v) in enumerate(zip(columns, values)):\n    target = j == len(columns) - 1\n    ax.add_patch(plt.Rectangle((0.1 + j * w, 0.72), w, 0.62, fc=\"#F28C28\" if target else \"#004FB4\", ec=\"white\"))\n    ax.add_patch(plt.Rectangle((0.1 + j * w, 0.15), w, 0.55, fc=\"#FEF1E2\" if target else \"#E8F0FB\", ec=\"white\"))\n    ax.text(0.1 + (j + 0.5) * w, 1.03, c, ha=\"center\", va=\"center\", fontsize=8.6, color=\"#001F46\" if target else \"white\", weight=\"bold\")\n    ax.text(0.1 + (j + 0.5) * w, 0.42, v, ha=\"center\", va=\"center\", fontsize=9.5, color=\"#001F46\")\nax.set_xlim(0, 10)\nax.set_ylim(0, 4.25)\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: From paper to a table. Three documents about one patient become one row. The last column is the target.\n\n\n\n\n\nThe body mass index (BMI) was not on any paper. It was computed: \\(78 / 1.70^2 = 27.0\\). That is already a small piece of stage 5.\n\n\nStage 3: Cleaning and preprocessing\nRaw data have gaps, repetitions, typing errors and text. A model needs a complete table of correct numbers. For the loan data this means:\n\nMissing values: an empty income field is filled with a typical value, or the row is removed.\nErrors and formats: “50k”, “50,000” and “50000” become one number.\nOutliers: an income a hundred times larger than all others is checked.\nEncoding: the job type (salaried, business, farmer) is turned into numbers.\nScaling: income in thousands and the CIBIL score up to 900 are brought to a similar range.\n\nThis stage has so many details that it has its own lesson, 2.1.5 Data preprocessing.\n\n\nStage 4: Exploring the data\nExploratory data analysis (EDA) means looking at the data with simple tables and charts before any model is trained. You look for the shape of each column, for differences between the groups, and for columns that move together.\nThe table below holds 2,000 old loans. The data are invented for this lesson, but they behave like real ones. emi is the total of the monthly instalments that the person already pays (EMI means equated monthly instalment), and default = 1 means that the loan was not repaid.\n\n\nShow the code that invents the loans\nimport numpy as np\nimport pandas as pd\n\n\ndef make_loans(n, seed, crisis=False):\n    rng = np.random.default_rng(seed)\n    income = rng.lognormal(3.7, 0.45, n).round(0).clip(12)  # thousand rupees a month\n    cibil = rng.normal(700, 75, n).clip(300, 900).round(0)\n    emi = (income * rng.beta(2, 4.5, n)).round(1)  # thousand rupees a month\n    if crisis:\n        risk = -1.2 - 0.004 * (cibil - 700) + 14 * (emi / income - 0.3)\n    else:\n        risk = -2.1 - 0.016 * (cibil - 700) + 7 * (emi / income - 0.3)\n    default = (rng.random(n) &lt; 1 / (1 + np.exp(-risk))).astype(int)\n    return pd.DataFrame({\"income\": income, \"cibil\": cibil, \"emi\": emi, \"default\": default})\n\n\nloans = make_loans(2000, seed=6)\n\n\n\nprint(loans.head(4))\nprint(\"\\nshare of loans not repaid:\", loans[\"default\"].mean().round(3))\n\n   income  cibil   emi  default\n0    65.0  694.0  17.6        0\n1    90.0  632.0  54.4        1\n2    13.0  683.0   4.4        1\n3    38.0  768.0  28.0        0\n\nshare of loans not repaid: 0.196\n\n\nAbout one loan in five was not repaid. Now compare the two groups:\n\n\nShow the plotting code\nimport seaborn as sns\n\nfig, axes = plt.subplots(1, 2, figsize=(9, 3.6))\nnames = loans[\"default\"].map({0: \"repaid\", 1: \"not repaid\"})\nsns.histplot(x=loans[\"cibil\"], hue=names, stat=\"density\", common_norm=False, bins=30, palette={\"repaid\": \"#004FB4\", \"not repaid\": \"#F28C28\"}, alpha=0.5, ax=axes[0])\naxes[0].set_xlabel(\"CIBIL score\")\naxes[0].get_legend().set_title(None)\nbands = pd.cut(loans[\"cibil\"], [0, 600, 650, 700, 750, 900], labels=[\"below\\n600\", \"600 to\\n650\", \"650 to\\n700\", \"700 to\\n750\", \"above\\n750\"])\nrate = loans.groupby(bands, observed=True)[\"default\"].mean() * 100\nbars = axes[1].bar(rate.index.astype(str), rate, color=\"#F28C28\")\naxes[1].bar_label(bars, fmt=\"%.0f%%\", padding=2)\naxes[1].set_ylabel(\"not repaid (%)\")\naxes[1].set_xlabel(\"CIBIL score\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 3: Left: people who did not repay have lower CIBIL scores on average, but the two groups overlap. Right: the share of loans not repaid falls steadily as the score rises.\n\n\n\n\n\nThe right-hand chart gives a hypothesis, an idea that can be tested: a higher CIBIL score means a lower risk. The left-hand chart adds a warning. The groups overlap, so the score alone cannot decide. We need more features.\n\n\nStage 5: Feature engineering and selection\nFeature engineering means building new columns that describe the case better than the raw ones. An instalment of ₹20,000 is light for somebody who earns ₹1,00,000 and crushing for somebody who earns ₹30,000. Neither column says this alone. Their ratio does:\n\\[\\text{debt-to-income ratio} = \\frac{\\text{monthly instalments}}{\\text{monthly income}}\\]\n\nWorked by hand. Asha earns ₹40,000 a month and pays ₹10,000 in instalments. Her ratio is \\(10{,}000 / 40{,}000 = 0.25\\). Biju earns ₹80,000 and pays ₹44,000. His ratio is \\(44{,}000/80{,}000 = 0.55\\). Biju earns twice as much, and yet more than half of his income is already promised to others.\n\nDoes the new column help? The correlation says how closely two columns move together: 0 means not at all, and 1 or −1 means perfectly.\n\nloans[\"dti\"] = loans[\"emi\"] / loans[\"income\"]\nprint(loans.corr()[\"default\"].drop(\"default\").round(2) + 0.0)\n\nincome    0.00\ncibil    -0.35\nemi       0.25\ndti       0.34\nName: default, dtype: float64\n\n\nThe ratio dti is linked to default more strongly (0.34) than the instalment itself (0.25), and income alone says nothing (0.00). The CIBIL score has a minus sign, because a higher score goes with fewer defaults.\nOther common steps in this stage:\n\nTransformations. A few very high incomes stretch the scale. The logarithm pulls them in: 10, 100 and 1,000 become 1, 2 and 3.\nFeature selection. Keep the columns that carry information, and drop the rest. Fewer columns mean less noise and a faster model.\nDimensionality reduction. Combine many columns into a few new ones. A later unit explains how.\n\n\n\nStage 6: Selecting and training models\nFirst, divide the data. Each part has one job.\n\n\nShow the plotting code\nfig, ax = plt.subplots(figsize=(8.4, 1.9))\nleft = 0\nfor size, colour, text, ink in (\n    (70, \"#004FB4\", \"Training set, 70%\\nthe models learn from it\", \"white\"),\n    (15, \"#A9D039\", \"Validation\\n15%\\nchoose\", \"#001F46\"),\n    (15, \"#F28C28\", \"Test\\n15%\\nreport once\", \"#001F46\"),\n):\n    ax.barh(0, size, left=left, color=colour, edgecolor=\"white\", lw=2)\n    ax.text(left + size / 2, 0, text, ha=\"center\", va=\"center\", color=ink, fontsize=9.8)\n    left += size\nax.set_xlim(0, 100)\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 4: Three parts, three jobs. The test set stays closed until the very end.\n\n\n\n\n\n\nThe training set is used to teach the models.\nThe validation set is used to compare them and to choose settings.\nThe test set is opened once, at the end, for the honest final score.\n\nTraining means: the algorithm adjusts the numbers inside the model until its predictions agree with the known answers as well as possible. Nobody can say beforehand which algorithm will suit the data. So we train several candidates, and one baseline, the simplest rule we can think of. Here the baseline says “will repay” to everybody.\nThe names in this table are algorithms that you will meet one by one in the later units. For now look only at the numbers.\n\n\nShow the code of the comparison\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nfeatures = [\"income\", \"cibil\", \"dti\"]\nX, y = loans[features], loans[\"default\"]\nX_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.15, stratify=y, random_state=0)\nX_train, X_val, y_train, y_val = train_test_split(\n    X_rest, y_rest, test_size=300, stratify=y_rest, random_state=0\n)\ncandidates = {\n    \"baseline\": DummyClassifier(),\n    \"k-nearest neighbours\": make_pipeline(StandardScaler(), KNeighborsClassifier()),\n    \"random forest\": RandomForestClassifier(random_state=0),\n    \"logistic regression\": make_pipeline(StandardScaler(), LogisticRegression()),\n}\nprint(\"rows:\", len(X_train), \"training,\", len(X_val), \"validation,\", len(X_test), \"test\\n\")\nprint(f\"{'':&lt;22}training  validation\")\nfor name, m in candidates.items():\n    m.fit(X_train, y_train)\n    print(f\"{name:&lt;22}{m.score(X_train, y_train):&gt;8.3f}{m.score(X_val, y_val):&gt;12.3f}\")\n\n\nrows: 1400 training, 300 validation, 300 test\n\n                      training  validation\nbaseline                 0.805       0.803\nk-nearest neighbours     0.873       0.830\nrandom forest            0.999       0.827\nlogistic regression      0.852       0.850\n\n\nThe numbers are accuracies: the share of correct answers. Read them in this order:\n\nThe baseline is right in 80% of the cases without learning anything. A model is worth its cost only if it beats the baseline.\nThe random forest is nearly perfect on the training rows (0.999) and much weaker on new ones (0.827). It has learned single cases by heart. The next unit calls this overfitting.\nLogistic regression, the simplest candidate, is the best on the validation set. It can also explain its decisions, which the bank asked for in stage 1.\n\n\n\nStage 7: Evaluation and tuning\nEvaluation asks how well the model does on cases it has never seen. Tuning looks for better settings.\nEvery algorithm has settings that you choose before the training, called hyperparameters. A forest, for example, has a maximum depth for its trees. Try a list of values and compare them on the validation set:\n\nfor depth in (1, 3, 5, 8, 12):\n    forest = RandomForestClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)\n    print(f\"depth {depth:&gt;2}: training {forest.score(X_train, y_train):.3f}\"\n          f\"   validation {forest.score(X_val, y_val):.3f}\")\n\ndepth  1: training 0.805   validation 0.803\ndepth  3: training 0.836   validation 0.833\ndepth  5: training 0.867   validation 0.843\ndepth  8: training 0.913   validation 0.840\ndepth 12: training 0.981   validation 0.823\n\n\nA depth of 5 is the best for the forest (0.843). It is better than before, but it is still not ahead of logistic regression (0.850). So the bank takes logistic regression, trains it again on training and validation rows together, and opens the test set once:\n\nfrom sklearn.metrics import confusion_matrix\n\nfinal = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_rest, y_rest)\nprint(\"test accuracy:\", round(final.score(X_test, y_test), 3))\nprint(confusion_matrix(y_test, final.predict(X_test)))\n\ntest accuracy: 0.853\n[[233   8]\n [ 36  23]]\n\n\nThe table of counts tells more than the accuracy. In its second row are the 59 people who did not repay: the model warned about 23 of them and missed 36. An accuracy of 85% sounds fine, and yet the bank would still lose money on more than half of the bad loans. It can ask the model to warn earlier, already at a risk of 30%, for example. That is why evaluation looks at more than one number:\n\n\n\n\n\n\n\n\nMeasure\nThe question behind it\nFor the bank\n\n\n\n\nAccuracy\nHow many answers are right?\n256 of 300 = 0.85\n\n\nPrecision\nOf the warnings, how many were justified?\n23 of 31 = 0.74\n\n\nRecall\nOf the bad loans, how many did we catch?\n23 of 59 = 0.39\n\n\nF1\nPrecision and recall in one number\n0.51\n\n\nROC AUC\nHow well does the model sort risky before safe?\nA number from 0.5 to 1\n\n\n\nThe unit on model evaluation explains each of them. The last check of this stage is fairness: compute the same numbers separately for men and women, for the city and the village. If one group is wrongly rejected far more often, the model is not ready, however good its average is.\n\n\n\n\n\n\nNoteWhy we need evaluation at all\n\n\n\nWithout it a model is a black box: something goes in, something comes out, and nobody knows how often it is wrong. With it you know how far you can trust the model, for which cases it is weak, and whether the new version is really better than the old one.\n\n\n\n\nStage 8: Deployment and monitoring\nDeployment means putting the trained model to work, so that other people and programs can use it. The model is saved in a file. A small program, the service, loads the file, waits for requests and sends back answers. The address where other programs can ask is called an API (application programming interface). For the bank:\n\nAn officer fills in the form for a new applicant.\nThe form is sent to the service, which prepares the values in exactly the same way as in training.\nThe model returns a probability within a second.\nA rule turns it into an action: accept, reject, or pass on to a person.\n\n\napplicants = pd.DataFrame(\n    {\"name\": [\"Asha\", \"Biju\"], \"income\": [40, 80], \"cibil\": [780, 640], \"dti\": [0.25, 0.55]}\n)\napplicants[\"risk\"] = final.predict_proba(applicants[features])[:, 1].round(2)\napplicants[\"action\"] = np.where(applicants[\"risk\"] &lt; 0.3, \"accept\", \"send to an officer\")\nprint(applicants)\n\n   name  income  cibil   dti  risk              action\n0  Asha      40    780  0.25  0.02              accept\n1  Biju      80    640  0.55  0.69  send to an officer\n\n\nMonitoring means measuring the model again and again while it is in use. A model learned from the past. When people, prices or laws change, the past is no longer a good teacher. This slow loss of quality is called drift. Here is the bank’s model over a year. In month 7 a large employer in the region closes, and people with high instalments get into trouble far more often than before:\n\n\nShow the plotting code\ndef with_ratio(t):\n    return t.assign(dti=t[\"emi\"] / t[\"income\"])\n\n\nfresh = with_ratio(make_loans(2000, seed=208, crisis=True))\nretrained = make_pipeline(StandardScaler(), LogisticRegression()).fit(fresh[features], fresh[\"default\"])\nmonths = range(1, 13)\nold, new = [], []\nfor m in months:\n    batch = with_ratio(make_loans(2000, seed=100 + m, crisis=m &gt;= 7))\n    old.append(final.score(batch[features], batch[\"default\"]))\n    new.append(retrained.score(batch[features], batch[\"default\"]))\nfig, ax = plt.subplots(figsize=(8, 3.7))\nax.plot(months, old, \"o-\", lw=2.2, label=\"model from last year\")\nax.plot(list(months)[8:], new[8:], \"o-\", lw=2.2, label=\"retrained in month 9\")\nax.axvline(6.5, color=\"#748394\", ls=\"--\", lw=1)\nax.text(6.6, 0.872, \"the factory closes\", color=\"#55657A\", fontsize=9.5)\nax.set_xticks(list(months))\nax.set_ylim(0.67, 0.89)\nax.set_xlabel(\"month in use\")\nax.set_ylabel(\"accuracy\")\nax.legend(loc=\"lower left\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 5: Nobody changed the model, and yet it became worse in month 7. In month 9 it was trained again with fresh loans, and it recovered.\n\n\n\n\n\nThe remedy is the way back in the first figure: collect the new cases, retrain, evaluate and deploy the new version. Many teams do this on a fixed plan, for example every month, and also whenever the measured quality falls below a limit.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.4 The machine learning life cycle"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/04-ml-workflow.html#two-more-journeys",
-    "href": "module-2/unit-2-1/04-ml-workflow.html#two-more-journeys",
-    "title": "2.1.4 The machine learning life cycle",
-    "section": "3. Two more journeys",
-    "text": "3. Two more journeys\nThe same eight stages fit very different projects. Here is an online shop that wants to know which visitors will buy.\n\n\n\n\n\n\n\nStage\nIn the online shop\n\n\n\n\n1 Problem\nPredict whether a visitor will buy: 1 or 0. This is binary classification\n\n\n2 Collection\nPages visited, earlier purchases, age and town, clicks\n\n\n3 Preprocessing\nFill a missing age with the median, remove visits that were stored twice\n\n\n4 Exploring\nHistograms of the time on the site, box plots of the amounts spent\n\n\n5 Features\nA new column “days since the last purchase”. Keep time on site, amount spent and age\n\n\n6 Training\nLogistic regression, random forest, support vector machine and k-nearest neighbours as candidates\n\n\n7 Evaluation\nThe forest reaches 85% on the validation set. After tuning the number and depth of its trees: 88%\n\n\n8 Use\nA service offers a discount while the visitor is still on the page. A check each month shows a drop in the holiday season, so the model is retrained with the new data\n\n\n\nAnd here is the diabetes example from the figure above, from the papers to a new patient:\n\n\nShow the plotting code\nitems = [\n    (\"Raw data\", \"notes, laboratory,\\nquestionnaire\"),\n    (\"Extraction\", \"one row for\\neach patient\"),\n    (\"Preprocessing\", \"clean, encode,\\nsplit 80 / 20\"),\n    (\"Training\", \"logistic regression,\\nSVM, tree, forest\"),\n    (\"Evaluation\", \"report on the\\n20% test patients\"),\n    (\"Deployment\", \"model file and\\nservice (API)\"),\n    (\"New patient\", \"risk 82%:\\nsee a doctor\"),\n]\nspots = [(0, 1.5), (2.5, 1.5), (5, 1.5), (7.5, 1.5), (7.5, 0), (5, 0), (2.5, 0)]\nfig, ax = plt.subplots(figsize=(9, 3.1))\nfor k, ((head, text), (x, y)) in enumerate(zip(items, spots)):\n    last = k == len(items) - 1\n    ax.add_patch(\n        FancyBboxPatch((x, y), 2, 1.05, boxstyle=\"round,pad=0.03,rounding_size=0.1\", facecolor=\"#FEF1E2\" if last else \"#E8F0FB\", edgecolor=\"#F28C28\" if last else \"#004FB4\", lw=1.3)\n    )\n    ax.text(x + 1, y + 0.83, head, ha=\"center\", va=\"center\", weight=\"bold\", fontsize=10.5, color=\"#B25900\" if last else \"#004FB4\")\n    ax.text(x + 1, y + 0.36, text, ha=\"center\", va=\"center\", fontsize=9.3, color=\"#001F46\")\nfor (x1, y1), (x2, y2) in zip(spots, spots[1:]):\n    if y1 != y2:\n        ends = ((x1 + 1, y1 - 0.06), (x2 + 1, y2 + 1.12))\n    else:\n        s = 1 if x2 &gt; x1 else -1\n        ends = ((x1 + 1 + s * 1.06, y1 + 0.52), (x2 + 1 - s * 1.06, y2 + 0.52))\n    ax.annotate(\"\", xy=ends[1], xytext=ends[0], arrowprops=dict(arrowstyle=\"-|&gt;\", color=\"#55657a\", lw=1.8))\nax.set_xlim(-0.1, 9.6)\nax.set_ylim(-0.1, 2.65)\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 6: From papers to a prediction for a new patient.\n\n\n\n\n\nThe last box matters. The prediction supports a doctor. It does not replace one.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.4 The machine learning life cycle"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/04-ml-workflow.html#your-first-model",
-    "href": "module-2/unit-2-1/04-ml-workflow.html#your-first-model",
-    "title": "2.1.4 The machine learning life cycle",
-    "section": "4. Your first model",
-    "text": "4. Your first model\nNow you go through the short version of the cycle yourself. We use the Iris flowers from the previous lesson. The question is clear (which species?), the data are collected and clean, and all four features are lengths in centimetres. So we can start with the split.\n\nSplit\n\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\n\niris = load_iris()\nX, y = iris.data, iris.target\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, stratify=y, random_state=0)\n\nprint(\"training:\", X_train.shape, \"  test:\", X_test.shape)\n\ntraining: (120, 4)   test: (30, 4)\n\n\n\ntest_size=0.2 keeps 20% of the rows for the test.\nstratify=y keeps the same mix of species in both parts.\nrandom_state=0 fixes the shuffle, so that you and I get the same rows.\n\n\n\n\n\n\n\nTip🧠 Analogy: past papers and the real exam\n\n\n\nThe everyday thing. You prepare with past papers that have an answer key. Then you sit an exam with new questions, and the examiner compares your answers with the official key.\nThe mapping. The past papers are X_train, and their key is y_train. The exam questions are X_test, your answer sheet is the prediction, and the examiner’s key is y_test.\nWhere it breaks down. You can sit a second, different exam. A test set that is used again and again while you improve the model stops being unseen, and its score stops being honest.\n\n\n\n\nTrain, test, predict\nEvery model in scikit-learn follows the same steps: create it, fit it on the training data, score it on the test data, and predict new cases. We use k-nearest neighbours. It labels a new flower by looking at the most similar flowers that it has stored.\n\nfrom sklearn.neighbors import KNeighborsClassifier\n\nmodel = KNeighborsClassifier(n_neighbors=3)      # 1. create\nmodel.fit(X_train, y_train)                      # 2. learn from the training data\nprint(\"test accuracy:\", round(model.score(X_test, y_test), 3))   # 3. test\n\nnew_flower = [[5.0, 3.4, 1.5, 0.2]]              # 4. use: four lengths in cm\ncode = model.predict(new_flower)[0]\nprint(\"predicted species:\", iris.target_names[code])\n\ntest accuracy: 1.0\npredicted species: setosa\n\n\nAll 30 test flowers are labelled correctly. Do not expect this in your own projects: Iris is small, clean and easy, which is why so many courses begin with it. The double brackets around the new flower are needed because predict expects a table of flowers, even if the table has only one row.\n\n\nSave it and load it again\nDeployment begins with a file. joblib comes together with scikit-learn:\n\nimport joblib\n\njoblib.dump(model, \"flower_model.pkl\")           # the trained model, in a file\n\nloaded = joblib.load(\"flower_model.pkl\")         # later, in another program\nprint(iris.target_names[loaded.predict([[6.3, 2.9, 5.6, 1.8]])[0]])\n\nvirginica\n\n\nThe loaded model answers at once, without any training. That is exactly what a deployed service does.\n\n\n\n\n\n\nWarning⚠️ Watch out: open only model files that you trust\n\n\n\nLoading a .pkl file can run any program hidden inside it. Never load a model file from a stranger. Also note the version of scikit-learn that saved the file. Another version may refuse it, or give different answers after only a warning.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.4 The machine learning life cycle"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/04-ml-workflow.html#practice",
-    "href": "module-2/unit-2-1/04-ml-workflow.html#practice",
-    "title": "2.1.4 The machine learning life cycle",
-    "section": "✏️ Practice",
-    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nA city wants fewer empty buses. Write the four points of stage 1: objective, goal, key question, limits. Is it classification or regression?\nPut these steps for a camera that checks for helmets into the right order: train the network · collect photos of workers · test on new photos · decide what “safe” means · mark in each photo who wears a helmet · install it at the gate · make all photos the same size.\nThe helmet camera is tested on 100 photos. 45 people with a helmet and 40 without are recognised correctly. 10 people without a helmet are passed as safe, and 5 with a helmet are stopped. What is the accuracy? Which mistake is worse?\nTrain the first model on the load_wine data. Report the test accuracy, and compare it with a baseline that always gives the most frequent class.\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. One possible answer. Objective: plan the number of buses for each route and hour. Goal: fewer empty seats without leaving anybody behind. Key question: how many passengers will wait on this route in this hour? Limits: a minimum service for every village, and no personal data of passengers. The answer is a number, so it is regression.\n2. Decide what “safe” means → collect photos → mark who wears a helmet → make all photos the same size → train → test on new photos → install it at the gate.\n3. \\((45+40)/100 = 85\\%\\). The worse mistake is the 10 people who pass without a helmet, because somebody can be hurt. Accuracy counts both mistakes the same.\n4.\n\nfrom sklearn.datasets import load_wine\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\nX, y = load_wine(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, stratify=y, random_state=0)\n\nfor m in (DummyClassifier(), KNeighborsClassifier(n_neighbors=3)):\n    print(type(m).__name__, round(m.fit(X_train, y_train).score(X_test, y_test), 3))\n\nDummyClassifier 0.389\nKNeighborsClassifier 0.556\n\n\nThe model beats the baseline, but it is far weaker than on the flowers. The reason is not the algorithm. The columns of the wine table have very different sizes, and nobody has prepared them. The next lesson repairs this.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.4 The machine learning life cycle"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/04-ml-workflow.html#check-yourself",
-    "href": "module-2/unit-2-1/04-ml-workflow.html#check-yourself",
-    "title": "2.1.4 The machine learning life cycle",
-    "section": "❓ Check yourself",
-    "text": "❓ Check yourself\nQ1. What belongs to the first stage of a project?\n\n\nChoosing the algorithm\n\n\nFilling missing values\n\n\nAgreeing on the goal and on how success is measured\n\n\nSaving the model\n\n\nQ2. You compare five models. On which data do you compare them?\n\n\nTraining set\n\n\nValidation set\n\n\nTest set\n\n\nAll the data\n\n\nQ3. A model had 88% in June and has 74% in December. Nobody touched it. What happened, most likely?\n\n\nThe file is damaged\n\n\nThe model has forgotten the data\n\n\nThe test set was too small\n\n\nThe world changed, and the model did not\n\n\nQ4. Always answering “will repay” gives 80% accuracy. A new model has 81%. You conclude that\n\n\nthe model is excellent\n\n\nthe model has learned very little\n\n\nthe data are wrong\n\n\nthe model is overfitting\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (c). Everything else depends on it. Choosing an algorithm first is the most common mistake of beginners.\nA2: (b). The training score rewards learning by heart, and the test set must stay closed until the choice is made.\nA3: (d). This is drift. The remedy is to collect new data and to retrain.\nA4: (b). Always compare with the baseline. The model adds one percentage point.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nEight stages: problem, collection, preprocessing, exploring, features, training, evaluation, deployment. Then round again.\nTraining data teach, validation data choose, test data report once.\nCompare with a baseline, and look at which mistakes are made, not only at the accuracy.\nfit, score, predict is the pattern for every model you will meet.\nA model in use loses quality. Watch it, and retrain it.\n\n\n\n\nNext: stage 3 has so far been one short list. It is where most of the work is. 2.1.5 Data preprocessing",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.4 The machine learning life cycle"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/02-types-of-learning.html",
-    "href": "module-2/unit-2-1/02-types-of-learning.html",
-    "title": "2.1.2 Types of learning",
-    "section": "",
-    "text": "NoteWhat you will learn\n\n\n\n\nTell supervised, unsupervised and reinforcement learning apart by asking what the examples contain\nDecide whether a supervised problem is classification or regression\nDescribe each type geometrically, as fitting, separating or grouping points",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.2 Types of learning"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/02-types-of-learning.html#one-question-decides-the-type",
-    "href": "module-2/unit-2-1/02-types-of-learning.html#one-question-decides-the-type",
-    "title": "2.1.2 Types of learning",
-    "section": "1. One question decides the type",
-    "text": "1. One question decides the type\nWhat does each training example come with?\n\n\n\n\n\nflowchart TD\n  Q1{\"What do the&lt;br/&gt;examples contain?\"} --&gt;|\"Inputs and the correct answer\"| S[\"Supervised learning\"]\n  Q1 --&gt;|\"Inputs only\"| U[\"Unsupervised learning\"]\n  Q1 --&gt;|\"No examples: the learner acts&lt;br/&gt;and receives rewards\"| R[\"Reinforcement learning\"]\n  S --&gt; Q2{\"Is the answer a&lt;br/&gt;category or a number?\"}\n  Q2 --&gt;|\"Category\"| C[\"Classification&lt;br/&gt;spam or not spam\"]\n  Q2 --&gt;|\"Number\"| G[\"Regression&lt;br/&gt;price of a house\"]\n  U --&gt; Q3{\"What do you want?\"}\n  Q3 --&gt;|\"Groups\"| K[\"Clustering&lt;br/&gt;types of customer\"]\n  Q3 --&gt;|\"Fewer columns\"| D[\"Dimensionality reduction&lt;br/&gt;30 features to 2\"]\n\n\n Follow the questions from the top to find the type of any machine learning problem. \n\n\n\n\n\n\n\n\n\nTip🧠 Analogy: three ways to study\n\n\n\n\nSupervised: you practise with an answer key. After each question you see the right answer and correct yourself.\nUnsupervised: you are handed a box of unlabelled photographs and asked to arrange them sensibly. No key exists; you look for what goes together.\nReinforcement: you learn to ride a bicycle. Nobody gives you the correct handlebar angle. You try, wobble, fall or stay up, and adjust.\n\nWhere it breaks down. A student with an answer key can ask why an answer is right. A supervised algorithm only ever sees what the answer is.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.2 Types of learning"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/02-types-of-learning.html#supervised-learning",
-    "href": "module-2/unit-2-1/02-types-of-learning.html#supervised-learning",
-    "title": "2.1.2 Types of learning",
-    "section": "2. Supervised learning",
-    "text": "2. Supervised learning\nIn supervised learning every example is a pair: an input and its correct output. The correct output is called the label or target. The word “supervised” is used because the labels act like a teacher who shows the right answer each time.\n\n\n\n\n\n\n\n\n\nTask\nInput \\(x\\)\nLabel \\(y\\)\nWhere the labels come from\n\n\n\n\nRead a PIN code on an envelope\nScan of the handwriting\nThe digits\nPeople read and typed them\n\n\nIs this tumour harmful?\nMedical image\nBenign or malignant\nDoctors examined each one\n\n\nIs this card payment fraud?\nAmount, place, time\nFraud or genuine\nCustomers reported fraud\n\n\n\nCollecting labels is often the slow and expensive part. In return, supervised learning is well understood, and success is easy to measure, because you can compare predictions with the known answers.\n\n\n\nSupervised learning: labelled examples go in, a trained model that maps inputs to outputs comes out.\n\n\n\nClassification or regression?\nClassification predicts a category from a fixed list. Regression predicts a number on a continuous scale.\n\nTwo categories is binary classification: a yes/no question. More than two is multiclass classification.\nTest for regression: would a prediction halfway between two answers make sense? Halfway between ₹40 lakh and ₹50 lakh is a sensible price. Halfway between “cat” and “dog” is not an animal.\n\n\n\n\nClassification sorts into categories; regression reads a value off a scale.\n\n\n\n\nThe geometric view\nPicture every example as a point on graph paper. The two supervised tasks then become two different drawing problems.\n\n\nShow the plotting code\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(3)\nfig, ax = plt.subplots(1, 3, figsize=(8.6, 2.9))\n\nx = np.linspace(0, 10, 25)\ny = 1.2 * x + 3 + rng.normal(0, 1.6, 25)\nax[0].scatter(x, y, s=22)\nax[0].plot(x, 1.2 * x + 3, color=\"#F28C28\", lw=2.5)\nax[0].set_title(\"Regression: fit a line\")\n\na = rng.normal([2.5, 6.5], 1.0, (25, 2))\nb = rng.normal([6.5, 3], 1.0, (25, 2))\nax[1].scatter(*a.T, s=22)\nax[1].scatter(*b.T, s=26, marker=\"^\")\nax[1].plot([1.5, 7.5], [1.4, 8.2], color=\"#001F46\", lw=2.5)\nax[1].set_title(\"Classification: divide\")\n\nc = np.vstack([a, b, rng.normal([8, 9], 0.7, (20, 2))])\nax[2].scatter(*c.T, s=22, color=\"#748394\")\nfor centre, r in (((2.5, 6.5), 2.4), ((6.5, 3), 2.4), ((8, 9), 1.8)):\n    ax[2].add_patch(plt.Circle(centre, r, fill=False, ls=\"--\", lw=1.8, color=\"#2E9E6B\"))\nax[2].set_title(\"Clustering: find groups\")\nfor axis in ax:\n    axis.set_xticks([])\n    axis.set_yticks([])\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Regression draws a line through the points. Classification draws a line between two groups of points. Clustering has no colours to start with, and has to find the groups.\n\n\n\n\n\n\nRegression asks: which function passes closest to these points?\nClassification asks: where should the dividing boundary go? With two features the boundary is a line, with three it is a flat plane, and beyond that it is called a hyperplane, the same idea in more dimensions.\n\nBoth are solved with the same tools: linear algebra to describe the points, geometry to describe the line, and optimisation to find the best one.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.2 Types of learning"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/02-types-of-learning.html#unsupervised-learning",
-    "href": "module-2/unit-2-1/02-types-of-learning.html#unsupervised-learning",
-    "title": "2.1.2 Types of learning",
-    "section": "3. Unsupervised learning",
-    "text": "3. Unsupervised learning\nIn unsupervised learning only the inputs are given. There is no label and no answer key. The algorithm looks for structure by itself.\n\nGrouping customers with similar shopping habits. You do not know in advance what the groups are, or how many exist.\nFinding themes in thousands of news articles that nobody has tagged.\nSpotting unusual traffic on a website, when you have no recorded examples of an attack.\n\n\n\n\nUnsupervised learning: only inputs go in, and the algorithm finds groups or oddities.\n\n\nThe price of having no labels is that success is hard to measure. If an algorithm splits your customers into four groups, no answer key says that four is right. A person has to judge whether the groups are useful.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.2 Types of learning"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/02-types-of-learning.html#reinforcement-learning",
-    "href": "module-2/unit-2-1/02-types-of-learning.html#reinforcement-learning",
-    "title": "2.1.2 Types of learning",
-    "section": "4. Reinforcement learning",
-    "text": "4. Reinforcement learning\nIn reinforcement learning a learner, called an agent, acts in an environment and receives rewards or penalties. Nobody tells it the correct action. It discovers which actions lead to the most reward over time. Game-playing programs, robot control and traffic-signal timing are typical uses.\nThis type works quite differently from the other two, so it has its own lesson at the end of the module.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.2 Types of learning"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/02-types-of-learning.html#side-by-side",
-    "href": "module-2/unit-2-1/02-types-of-learning.html#side-by-side",
-    "title": "2.1.2 Types of learning",
-    "section": "5. Side by side",
-    "text": "5. Side by side\n\n\n\n\nSupervised\nUnsupervised\nReinforcement\n\n\n\n\nGiven\nInputs \\(X\\) and labels \\(y\\)\nInputs \\(X\\) only\nAn environment and rewards\n\n\nLearns\n\\(\\hat f\\) so that \\(\\hat f(x)\\approx y\\)\nStructure in \\(X\\)\nA policy: which action to take when\n\n\nHow you check it\nCompare with known answers\nHuman judgement, indirect scores\nTotal reward earned\n\n\nIn this module\nUnits 2.2, 2.3, 2.4\nUnit 2.5\nExtra lesson\n\n\n\n\nWorked example: decide in three questions. A hospital has these three wishes.\n\n\n\n\n\n\n\n\n\nWish\nLabels?\nWhat is the answer?\nSo it is\n\n\n\n\nPredict how many days a patient will stay, from 5,000 past stays\nYes, the days are recorded\nA number\nSupervised, regression\n\n\nDecide whether an X-ray shows a fracture, from 9,000 X-rays marked by doctors\nYes, the marks\nA category\nSupervised, classification\n\n\nFind out which kinds of patients exist, from their records\nNo\nGroups we do not know yet\nUnsupervised, clustering\n\n\n\nFirst ask whether there are labels. Only if there are, ask whether the label is a number or a category.\n\n\n\n\n\n\n\nWarning⚠️ Watch out: numbers can be categories\n\n\n\nA PIN code is written with digits, but it is a category: PIN 682001 is not “bigger” than 673601 in any useful sense. If you run regression on it, the software will happily average two PIN codes and return a place that does not exist. Decide by meaning, not by how the value is written.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.2 Types of learning"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/02-types-of-learning.html#practice",
-    "href": "module-2/unit-2-1/02-types-of-learning.html#practice",
-    "title": "2.1.2 Types of learning",
-    "section": "✏️ Practice",
-    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\nFor each problem, name the type of learning and, if it is supervised, say whether it is classification or regression.\n\nPredict tomorrow’s maximum temperature in Thrissur\nDecide whether a leaf photo shows a healthy or a diseased plant, given 5,000 photos labelled by an expert\nArrange 10,000 customer reviews into groups of similar complaints, with no labels\nTeach a robot arm to pick up a cup by trial and error\nPredict the star rating (1 to 5) a customer will give. This one can be argued two ways.\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n\nSupervised, regression: temperature is a number on a scale.\nSupervised, binary classification: labelled, two categories.\nUnsupervised, clustering: there are no labels.\nReinforcement learning: the arm acts and is rewarded.\nEither is defensible. As multiclass classification, the five ratings are five separate categories, and the order between them is lost. As regression, the order is kept (4 is closer to 5 than to 1), but the model may answer 3.7. If being wrong by one star is much better than being wrong by four, regression respects that.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.2 Types of learning"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/02-types-of-learning.html#check-yourself",
-    "href": "module-2/unit-2-1/02-types-of-learning.html#check-yourself",
-    "title": "2.1.2 Types of learning",
-    "section": "❓ Check yourself",
-    "text": "❓ Check yourself\nQ1. You have 2,000 X-ray images and no diagnosis for any of them. Which type of learning can you use directly?\n\n\nClassification\n\n\nRegression\n\n\nUnsupervised learning\n\n\nSupervised learning\n\n\nQ2. Which of these is a regression problem?\n\n\nWill this customer leave: yes or no?\n\n\nHow many units will we sell next month?\n\n\nWhich of three species is this flower?\n\n\nWhich customers behave alike?\n\n\nQ3. Why is unsupervised learning harder to evaluate?\n\n\nIt needs more memory\n\n\nIt works only on images\n\n\nThere are no known answers to compare with\n\n\nIt always gives a random result\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (c). Without labels, only unsupervised methods apply. Options (a), (b) and (d) are all supervised and would need a doctor’s diagnosis for each image.\nA2: (b). A count of units is a number on a scale. Option (c) is multiclass classification, and (d) is clustering.\nA3: (c). With no answer key there is nothing to mark against. The result is not random; it is simply hard to judge.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nLabels given: supervised. No labels: unsupervised. Rewards from acting: reinforcement.\nA category is classification; a number on a scale is regression.\nRegression fits a function through points; classification finds a boundary between them.\n\n\n\n\nNext: a computer cannot read “a customer” or “a flower”. It reads numbers. 2.1.3 Data, features and the matrix X",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.2 Types of learning"
-    ]
-  },
-  {
-    "objectID": "module-2/index.html",
-    "href": "module-2/index.html",
-    "title": "Module 2: Core Concepts in Machine Learning",
-    "section": "",
-    "text": "A machine learning program is not told the rules. It is shown examples and works the rules out. This module explains how that happens: how data becomes a table of numbers, how an algorithm finds a pattern in that table, how to tell a real pattern from a coincidence, and how to measure whether the result can be trusted.",
-    "crumbs": [
-      "Module 2",
-      "Module 2 overview"
-    ]
-  },
-  {
-    "objectID": "module-2/index.html#what-this-module-is-about",
-    "href": "module-2/index.html#what-this-module-is-about",
-    "title": "Module 2: Core Concepts in Machine Learning",
-    "section": "",
-    "text": "A machine learning program is not told the rules. It is shown examples and works the rules out. This module explains how that happens: how data becomes a table of numbers, how an algorithm finds a pattern in that table, how to tell a real pattern from a coincidence, and how to measure whether the result can be trusted.",
-    "crumbs": [
-      "Module 2",
-      "Module 2 overview"
-    ]
-  },
-  {
-    "objectID": "module-2/index.html#what-you-will-be-able-to-do",
-    "href": "module-2/index.html#what-you-will-be-able-to-do",
-    "title": "Module 2: Core Concepts in Machine Learning",
-    "section": "What you will be able to do",
-    "text": "What you will be able to do\nBy the end of the module you can:\n\nTell supervised, unsupervised and reinforcement learning problems apart\nExplain regression and classification as finding an unknown function from examples\nRead the parameters of a linear model and say what each one means\nExplain what a loss function is, and how gradient descent reduces it\nRecognise overfitting and underfitting, and explain the bias–variance trade-off\nUse Bayes’ theorem to classify, by hand and in code\nExplain how distance and similarity drive k-NN, SVM kernels and clustering\nChoose a suitable metric and evaluate a model honestly",
-    "crumbs": [
-      "Module 2",
-      "Module 2 overview"
-    ]
-  },
-  {
-    "objectID": "module-2/index.html#the-units",
-    "href": "module-2/index.html#the-units",
-    "title": "Module 2: Core Concepts in Machine Learning",
-    "section": "The units",
-    "text": "The units\nUnits are released one at a time. Unit 2.1 is open now, and the others follow as the course moves on.\n\n\n\nUnit\nTitle\nTheory (h)\nPractical (h)\nQuestion it answers\nStatus\n\n\n\n\n2.1\nIntroduction to Machine Learning\n3\n0\nWhat does it mean for a machine to learn?\nAvailable\n\n\n2.2\nSupervised Learning: Regression\n3\n4\nHow do I predict a number?\nComing soon\n\n\n2.3\nSupervised Learning: Classification\n4\n8\nHow do I predict a category?\nComing soon\n\n\n2.4\nNon-Parametric Techniques\n2\n1\nWhat if I do not want to assume a formula?\nComing soon\n\n\n2.5\nUnsupervised Learning\n4\n7\nWhat if nobody has labelled the data?\nComing soon\n\n\n2.6\nModel Evaluation\n2\n4\nHow do I know the model is any good?\nComing soon\n\n\n\nThe units build on each other. Units 2.2 to 2.4 give you models that learn from labelled examples, Unit 2.5 removes the labels, and Unit 2.6 returns to every model and asks whether you should believe it.\n\n\n\n\n\nflowchart LR\n  A[\"2.1 What is ML?\"] --&gt; B[\"2.2 Regression&lt;br/&gt;predict a number\"]\n  B --&gt; C[\"2.3 Classification&lt;br/&gt;predict a category\"]\n  C --&gt; D[\"2.4 Non-parametric&lt;br/&gt;k-NN, trees, ensembles\"]\n  A --&gt; E[\"2.5 Unsupervised&lt;br/&gt;no labels\"]\n  D --&gt; F[\"2.6 Evaluation&lt;br/&gt;can I trust it?\"]\n  E --&gt; F\n\n\n How the units of Module 2 fit together.",
-    "crumbs": [
-      "Module 2",
-      "Module 2 overview"
-    ]
-  },
-  {
-    "objectID": "module-2/index.html#where-each-syllabus-topic-is-taught",
-    "href": "module-2/index.html#where-each-syllabus-topic-is-taught",
-    "title": "Module 2: Core Concepts in Machine Learning",
-    "section": "Where each syllabus topic is taught",
-    "text": "Where each syllabus topic is taught\nThe programme syllabus names eight topics for this module. The handbook groups them into six units. This table connects the two.\n\n\n\nSyllabus topic\nWhere to find it\n\n\n\n\nIntroduction to Machine Learning\nUnit 2.1\n\n\nSupervised Learning (regression)\nUnit 2.2\n\n\nSupervised Learning (classification)\nUnit 2.3\n\n\nNon-Parametric Techniques\nUnit 2.4, lessons 1 and 2\n\n\nEnsemble Methods\nUnit 2.4, lessons 3 and 4\n\n\nUnsupervised Learning\nUnit 2.5, lessons 1 and 4 to 6\n\n\nDimensionality Reduction\nUnit 2.5, lessons 2 and 3\n\n\nReinforcement Learning\nReinforcement learning",
-    "crumbs": [
-      "Module 2",
-      "Module 2 overview"
-    ]
-  },
-  {
-    "objectID": "module-2/index.html#symbols-used-throughout",
-    "href": "module-2/index.html#symbols-used-throughout",
-    "title": "Module 2: Core Concepts in Machine Learning",
-    "section": "Symbols used throughout",
-    "text": "Symbols used throughout\nKeep this table open while you read. Every symbol is also explained where it first appears.\n\n\n\n\n\n\n\n\nSymbol\nRead it as\nMeaning\n\n\n\n\n\\(n\\)\n“n”\nNumber of samples (rows)\n\n\n\\(p\\)\n“p”\nNumber of features (columns)\n\n\n\\(X\\)\n“capital X”\nThe data matrix, \\(n\\) rows by \\(p\\) columns\n\n\n\\(\\mathbf{x}_i\\)\n“x i”\nThe \\(i\\)-th row: one sample, as a vector\n\n\n\\(y_i\\)\n“y i”\nThe true answer for sample \\(i\\)\n\n\n\\(\\hat{y}_i\\)\n“y hat i”\nThe model’s prediction for sample \\(i\\)\n\n\n\\(\\mathbf{w}, b\\)\n“w and b”\nWeights and intercept: the numbers the model learns\n\n\n\\(\\sum\\)\n“sum of”\nAdd up everything that follows\n\n\n\\(\\lVert \\mathbf{a} \\rVert\\)\n“norm of a”\nThe length of the vector \\(\\mathbf{a}\\)\n\n\n\nReady? Begin with Unit 2.1.",
-    "crumbs": [
-      "Module 2",
-      "Module 2 overview"
-    ]
-  },
-  {
-    "objectID": "module-1/index.html",
-    "href": "module-1/index.html",
-    "title": "Module 1: Python Programming with Scientific and Mathematical Applications",
-    "section": "",
-    "text": "Coming soon\nThis module is not released yet. It will follow the handbook’s six units:\n\n\n\nUnit\nTitle\nTheory (h)\nPractical (h)\n\n\n\n\n1.1\nPython Fundamentals\n3\n8\n\n\n1.2\nScientific Python\n3\n8\n\n\n1.3\nDatabases with Python Clients\n3\n5\n\n\n1.4\nLinear Algebra\n4\n4\n\n\n1.5\nRandom Process\n4\n4\n\n\n1.6\nOptimization Techniques\n2\n5\n\n\n\nYou can start Module 2 now. It re-explains the pieces of mathematics it needs (vectors, dot products, derivatives, probability) at the point where each one is used. You do need to be able to read basic Python: variables, lists, loops and functions.\n\n\n\n Back to top"
-  },
-  {
-    "objectID": "index.html#learn-machine-learning-by-reading-seeing-and-running-it",
-    "href": "index.html#learn-machine-learning-by-reading-seeing-and-running-it",
-    "title": "AI & ML Developer: Fundamentals",
-    "section": "Learn machine learning by reading, seeing and running it",
-    "text": "Learn machine learning by reading, seeing and running it\nA self-study portal for the ASAP Kerala course AI/ML Developer: Fundamentals (120 hours). Every idea is explained in plain words first, then with the mathematics, then with code you can copy and run.\nStart Module 2"
-  },
-  {
-    "objectID": "index.html#course-modules",
-    "href": "index.html#course-modules",
-    "title": "AI & ML Developer: Fundamentals",
-    "section": "Course modules",
-    "text": "Course modules\nModules, and the units inside them, are released one at a time. Work through whatever is marked Available.\n\n\nModule 1\nPython Programming with Scientific and Mathematical Applications (53 hours)\nComing soon What it will cover\n\n\nModule 2\nCore Concepts in Machine Learning (42 hours)\nUnit 2.1 available Open Module 2\n\n\nModule 3\nDeep Learning Foundations to Prompt Engineering (25 hours)\nComing soon What it will cover"
-  },
-  {
-    "objectID": "index.html#how-every-lesson-is-laid-out",
-    "href": "index.html#how-every-lesson-is-laid-out",
-    "title": "AI & ML Developer: Fundamentals",
-    "section": "How every lesson is laid out",
-    "text": "How every lesson is laid out\nYou will meet the same blocks in the same order in every lesson, so you always know where you are.\n\n\n\n\n\n\n\nBlock\nWhat it gives you\n\n\n\n\nWhat you will learn\nThe skills you should have by the end of the page\n\n\n🧠 Analogy\nAn everyday picture to hang the idea on, and where that picture stops being true\n\n\nThe mathematics\nEach formula built up one symbol at a time\n\n\nWorked by hand\nThe same formula with small numbers you can check on paper\n\n\nCode\nComplete Python you can copy, with its real output underneath\n\n\n⚠️ Watch out\nThe mistake most people make here, and what it costs\n\n\n📌 Handbook note\nWhere the printed handbook is out of date or has a slip, and what is correct today\n\n\n✏️ Practice and ❓ Check yourself\nTasks and questions, with answers folded away until you want them"
-  },
-  {
-    "objectID": "index.html#how-to-study-with-this-portal",
-    "href": "index.html#how-to-study-with-this-portal",
-    "title": "AI & ML Developer: Fundamentals",
-    "section": "How to study with this portal",
-    "text": "How to study with this portal\n\nRead with a notebook open. Open Google Colab in another tab and paste each code block as you reach it. The copy button is at the top right of every block.\nDo the hand calculations on paper. They take a few minutes, and they are where the mathematics becomes yours.\nAnswer the questions before opening the answers. Getting one wrong tells you which section to read again.\nGo in order. Each lesson uses only what earlier lessons taught.\n\nNew to Python environments? Start with the setup page."
-  },
-  {
-    "objectID": "module-2/unit-2-1/01-what-is-ml.html",
-    "href": "module-2/unit-2-1/01-what-is-ml.html",
-    "title": "2.1.1 What is machine learning?",
-    "section": "",
-    "text": "NoteWhat you will learn\n\n\n\n\nSay in one sentence what machine learning is\nPlace artificial intelligence, machine learning and deep learning in relation to each other\nExplain when learning from data beats writing rules by hand\nDescribe learning mathematically, as the search for a function",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.1 What is machine learning?"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/01-what-is-ml.html#the-idea-in-one-sentence",
-    "href": "module-2/unit-2-1/01-what-is-ml.html#the-idea-in-one-sentence",
-    "title": "2.1.1 What is machine learning?",
-    "section": "1. The idea in one sentence",
-    "text": "1. The idea in one sentence\nMachine learning (ML) is a way of getting a computer to work out a rule from examples, instead of a person writing the rule down.\nYou already use it many times a day. Your phone unlocks when it sees your face. Your inbox hides spam. A map predicts when you will arrive. Nobody wrote a list of instructions such as “if the nose is this wide, unlock”. The software was shown many examples, and it found the pattern itself.\n\nWhy not write the rules ourselves?\nFor some jobs, you should. To convert Celsius to Fahrenheit you need one formula. Rules written by hand break down in two situations:\n\nThe rules are too many, or keep changing. You block e-mails containing “lottery”. The sender writes “l0ttery”. You add another rule, and the race never ends.\nNobody can state the rule. You recognise a friend’s face instantly, yet you cannot write down how. To a computer a photo is a grid of numbers, and the rule that connects those numbers to “this is Anu” is beyond anyone’s ability to write by hand.\n\n\n\n\nLeft: a rulebook covers only what its author thought of. Right: a child who has lived through many days learns what to wear, even on a day that matches no rule.\n\n\n\n\n\n\n\n\nTip🧠 Analogy: learning to cook\n\n\n\nThe everyday thing. One cook follows a recipe book word for word. Another has tasted thousands of dishes and has worked out what goes with what.\nThe mapping. The recipe book is a traditional program. The tasted dishes are the data. The experienced cook’s instinct is the model.\nWhere it breaks down. The cook understands food. A model has no understanding at all. It has only found numbers that make its errors small on the examples it was given.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.1 What is machine learning?"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/01-what-is-ml.html#ai-ml-and-deep-learning",
-    "href": "module-2/unit-2-1/01-what-is-ml.html#ai-ml-and-deep-learning",
-    "title": "2.1.1 What is machine learning?",
-    "section": "2. AI, ML and deep learning",
-    "text": "2. AI, ML and deep learning\nThese three words are often used as if they meant the same thing. They are nested, one inside the other.\n\n\nShow the plotting code\nimport matplotlib.pyplot as plt\nfrom matplotlib.patches import Circle\n\nfig, ax = plt.subplots(figsize=(7.4, 4.3))\nlayers = [\n    (\n        2.05,\n        \"#DCE6F5\",\n        \"Artificial intelligence\",\n        \"any technique that makes a machine act intelligently\",\n        1.55,\n    ),\n    (1.45, \"#8FB4E8\", \"Machine learning\", \"learns the rule from data\", 0.55),\n    (0.80, \"#004FB4\", \"Deep learning\", \"neural networks with many layers\", -0.80),\n]\nfor r, colour, name, note, y in layers:\n    ax.add_patch(Circle((0, r - 2.05), r, facecolor=colour, edgecolor=\"white\", lw=2))\n    ax.annotate(\n        f\"$\\\\bf{{{name.replace(' ', chr(92) + ' ')}}}$\\n{note}\",\n        xy=(r * 0.45 if name != \"Deep learning\" else 0.35, y),\n        xytext=(2.6, y),\n        va=\"center\",\n        fontsize=10.5,\n        color=\"#001F46\",\n        arrowprops=dict(arrowstyle=\"-\", color=\"#748394\"),\n    )\nax.set_xlim(-2.2, 6.6)\nax.set_ylim(-2.15, 2.15)\nax.set_aspect(\"equal\")\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Each circle is a part of the one around it. All deep learning is machine learning, and all machine learning is AI, but not the other way round.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nArtificial intelligence\nMachine learning\nDeep learning\n\n\n\n\nGoal\nMake a machine behave intelligently\nLearn a predictive rule from data\nLearn the rule and the features, using layered neural networks\n\n\nHow\nRules, search, logic, or learning\nStatistics and optimisation\nMany layers of simple units, trained on large data\n\n\nExample\nA chess program following coded strategy\nA spam filter trained on labelled e-mail\nFace recognition from raw pixels\n\n\n\nThe difference that matters: AI is the goal, machine learning is one way to reach it, and deep learning is one family of machine learning methods. You will study deep learning in Module 3.\n\nWhy did machine learning take off only recently?\nMost of the mathematics is decades old. Three things arrived together: computing power (especially graphics processors), large datasets from the internet and phones, and free, well-tested software such as scikit-learn.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.1 What is machine learning?"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/01-what-is-ml.html#the-mathematical-picture-learning-is-finding-a-function",
-    "href": "module-2/unit-2-1/01-what-is-ml.html#the-mathematical-picture-learning-is-finding-a-function",
-    "title": "2.1.1 What is machine learning?",
-    "section": "3. The mathematical picture: learning is finding a function",
-    "text": "3. The mathematical picture: learning is finding a function\nA function is a machine with an input and an output. Put in \\(x\\), get out \\(y\\). We write this as\n\\[y = f(x)\\]\nSuppose \\(x\\) describes a house (its area, its number of bedrooms) and \\(y\\) is its price. Some true relationship \\(f\\) connects them, but nobody knows it. All we have are examples: houses whose price is known. Machine learning uses those examples to build an approximation, written \\(\\hat{f}\\) and read “f hat”:\n\\[\\hat{y} = \\hat{f}(x) \\qquad\\text{where we want } \\hat{y} \\approx y\\]\nThe hat always means “estimated”. So \\(y\\) is the true price and \\(\\hat{y}\\) is the model’s guess.\n\n\n\n\n\nflowchart TB\n  subgraph T[\"Traditional programming\"]\n    direction LR\n    a1[\"Rules, written by a person\"] --&gt; p1[\"Computer\"]\n    a2[\"Data\"] --&gt; p1\n    p1 --&gt; o1[\"Answers\"]\n  end\n  subgraph M[\"Machine learning\"]\n    direction LR\n    b1[\"Data\"] --&gt; p2[\"Computer\"]\n    b2[\"Answers, known for past examples\"] --&gt; p2\n    p2 --&gt; o2[\"Rules: the model\"]\n  end\n  T ~~~ M\n\n\n Traditional programming and machine learning swap what goes in and what comes out. \n\n\n\nThree words you will use in every lesson from now on:\n\nA model is the learned function \\(\\hat f\\).\nTraining (or fitting) is the process of adjusting the model so that its guesses match the examples.\nPrediction (or inference) is using the trained model on a new input.\n\n\nWorked by hand: learning a rule from three examples\nA shop gives a discount but does not tell you how. You see three bills:\n\n\n\nPrice \\(x\\)\nYou paid \\(y\\)\n\n\n\n\n100\n90\n\n\n200\n180\n\n\n500\n450\n\n\n\nGuess the form of the rule: \\(\\hat y = w \\times x\\), with one unknown number \\(w\\). Each example tells you what \\(w\\) must be: \\(90/100 = 0.9\\), \\(180/200 = 0.9\\), \\(450/500 = 0.9\\). You have learned \\(w = 0.9\\), a 10% discount, from data alone. Now predict a price you have never seen: \\(\\hat y = 0.9 \\times 340 = 306\\).\nThat is machine learning in full: choose a form with unknown numbers, use the examples to find them, then predict.\n\nThe same steps in Python:\n\nprices = [100, 200, 500]\npaid = [90, 180, 450]\n\nratios = [y / x for x, y in zip(prices, paid)]   # what w must be, for each example\nw = sum(ratios) / len(ratios)                    # the learned number\n\nprint(\"learned w   :\", w)\nprint(\"predict 340 :\", w * 340)\n\nlearned w   : 0.9\npredict 340 : 306.0\n\n\nReal data is never this tidy. The three ratios would disagree, and we would need a principled way to choose the best single \\(w\\). That way is called a loss function, and it is the subject of lesson 2.2.2.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.1 What is machine learning?"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/01-what-is-ml.html#when-should-you-use-machine-learning",
-    "href": "module-2/unit-2-1/01-what-is-ml.html#when-should-you-use-machine-learning",
-    "title": "2.1.1 What is machine learning?",
-    "section": "4. When should you use machine learning?",
-    "text": "4. When should you use machine learning?\n\n\n\n\n\n\n\nUse machine learning when\nPrefer ordinary code when\n\n\n\n\nA pattern exists but nobody can write it down\nThe rule is known and simple\n\n\nYou have, or can collect, enough examples\nYou have almost no data\n\n\nThe pattern changes and the system must keep up\nThe rule is fixed by law or by physics\n\n\nA small rate of error is acceptable\nEvery single answer must be provably correct\n\n\n\n\n\n\n\n\n\nWarning⚠️ Watch out: a model only knows its examples\n\n\n\nTrain a price model on flats in Kochi and ask it about farmland in Wayanad. It will still give you a number, with no warning that the number is meaningless. The software does not raise an error; the answer is quietly wrong. Always ask whether the new case resembles the training examples.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.1 What is machine learning?"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/01-what-is-ml.html#practice",
-    "href": "module-2/unit-2-1/01-what-is-ml.html#practice",
-    "title": "2.1.1 What is machine learning?",
-    "section": "✏️ Practice",
-    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nGive one task from your own college or workplace that is better solved with ordinary code, and one that is better solved with machine learning. Say why for each.\nA taxi charges a fixed fee plus a rate per kilometre. You see two bills: 2 km costs ₹70 and 5 km costs ₹130. Find the rate and the fixed fee by hand.\nUse your answer to predict the bill for 8 km.\nYour formula also gives an answer for a 550 km trip: ₹11,030. Would you trust it? Explain.\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. Any reasoned pair is fine. For example, calculating a grade from marks is ordinary code because the rule is fixed. Predicting which students may need extra help is machine learning, because a pattern exists but nobody can write it down exactly.\n2. The extra 3 km cost ₹60, so the rate is \\(60/3 = 20\\) per km. Then \\(70 = 20\\times 2 + b\\) gives a fixed fee \\(b = 30\\).\n3. \\(20 \\times 8 + 30 = 190\\).\n\nrate = (130 - 70) / (5 - 2)\nfixed = 70 - rate * 2\nprint(rate, fixed, rate * 8 + fixed)\n\n20.0 30.0 190.0\n\n\n4. No. The arithmetic is right (\\(20\\times550+30=11{,}030\\)), but the examples covered only 2 to 5 km. Long trips usually have different pricing, and the model has no evidence about them.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.1 What is machine learning?"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/01-what-is-ml.html#check-yourself",
-    "href": "module-2/unit-2-1/01-what-is-ml.html#check-yourself",
-    "title": "2.1.1 What is machine learning?",
-    "section": "❓ Check yourself",
-    "text": "❓ Check yourself\nQ1. Which statement is correct?\n\n\nEvery AI system uses machine learning\n\n\nEvery machine learning system is an example of AI\n\n\nDeep learning and machine learning are separate fields\n\n\nMachine learning needs a neural network\n\n\nQ2. In \\(\\hat y = \\hat f(x)\\), the hat on \\(y\\) means\n\n\nthe average of \\(y\\)\n\n\nthe true answer\n\n\nthe model’s estimate\n\n\nthe largest value\n\n\nQ3. Which problem is the best candidate for machine learning?\n\n\nAdding GST to a bill\n\n\nSorting names alphabetically\n\n\nDeciding whether a photo shows a diseased leaf\n\n\nConverting kilometres to miles\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). The circles are nested, with ML inside AI. Option (a) reverses them: a chess program built purely from coded rules is AI without learning.\nA2: (c). The hat always marks an estimate. The true answer is plain \\(y\\).\nA3: (c). Nobody can write exact rules for a diseased leaf, but labelled photos can be collected. The other three have known, exact rules.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nMachine learning finds the rule from examples; traditional programming is given the rule.\nAI contains ML, and ML contains deep learning.\nMathematically, learning means finding \\(\\hat f\\) so that \\(\\hat f(x)\\) is close to the true \\(y\\).\n\n\n\n\nNext: what kinds of examples can a machine learn from? 2.1.2 Types of learning",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.1 What is machine learning?"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/03-data-and-features.html",
-    "href": "module-2/unit-2-1/03-data-and-features.html",
-    "title": "2.1.3 Data, features and the matrix X",
-    "section": "",
-    "text": "NoteWhat you will learn\n\n\n\n\nIdentify the samples, features and target in any table\nWrite a dataset as a matrix \\(X\\) and a vector \\(y\\), and read their shapes\nTreat one row as a point in space, and measure the distance between two rows\nAsk the right questions about data before choosing an algorithm",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.3 Data, features and the matrix X"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/03-data-and-features.html#a-dataset-is-a-table",
-    "href": "module-2/unit-2-1/03-data-and-features.html#a-dataset-is-a-table",
-    "title": "2.1.3 Data, features and the matrix X",
-    "section": "1. A dataset is a table",
-    "text": "1. A dataset is a table\nWhatever you study (flowers, patients, payments), you first turn it into a table of numbers. Each row is one thing. Each column is one measured property.\nThe table below is the Iris dataset, a classic: 150 iris flowers, four measurements for each, and the species of each flower.\n\n\n\nThe Iris table. Each row is a sample, each measurement column is a feature, and the last column is the target.\n\n\n\n\n\n\n\n\n\n\n\nWord\nMeaning\nAlso called\nIn Iris\n\n\n\n\nSample\nOne row: one thing you measured\ninstance, observation, data point\nOne flower\n\n\nFeature\nOne column: one property\nattribute, dimension, variable\nPetal length\n\n\nTarget\nThe answer you want to predict\nlabel, class, output\nSpecies\n\n\n\n\n\n\n\n\n\nTip🧠 Analogy: application forms in a school office\n\n\n\nThe everyday thing. Every student fills in the same form: name, age, marks, address. The office stacks the forms. One extra line, “admitted: yes or no”, is filled in later by the principal.\nThe mapping. One form is a sample. Each line on it is a feature. The principal’s line is the target. The stack is the dataset.\nWhere it breaks down. A clerk understands what “address” means. A model sees only numbers, so every line has to be turned into a number first.\n\n\n\n\n\nThe three species in the Iris dataset.\n\n\nLet us load it and look. Always look before you model.\n\nfrom sklearn.datasets import load_iris\n\niris = load_iris(as_frame=True)     # as_frame=True gives pandas tables\nX = iris.data                       # the features\ny = iris.target                     # the species, coded 0, 1, 2\n\nprint(\"X shape:\", X.shape)          # (rows, columns)\nprint(\"y shape:\", y.shape)\nprint(\"species:\", list(iris.target_names))\nX.head(3)\n\nX shape: (150, 4)\ny shape: (150,)\nspecies: [np.str_('setosa'), np.str_('versicolor'), np.str_('virginica')]\n\n\n\n\n\n\n\n\n\nsepal length (cm)\nsepal width (cm)\npetal length (cm)\npetal width (cm)\n\n\n\n\n0\n5.1\n3.5\n1.4\n0.2\n\n\n1\n4.9\n3.0\n1.4\n0.2\n\n\n2\n4.7\n3.2\n1.3\n0.2\n\n\n\n\n\n\n\nX.shape is (150, 4): 150 samples, 4 features. Checking the shape is the cheapest way to catch a mistake, so make it a habit.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.3 Data, features and the matrix X"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/03-data-and-features.html#from-table-to-matrix",
-    "href": "module-2/unit-2-1/03-data-and-features.html#from-table-to-matrix",
-    "title": "2.1.3 Data, features and the matrix X",
-    "section": "2. From table to matrix",
-    "text": "2. From table to matrix\nRemove the column names and the row numbers. What remains is a rectangle of numbers, which mathematics calls a matrix. We write it as a capital \\(X\\):\n\\[\nX = \\begin{bmatrix}\nx_{11} & x_{12} & \\cdots & x_{1p} \\\\\nx_{21} & x_{22} & \\cdots & x_{2p} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\nx_{n1} & x_{n2} & \\cdots & x_{np}\n\\end{bmatrix}\n\\qquad\n\\mathbf{y} = \\begin{bmatrix} y_1 \\\\ y_2 \\\\ \\vdots \\\\ y_n \\end{bmatrix}\n\\]\n\n\\(n\\) is the number of samples (rows) and \\(p\\) is the number of features (columns).\n\\(x_{ij}\\) is the value in row \\(i\\), column \\(j\\). For example \\(x_{23}\\) is the third feature of the second sample.\nOne row, \\(\\mathbf{x}_i\\), is a vector: an ordered list of numbers.\n\nModels never see “flower” or “customer”. They see \\(X\\), and they work by multiplying and adding its entries.\n\nA row is a point in space\nWith two features, a row such as \\((5.1, 1.4)\\) is a point on graph paper. With three it is a point in a room. With thirty we cannot draw it, but the arithmetic is exactly the same. This is why the number of features is also called the number of dimensions.\n\nimport matplotlib.pyplot as plt\n\nmarkers = [\"o\", \"^\", \"s\"]\nfor k, name in enumerate(iris.target_names):\n    rows = X[y == k]\n    plt.scatter(\n        rows[\"petal length (cm)\"],\n        rows[\"petal width (cm)\"],\n        marker=markers[k],\n        s=30,\n        label=name,\n    )\nplt.xlabel(\"petal length (cm)\")\nplt.ylabel(\"petal width (cm)\")\nplt.legend(title=\"species\")\nplt.show()\n\n\n\n\n\n\n\nFigure 1: Each flower is one point. Flowers of the same species sit near each other, which is exactly what a model can use.\n\n\n\n\n\n\n\nDistance: how alike are two rows?\nIf rows are points, then similar things are points that lie close together. The usual distance is the straight-line or Euclidean distance. For two rows \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\):\n\\[d(\\mathbf{a},\\mathbf{b}) = \\lVert \\mathbf{a}-\\mathbf{b}\\rVert = \\sqrt{(a_1-b_1)^2 + (a_2-b_2)^2 + \\cdots + (a_p-b_p)^2}\\]\nIt is Pythagoras’ theorem with more terms: square each difference, add them, take the square root.\n\nWorked by hand. Flower A has petal length 1.4 and width 0.2. Flower B has 4.7 and 1.4.\n\\[d = \\sqrt{(1.4-4.7)^2 + (0.2-1.4)^2} = \\sqrt{(-3.3)^2 + (-1.2)^2} = \\sqrt{10.89+1.44} = \\sqrt{12.33} \\approx 3.51\\]\nFlower C has 1.3 and 0.2. Its distance from A is \\(\\sqrt{0.01 + 0} = 0.1\\). C is about 35 times closer to A than B is, so A and C are probably the same species. They are: both are setosa.\n\n\nimport numpy as np\n\nA = np.array([1.4, 0.2])\nB = np.array([4.7, 1.4])\nC = np.array([1.3, 0.2])\n\nprint(\"A to B:\", round(np.linalg.norm(A - B), 2))\nprint(\"A to C:\", round(np.linalg.norm(A - C), 2))\n\nA to B: 3.51\nA to C: 0.1\n\n\nnp.linalg.norm computes the length of a vector, which is the square root of the sum of squares. You will use distance again in SVMs, k-nearest neighbours and clustering.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.3 Data, features and the matrix X"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/03-data-and-features.html#not-all-data-starts-as-a-table",
-    "href": "module-2/unit-2-1/03-data-and-features.html#not-all-data-starts-as-a-table",
-    "title": "2.1.3 Data, features and the matrix X",
-    "section": "3. Not all data starts as a table",
-    "text": "3. Not all data starts as a table\nText, images and sound must be turned into numbers first. This step is called feature extraction.\n\n\n\nThree kinds of data, and the numbers each one becomes.\n\n\n\nAn 8 × 8 grey image is 64 numbers, one for each pixel. Unrolled, it is a row with 64 features.\nA message can become word counts: how often each word appears.\n\n\nfrom sklearn.datasets import load_digits\n\ndigit = load_digits().images[0]\nfig, ax = plt.subplots(1, 2, figsize=(7, 3.2))\nax[0].imshow(digit, cmap=\"gray_r\")\nax[0].set_title(\"What you see\")\nax[1].imshow(np.zeros((8, 8)), cmap=\"gray_r\", vmin=0, vmax=1)\nax[1].set_title(\"What the model sees\")\nfor r in range(8):\n    for c in range(8):\n        ax[1].text(c, r, int(digit[r, c]), ha=\"center\", va=\"center\", fontsize=9)\nfor a in ax:\n    a.set_xticks([])\n    a.set_yticks([])\nplt.show()\n\n\n\n\n\n\n\nFigure 2: The same digit as a picture and as the numbers the model receives. Larger numbers are darker.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.3 Data, features and the matrix X"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/03-data-and-features.html#know-your-task-and-your-data",
-    "href": "module-2/unit-2-1/03-data-and-features.html#know-your-task-and-your-data",
-    "title": "2.1.3 Data, features and the matrix X",
-    "section": "4. Know your task and your data",
-    "text": "4. Know your task and your data\nChoosing an algorithm comes after these questions. Write the answers down before you start any project.\n\nWhat question am I answering, and can this data answer it? Shoe sizes will not predict exam marks, however clever the model is.\nHow do I phrase it as a machine learning problem? What is one sample? What is the target?\nDo I have enough examples, and do they represent the cases I will meet later?\nWhich features did I collect, and are they available at prediction time? A feature you learn only after the event is useless for prediction.\nHow will I measure success? Agree on a number before you see any results.\nWhere will the result be used, and what happens when it is wrong?\n\n\nThe tools\n\n\n\n\n\n\n\nLibrary\nRole in this module\n\n\n\n\nscikit-learn\nThe algorithms. Every model has the same methods: fit to learn, predict to use, score to test\n\n\nNumPy\nThe arrays that hold \\(X\\) and \\(y\\)\n\n\npandas\nTables with named columns, for loading and cleaning\n\n\nmatplotlib\nThe plots\n\n\nJupyter Notebook or Colab\nWhere you write notes and run code together\n\n\n\nYou will use scikit-learn for speed and reliability, but every algorithm in this module is also explained and computed by hand at least once, so that it never becomes a black box.\n\n\n\n\n\n\nWarning⚠️ Watch out: the target must not sit inside X\n\n\n\nIf the answer column is left among the features, the model will copy it and score almost perfectly. In real use the answer is unknown, and the model is worthless. A score that looks too good to be true usually means the target has leaked into \\(X\\). Check X.columns before every fit.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.3 Data, features and the matrix X"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/03-data-and-features.html#practice",
-    "href": "module-2/unit-2-1/03-data-and-features.html#practice",
-    "title": "2.1.3 Data, features and the matrix X",
-    "section": "✏️ Practice",
-    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nA hospital table has 800 patients and these columns: age, blood pressure, sugar level, smoker (yes/no), has_diabetes (yes/no). You want to predict diabetes. What are \\(n\\), \\(p\\), the features and the target?\nCompute by hand the distance between \\((2, 3, 6)\\) and \\((0, 0, 0)\\).\nLoad load_wine(as_frame=True) from sklearn.datasets. Print its shape, and how many samples belong to each class.\nIn the wine data, compare the largest value of proline with the largest value of hue. Which feature would dominate a distance calculation, and why is that a problem?\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. \\(n = 800\\). The target is has_diabetes. The other four columns are features, so \\(p = 4\\).\n2. \\(\\sqrt{4 + 9 + 36} = \\sqrt{49} = 7\\).\n3 and 4.\n\nfrom sklearn.datasets import load_wine\n\nwine = load_wine(as_frame=True)\nprint(wine.data.shape)\nprint(wine.target.value_counts().sort_index())\nprint(wine.data[[\"proline\", \"hue\"]].max())\n\n(178, 13)\ntarget\n0    59\n1    71\n2    48\nName: count, dtype: int64\nproline    1680.00\nhue           1.71\ndtype: float64\n\n\nproline reaches 1680 while hue never passes 2. A difference of 100 in proline would swamp any possible difference in hue, so distance would effectively ignore hue. The cure is scaling, which you will meet in the next lesson.",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.3 Data, features and the matrix X"
-    ]
-  },
-  {
-    "objectID": "module-2/unit-2-1/03-data-and-features.html#check-yourself",
-    "href": "module-2/unit-2-1/03-data-and-features.html#check-yourself",
-    "title": "2.1.3 Data, features and the matrix X",
-    "section": "❓ Check yourself",
-    "text": "❓ Check yourself\nQ1. X.shape prints (569, 30). This means\n\n\n569 features and 30 samples\n\n\n569 samples and 30 features\n\n\n599 values in total\n\n\n30 classes\n\n\nQ2. An 8 × 8 grey image given to a scikit-learn model becomes\n\n\n1 feature\n\n\n8 features\n\n\n16 features\n\n\n64 features\n\n\nQ3. Two rows that are close together in feature space are\n\n\nalways in the same class\n\n\nsimilar in their measured features\n\n\nduplicates\n\n\nnext to each other in the file\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). Shape is always (rows, columns), which is (samples, features).\nA2: (d). Each of the \\(8\\times 8 = 64\\) pixels is one feature. Option (c) adds the sides instead of multiplying them.\nA3: (b). Closeness means similar measurements. It often, but not always, means the same class: look at the boundary between versicolor and virginica in Figure 1.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nRows are samples, columns are features, and the answer column is the target.\nA dataset is a matrix \\(X\\) with \\(n\\) rows and \\(p\\) columns, plus a target vector \\(\\mathbf{y}\\).\nOne row is a point in \\(p\\)-dimensional space. Similar samples are nearby points.\n\n\n\n\nNext: how does a whole project run, from the first question to a model in daily use? 2.1.4 The machine learning life cycle",
-    "crumbs": [
-      "Module 2",
-      "2.1 Introduction to ML",
-      "2.1.3 Data, features and the matrix X"
-    ]
-  },
-  {
     "objectID": "module-2/unit-2-1/05-data-preprocessing.html",
     "href": "module-2/unit-2-1/05-data-preprocessing.html",
     "title": "2.1.5 Data preprocessing",
@@ -658,6 +198,466 @@
       "Module 2",
       "2.1 Introduction to ML",
       "2.1.5 Data preprocessing"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/03-data-and-features.html",
+    "href": "module-2/unit-2-1/03-data-and-features.html",
+    "title": "2.1.3 Data, features and the matrix X",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nIdentify the samples, features and target in any table\nWrite a dataset as a matrix \\(X\\) and a vector \\(y\\), and read their shapes\nTreat one row as a point in space, and measure the distance between two rows\nAsk the right questions about data before choosing an algorithm",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.3 Data, features and the matrix X"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/03-data-and-features.html#a-dataset-is-a-table",
+    "href": "module-2/unit-2-1/03-data-and-features.html#a-dataset-is-a-table",
+    "title": "2.1.3 Data, features and the matrix X",
+    "section": "1. A dataset is a table",
+    "text": "1. A dataset is a table\nWhatever you study (flowers, patients, payments), you first turn it into a table of numbers. Each row is one thing. Each column is one measured property.\nThe table below is the Iris dataset, a classic: 150 iris flowers, four measurements for each, and the species of each flower.\n\n\n\nThe Iris table. Each row is a sample, each measurement column is a feature, and the last column is the target.\n\n\n\n\n\n\n\n\n\n\n\nWord\nMeaning\nAlso called\nIn Iris\n\n\n\n\nSample\nOne row: one thing you measured\ninstance, observation, data point\nOne flower\n\n\nFeature\nOne column: one property\nattribute, dimension, variable\nPetal length\n\n\nTarget\nThe answer you want to predict\nlabel, class, output\nSpecies\n\n\n\n\n\n\n\n\n\nTip🧠 Analogy: application forms in a school office\n\n\n\nThe everyday thing. Every student fills in the same form: name, age, marks, address. The office stacks the forms. One extra line, “admitted: yes or no”, is filled in later by the principal.\nThe mapping. One form is a sample. Each line on it is a feature. The principal’s line is the target. The stack is the dataset.\nWhere it breaks down. A clerk understands what “address” means. A model sees only numbers, so every line has to be turned into a number first.\n\n\n\n\n\nThe three species in the Iris dataset.\n\n\nLet us load it and look. Always look before you model.\n\nfrom sklearn.datasets import load_iris\n\niris = load_iris(as_frame=True)     # as_frame=True gives pandas tables\nX = iris.data                       # the features\ny = iris.target                     # the species, coded 0, 1, 2\n\nprint(\"X shape:\", X.shape)          # (rows, columns)\nprint(\"y shape:\", y.shape)\nprint(\"species:\", list(iris.target_names))\nX.head(3)\n\nX shape: (150, 4)\ny shape: (150,)\nspecies: [np.str_('setosa'), np.str_('versicolor'), np.str_('virginica')]\n\n\n\n\n\n\n\n\n\nsepal length (cm)\nsepal width (cm)\npetal length (cm)\npetal width (cm)\n\n\n\n\n0\n5.1\n3.5\n1.4\n0.2\n\n\n1\n4.9\n3.0\n1.4\n0.2\n\n\n2\n4.7\n3.2\n1.3\n0.2\n\n\n\n\n\n\n\nX.shape is (150, 4): 150 samples, 4 features. Checking the shape is the cheapest way to catch a mistake, so make it a habit.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.3 Data, features and the matrix X"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/03-data-and-features.html#from-table-to-matrix",
+    "href": "module-2/unit-2-1/03-data-and-features.html#from-table-to-matrix",
+    "title": "2.1.3 Data, features and the matrix X",
+    "section": "2. From table to matrix",
+    "text": "2. From table to matrix\nRemove the column names and the row numbers. What remains is a rectangle of numbers, which mathematics calls a matrix. We write it as a capital \\(X\\):\n\\[\nX = \\begin{bmatrix}\nx_{11} & x_{12} & \\cdots & x_{1p} \\\\\nx_{21} & x_{22} & \\cdots & x_{2p} \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\nx_{n1} & x_{n2} & \\cdots & x_{np}\n\\end{bmatrix}\n\\qquad\n\\mathbf{y} = \\begin{bmatrix} y_1 \\\\ y_2 \\\\ \\vdots \\\\ y_n \\end{bmatrix}\n\\]\n\n\\(n\\) is the number of samples (rows) and \\(p\\) is the number of features (columns).\n\\(x_{ij}\\) is the value in row \\(i\\), column \\(j\\). For example \\(x_{23}\\) is the third feature of the second sample.\nOne row, \\(\\mathbf{x}_i\\), is a vector: an ordered list of numbers.\n\nModels never see “flower” or “customer”. They see \\(X\\), and they work by multiplying and adding its entries.\n\nA row is a point in space\nWith two features, a row such as \\((5.1, 1.4)\\) is a point on graph paper. With three it is a point in a room. With thirty we cannot draw it, but the arithmetic is exactly the same. This is why the number of features is also called the number of dimensions.\n\nimport matplotlib.pyplot as plt\n\nmarkers = [\"o\", \"^\", \"s\"]\nfor k, name in enumerate(iris.target_names):\n    rows = X[y == k]\n    plt.scatter(\n        rows[\"petal length (cm)\"],\n        rows[\"petal width (cm)\"],\n        marker=markers[k],\n        s=30,\n        label=name,\n    )\nplt.xlabel(\"petal length (cm)\")\nplt.ylabel(\"petal width (cm)\")\nplt.legend(title=\"species\")\nplt.show()\n\n\n\n\n\n\n\nFigure 1: Each flower is one point. Flowers of the same species sit near each other, which is exactly what a model can use.\n\n\n\n\n\n\n\nDistance: how alike are two rows?\nIf rows are points, then similar things are points that lie close together. The usual distance is the straight-line or Euclidean distance. For two rows \\(\\mathbf{a}\\) and \\(\\mathbf{b}\\):\n\\[d(\\mathbf{a},\\mathbf{b}) = \\lVert \\mathbf{a}-\\mathbf{b}\\rVert = \\sqrt{(a_1-b_1)^2 + (a_2-b_2)^2 + \\cdots + (a_p-b_p)^2}\\]\nIt is Pythagoras’ theorem with more terms: square each difference, add them, take the square root.\n\nWorked by hand. Flower A has petal length 1.4 and width 0.2. Flower B has 4.7 and 1.4.\n\\[d = \\sqrt{(1.4-4.7)^2 + (0.2-1.4)^2} = \\sqrt{(-3.3)^2 + (-1.2)^2} = \\sqrt{10.89+1.44} = \\sqrt{12.33} \\approx 3.51\\]\nFlower C has 1.3 and 0.2. Its distance from A is \\(\\sqrt{0.01 + 0} = 0.1\\). C is about 35 times closer to A than B is, so A and C are probably the same species. They are: both are setosa.\n\n\nimport numpy as np\n\nA = np.array([1.4, 0.2])\nB = np.array([4.7, 1.4])\nC = np.array([1.3, 0.2])\n\nprint(\"A to B:\", round(np.linalg.norm(A - B), 2))\nprint(\"A to C:\", round(np.linalg.norm(A - C), 2))\n\nA to B: 3.51\nA to C: 0.1\n\n\nnp.linalg.norm computes the length of a vector, which is the square root of the sum of squares. You will use distance again in SVMs, k-nearest neighbours and clustering.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.3 Data, features and the matrix X"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/03-data-and-features.html#not-all-data-starts-as-a-table",
+    "href": "module-2/unit-2-1/03-data-and-features.html#not-all-data-starts-as-a-table",
+    "title": "2.1.3 Data, features and the matrix X",
+    "section": "3. Not all data starts as a table",
+    "text": "3. Not all data starts as a table\nText, images and sound must be turned into numbers first. This step is called feature extraction.\n\n\n\nThree kinds of data, and the numbers each one becomes.\n\n\n\nAn 8 × 8 grey image is 64 numbers, one for each pixel. Unrolled, it is a row with 64 features.\nA message can become word counts: how often each word appears.\n\n\nfrom sklearn.datasets import load_digits\n\ndigit = load_digits().images[0]\nfig, ax = plt.subplots(1, 2, figsize=(7, 3.2))\nax[0].imshow(digit, cmap=\"gray_r\")\nax[0].set_title(\"What you see\")\nax[1].imshow(np.zeros((8, 8)), cmap=\"gray_r\", vmin=0, vmax=1)\nax[1].set_title(\"What the model sees\")\nfor r in range(8):\n    for c in range(8):\n        ax[1].text(c, r, int(digit[r, c]), ha=\"center\", va=\"center\", fontsize=9)\nfor a in ax:\n    a.set_xticks([])\n    a.set_yticks([])\nplt.show()\n\n\n\n\n\n\n\nFigure 2: The same digit as a picture and as the numbers the model receives. Larger numbers are darker.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.3 Data, features and the matrix X"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/03-data-and-features.html#know-your-task-and-your-data",
+    "href": "module-2/unit-2-1/03-data-and-features.html#know-your-task-and-your-data",
+    "title": "2.1.3 Data, features and the matrix X",
+    "section": "4. Know your task and your data",
+    "text": "4. Know your task and your data\nChoosing an algorithm comes after these questions. Write the answers down before you start any project.\n\nWhat question am I answering, and can this data answer it? Shoe sizes will not predict exam marks, however clever the model is.\nHow do I phrase it as a machine learning problem? What is one sample? What is the target?\nDo I have enough examples, and do they represent the cases I will meet later?\nWhich features did I collect, and are they available at prediction time? A feature you learn only after the event is useless for prediction.\nHow will I measure success? Agree on a number before you see any results.\nWhere will the result be used, and what happens when it is wrong?\n\n\nThe tools\n\n\n\n\n\n\n\nLibrary\nRole in this module\n\n\n\n\nscikit-learn\nThe algorithms. Every model has the same methods: fit to learn, predict to use, score to test\n\n\nNumPy\nThe arrays that hold \\(X\\) and \\(y\\)\n\n\npandas\nTables with named columns, for loading and cleaning\n\n\nmatplotlib\nThe plots\n\n\nJupyter Notebook or Colab\nWhere you write notes and run code together\n\n\n\nYou will use scikit-learn for speed and reliability, but every algorithm in this module is also explained and computed by hand at least once, so that it never becomes a black box.\n\n\n\n\n\n\nWarning⚠️ Watch out: the target must not sit inside X\n\n\n\nIf the answer column is left among the features, the model will copy it and score almost perfectly. In real use the answer is unknown, and the model is worthless. A score that looks too good to be true usually means the target has leaked into \\(X\\). Check X.columns before every fit.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.3 Data, features and the matrix X"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/03-data-and-features.html#practice",
+    "href": "module-2/unit-2-1/03-data-and-features.html#practice",
+    "title": "2.1.3 Data, features and the matrix X",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nA hospital table has 800 patients and these columns: age, blood pressure, sugar level, smoker (yes/no), has_diabetes (yes/no). You want to predict diabetes. What are \\(n\\), \\(p\\), the features and the target?\nCompute by hand the distance between \\((2, 3, 6)\\) and \\((0, 0, 0)\\).\nLoad load_wine(as_frame=True) from sklearn.datasets. Print its shape, and how many samples belong to each class.\nIn the wine data, compare the largest value of proline with the largest value of hue. Which feature would dominate a distance calculation, and why is that a problem?\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. \\(n = 800\\). The target is has_diabetes. The other four columns are features, so \\(p = 4\\).\n2. \\(\\sqrt{4 + 9 + 36} = \\sqrt{49} = 7\\).\n3 and 4.\n\nfrom sklearn.datasets import load_wine\n\nwine = load_wine(as_frame=True)\nprint(wine.data.shape)\nprint(wine.target.value_counts().sort_index())\nprint(wine.data[[\"proline\", \"hue\"]].max())\n\n(178, 13)\ntarget\n0    59\n1    71\n2    48\nName: count, dtype: int64\nproline    1680.00\nhue           1.71\ndtype: float64\n\n\nproline reaches 1680 while hue never passes 2. A difference of 100 in proline would swamp any possible difference in hue, so distance would effectively ignore hue. The cure is scaling, which you will meet in the next lesson.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.3 Data, features and the matrix X"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/03-data-and-features.html#check-yourself",
+    "href": "module-2/unit-2-1/03-data-and-features.html#check-yourself",
+    "title": "2.1.3 Data, features and the matrix X",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. X.shape prints (569, 30). This means\n\n\n569 features and 30 samples\n\n\n569 samples and 30 features\n\n\n599 values in total\n\n\n30 classes\n\n\nQ2. An 8 × 8 grey image given to a scikit-learn model becomes\n\n\n1 feature\n\n\n8 features\n\n\n16 features\n\n\n64 features\n\n\nQ3. Two rows that are close together in feature space are\n\n\nalways in the same class\n\n\nsimilar in their measured features\n\n\nduplicates\n\n\nnext to each other in the file\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). Shape is always (rows, columns), which is (samples, features).\nA2: (d). Each of the \\(8\\times 8 = 64\\) pixels is one feature. Option (c) adds the sides instead of multiplying them.\nA3: (b). Closeness means similar measurements. It often, but not always, means the same class: look at the boundary between versicolor and virginica in Figure 1.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nRows are samples, columns are features, and the answer column is the target.\nA dataset is a matrix \\(X\\) with \\(n\\) rows and \\(p\\) columns, plus a target vector \\(\\mathbf{y}\\).\nOne row is a point in \\(p\\)-dimensional space. Similar samples are nearby points.\n\n\n\n\nNext: how does a whole project run, from the first question to a model in daily use? 2.1.4 The machine learning life cycle",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.3 Data, features and the matrix X"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/01-what-is-ml.html",
+    "href": "module-2/unit-2-1/01-what-is-ml.html",
+    "title": "2.1.1 What is machine learning?",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nSay in one sentence what machine learning is\nPlace artificial intelligence, machine learning and deep learning in relation to each other\nExplain when learning from data beats writing rules by hand\nDescribe learning mathematically, as the search for a function",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.1 What is machine learning?"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/01-what-is-ml.html#the-idea-in-one-sentence",
+    "href": "module-2/unit-2-1/01-what-is-ml.html#the-idea-in-one-sentence",
+    "title": "2.1.1 What is machine learning?",
+    "section": "1. The idea in one sentence",
+    "text": "1. The idea in one sentence\nMachine learning (ML) is a way of getting a computer to work out a rule from examples, instead of a person writing the rule down.\nYou already use it many times a day. Your phone unlocks when it sees your face. Your inbox hides spam. A map predicts when you will arrive. Nobody wrote a list of instructions such as “if the nose is this wide, unlock”. The software was shown many examples, and it found the pattern itself.\n\nWhy not write the rules ourselves?\nFor some jobs, you should. To convert Celsius to Fahrenheit you need one formula. Rules written by hand break down in two situations:\n\nThe rules are too many, or keep changing. You block e-mails containing “lottery”. The sender writes “l0ttery”. You add another rule, and the race never ends.\nNobody can state the rule. You recognise a friend’s face instantly, yet you cannot write down how. To a computer a photo is a grid of numbers, and the rule that connects those numbers to “this is Anu” is beyond anyone’s ability to write by hand.\n\n\n\n\nLeft: a rulebook covers only what its author thought of. Right: a child who has lived through many days learns what to wear, even on a day that matches no rule.\n\n\n\n\n\n\n\n\nTip🧠 Analogy: learning to cook\n\n\n\nThe everyday thing. One cook follows a recipe book word for word. Another has tasted thousands of dishes and has worked out what goes with what.\nThe mapping. The recipe book is a traditional program. The tasted dishes are the data. The experienced cook’s instinct is the model.\nWhere it breaks down. The cook understands food. A model has no understanding at all. It has only found numbers that make its errors small on the examples it was given.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.1 What is machine learning?"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/01-what-is-ml.html#ai-ml-and-deep-learning",
+    "href": "module-2/unit-2-1/01-what-is-ml.html#ai-ml-and-deep-learning",
+    "title": "2.1.1 What is machine learning?",
+    "section": "2. AI, ML and deep learning",
+    "text": "2. AI, ML and deep learning\nThese three words are often used as if they meant the same thing. They are nested, one inside the other.\n\n\nShow the plotting code\nimport matplotlib.pyplot as plt\nfrom matplotlib.patches import Circle\n\nfig, ax = plt.subplots(figsize=(7.4, 4.3))\nlayers = [\n    (\n        2.05,\n        \"#DCE6F5\",\n        \"Artificial intelligence\",\n        \"any technique that makes a machine act intelligently\",\n        1.55,\n    ),\n    (1.45, \"#8FB4E8\", \"Machine learning\", \"learns the rule from data\", 0.55),\n    (0.80, \"#004FB4\", \"Deep learning\", \"neural networks with many layers\", -0.80),\n]\nfor r, colour, name, note, y in layers:\n    ax.add_patch(Circle((0, r - 2.05), r, facecolor=colour, edgecolor=\"white\", lw=2))\n    ax.annotate(\n        f\"$\\\\bf{{{name.replace(' ', chr(92) + ' ')}}}$\\n{note}\",\n        xy=(r * 0.45 if name != \"Deep learning\" else 0.35, y),\n        xytext=(2.6, y),\n        va=\"center\",\n        fontsize=10.5,\n        color=\"#001F46\",\n        arrowprops=dict(arrowstyle=\"-\", color=\"#748394\"),\n    )\nax.set_xlim(-2.2, 6.6)\nax.set_ylim(-2.15, 2.15)\nax.set_aspect(\"equal\")\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Each circle is a part of the one around it. All deep learning is machine learning, and all machine learning is AI, but not the other way round.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nArtificial intelligence\nMachine learning\nDeep learning\n\n\n\n\nGoal\nMake a machine behave intelligently\nLearn a predictive rule from data\nLearn the rule and the features, using layered neural networks\n\n\nHow\nRules, search, logic, or learning\nStatistics and optimisation\nMany layers of simple units, trained on large data\n\n\nExample\nA chess program following coded strategy\nA spam filter trained on labelled e-mail\nFace recognition from raw pixels\n\n\n\nThe difference that matters: AI is the goal, machine learning is one way to reach it, and deep learning is one family of machine learning methods. You will study deep learning in Module 3.\n\nWhy did machine learning take off only recently?\nMost of the mathematics is decades old. Three things arrived together: computing power (especially graphics processors), large datasets from the internet and phones, and free, well-tested software such as scikit-learn.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.1 What is machine learning?"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/01-what-is-ml.html#the-mathematical-picture-learning-is-finding-a-function",
+    "href": "module-2/unit-2-1/01-what-is-ml.html#the-mathematical-picture-learning-is-finding-a-function",
+    "title": "2.1.1 What is machine learning?",
+    "section": "3. The mathematical picture: learning is finding a function",
+    "text": "3. The mathematical picture: learning is finding a function\nA function is a machine with an input and an output. Put in \\(x\\), get out \\(y\\). We write this as\n\\[y = f(x)\\]\nSuppose \\(x\\) describes a house (its area, its number of bedrooms) and \\(y\\) is its price. Some true relationship \\(f\\) connects them, but nobody knows it. All we have are examples: houses whose price is known. Machine learning uses those examples to build an approximation, written \\(\\hat{f}\\) and read “f hat”:\n\\[\\hat{y} = \\hat{f}(x) \\qquad\\text{where we want } \\hat{y} \\approx y\\]\nThe hat always means “estimated”. So \\(y\\) is the true price and \\(\\hat{y}\\) is the model’s guess.\n\n\n\n\n\nflowchart TB\n  subgraph T[\"Traditional programming\"]\n    direction LR\n    a1[\"Rules, written by a person\"] --&gt; p1[\"Computer\"]\n    a2[\"Data\"] --&gt; p1\n    p1 --&gt; o1[\"Answers\"]\n  end\n  subgraph M[\"Machine learning\"]\n    direction LR\n    b1[\"Data\"] --&gt; p2[\"Computer\"]\n    b2[\"Answers, known for past examples\"] --&gt; p2\n    p2 --&gt; o2[\"Rules: the model\"]\n  end\n  T ~~~ M\n\n\n Traditional programming and machine learning swap what goes in and what comes out. \n\n\n\nThree words you will use in every lesson from now on:\n\nA model is the learned function \\(\\hat f\\).\nTraining (or fitting) is the process of adjusting the model so that its guesses match the examples.\nPrediction (or inference) is using the trained model on a new input.\n\n\nWorked by hand: learning a rule from three examples\nA shop gives a discount but does not tell you how. You see three bills:\n\n\n\nPrice \\(x\\)\nYou paid \\(y\\)\n\n\n\n\n100\n90\n\n\n200\n180\n\n\n500\n450\n\n\n\nGuess the form of the rule: \\(\\hat y = w \\times x\\), with one unknown number \\(w\\). Each example tells you what \\(w\\) must be: \\(90/100 = 0.9\\), \\(180/200 = 0.9\\), \\(450/500 = 0.9\\). You have learned \\(w = 0.9\\), a 10% discount, from data alone. Now predict a price you have never seen: \\(\\hat y = 0.9 \\times 340 = 306\\).\nThat is machine learning in full: choose a form with unknown numbers, use the examples to find them, then predict.\n\nThe same steps in Python:\n\nprices = [100, 200, 500]\npaid = [90, 180, 450]\n\nratios = [y / x for x, y in zip(prices, paid)]   # what w must be, for each example\nw = sum(ratios) / len(ratios)                    # the learned number\n\nprint(\"learned w   :\", w)\nprint(\"predict 340 :\", w * 340)\n\nlearned w   : 0.9\npredict 340 : 306.0\n\n\nReal data is never this tidy. The three ratios would disagree, and we would need a principled way to choose the best single \\(w\\). That way is called a loss function, and it is the subject of lesson 2.2.3.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.1 What is machine learning?"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/01-what-is-ml.html#when-should-you-use-machine-learning",
+    "href": "module-2/unit-2-1/01-what-is-ml.html#when-should-you-use-machine-learning",
+    "title": "2.1.1 What is machine learning?",
+    "section": "4. When should you use machine learning?",
+    "text": "4. When should you use machine learning?\n\n\n\n\n\n\n\nUse machine learning when\nPrefer ordinary code when\n\n\n\n\nA pattern exists but nobody can write it down\nThe rule is known and simple\n\n\nYou have, or can collect, enough examples\nYou have almost no data\n\n\nThe pattern changes and the system must keep up\nThe rule is fixed by law or by physics\n\n\nA small rate of error is acceptable\nEvery single answer must be provably correct\n\n\n\n\n\n\n\n\n\nWarning⚠️ Watch out: a model only knows its examples\n\n\n\nTrain a price model on flats in Kochi and ask it about farmland in Wayanad. It will still give you a number, with no warning that the number is meaningless. The software does not raise an error; the answer is quietly wrong. Always ask whether the new case resembles the training examples.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.1 What is machine learning?"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/01-what-is-ml.html#practice",
+    "href": "module-2/unit-2-1/01-what-is-ml.html#practice",
+    "title": "2.1.1 What is machine learning?",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nGive one task from your own college or workplace that is better solved with ordinary code, and one that is better solved with machine learning. Say why for each.\nA taxi charges a fixed fee plus a rate per kilometre. You see two bills: 2 km costs ₹70 and 5 km costs ₹130. Find the rate and the fixed fee by hand.\nUse your answer to predict the bill for 8 km.\nYour formula also gives an answer for a 550 km trip: ₹11,030. Would you trust it? Explain.\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. Any reasoned pair is fine. For example, calculating a grade from marks is ordinary code because the rule is fixed. Predicting which students may need extra help is machine learning, because a pattern exists but nobody can write it down exactly.\n2. The extra 3 km cost ₹60, so the rate is \\(60/3 = 20\\) per km. Then \\(70 = 20\\times 2 + b\\) gives a fixed fee \\(b = 30\\).\n3. \\(20 \\times 8 + 30 = 190\\).\n\nrate = (130 - 70) / (5 - 2)\nfixed = 70 - rate * 2\nprint(rate, fixed, rate * 8 + fixed)\n\n20.0 30.0 190.0\n\n\n4. No. The arithmetic is right (\\(20\\times550+30=11{,}030\\)), but the examples covered only 2 to 5 km. Long trips usually have different pricing, and the model has no evidence about them.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.1 What is machine learning?"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/01-what-is-ml.html#check-yourself",
+    "href": "module-2/unit-2-1/01-what-is-ml.html#check-yourself",
+    "title": "2.1.1 What is machine learning?",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. Which statement is correct?\n\n\nEvery AI system uses machine learning\n\n\nEvery machine learning system is an example of AI\n\n\nDeep learning and machine learning are separate fields\n\n\nMachine learning needs a neural network\n\n\nQ2. In \\(\\hat y = \\hat f(x)\\), the hat on \\(y\\) means\n\n\nthe average of \\(y\\)\n\n\nthe true answer\n\n\nthe model’s estimate\n\n\nthe largest value\n\n\nQ3. Which problem is the best candidate for machine learning?\n\n\nAdding GST to a bill\n\n\nSorting names alphabetically\n\n\nDeciding whether a photo shows a diseased leaf\n\n\nConverting kilometres to miles\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (b). The circles are nested, with ML inside AI. Option (a) reverses them: a chess program built purely from coded rules is AI without learning.\nA2: (c). The hat always marks an estimate. The true answer is plain \\(y\\).\nA3: (c). Nobody can write exact rules for a diseased leaf, but labelled photos can be collected. The other three have known, exact rules.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nMachine learning finds the rule from examples; traditional programming is given the rule.\nAI contains ML, and ML contains deep learning.\nMathematically, learning means finding \\(\\hat f\\) so that \\(\\hat f(x)\\) is close to the true \\(y\\).\n\n\n\n\nNext: what kinds of examples can a machine learn from? 2.1.2 Types of learning",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.1 What is machine learning?"
+    ]
+  },
+  {
+    "objectID": "index.html#learn-machine-learning-by-reading-seeing-and-running-it",
+    "href": "index.html#learn-machine-learning-by-reading-seeing-and-running-it",
+    "title": "AI & ML Developer: Fundamentals",
+    "section": "Learn machine learning by reading, seeing and running it",
+    "text": "Learn machine learning by reading, seeing and running it\nA self-study portal for the ASAP Kerala course AI/ML Developer: Fundamentals (120 hours). Every idea is explained in plain words first, then with the mathematics, then with code you can copy and run.\nStart Module 2"
+  },
+  {
+    "objectID": "index.html#course-modules",
+    "href": "index.html#course-modules",
+    "title": "AI & ML Developer: Fundamentals",
+    "section": "Course modules",
+    "text": "Course modules\nModules, and the units inside them, are released one at a time. Work through whatever is marked Available.\n\n\nModule 1\nPython Programming with Scientific and Mathematical Applications (53 hours)\nComing soon What it will cover\n\n\nModule 2\nCore Concepts in Machine Learning (42 hours)\nUnit 2.1 available Open Module 2\n\n\nModule 3\nDeep Learning Foundations to Prompt Engineering (25 hours)\nComing soon What it will cover"
+  },
+  {
+    "objectID": "index.html#how-every-lesson-is-laid-out",
+    "href": "index.html#how-every-lesson-is-laid-out",
+    "title": "AI & ML Developer: Fundamentals",
+    "section": "How every lesson is laid out",
+    "text": "How every lesson is laid out\nYou will meet the same blocks in the same order in every lesson, so you always know where you are.\n\n\n\n\n\n\n\nBlock\nWhat it gives you\n\n\n\n\nWhat you will learn\nThe skills you should have by the end of the page\n\n\n🧠 Analogy\nAn everyday picture to hang the idea on, and where that picture stops being true\n\n\nThe mathematics\nEach formula built up one symbol at a time\n\n\nWorked by hand\nThe same formula with small numbers you can check on paper\n\n\nCode\nComplete Python you can copy, with its real output underneath\n\n\n⚠️ Watch out\nThe mistake most people make here, and what it costs\n\n\n📌 Handbook note\nWhere the printed handbook is out of date or has a slip, and what is correct today\n\n\n✏️ Practice and ❓ Check yourself\nTasks and questions, with answers folded away until you want them"
+  },
+  {
+    "objectID": "index.html#how-to-study-with-this-portal",
+    "href": "index.html#how-to-study-with-this-portal",
+    "title": "AI & ML Developer: Fundamentals",
+    "section": "How to study with this portal",
+    "text": "How to study with this portal\n\nRead with a notebook open. Open Google Colab in another tab and paste each code block as you reach it. The copy button is at the top right of every block.\nDo the hand calculations on paper. They take a few minutes, and they are where the mathematics becomes yours.\nAnswer the questions before opening the answers. Getting one wrong tells you which section to read again.\nGo in order. Each lesson uses only what earlier lessons taught.\n\nNew to Python environments? Start with the setup page."
+  },
+  {
+    "objectID": "module-1/index.html",
+    "href": "module-1/index.html",
+    "title": "Module 1: Python Programming with Scientific and Mathematical Applications",
+    "section": "",
+    "text": "Coming soon\nThis module is not released yet. It will follow the handbook’s six units:\n\n\n\nUnit\nTitle\nTheory (h)\nPractical (h)\n\n\n\n\n1.1\nPython Fundamentals\n3\n8\n\n\n1.2\nScientific Python\n3\n8\n\n\n1.3\nDatabases with Python Clients\n3\n5\n\n\n1.4\nLinear Algebra\n4\n4\n\n\n1.5\nRandom Process\n4\n4\n\n\n1.6\nOptimization Techniques\n2\n5\n\n\n\nYou can start Module 2 now. It re-explains the pieces of mathematics it needs (vectors, dot products, derivatives, probability) at the point where each one is used. You do need to be able to read basic Python: variables, lists, loops and functions.\n\n\n\n Back to top"
+  },
+  {
+    "objectID": "module-2/index.html",
+    "href": "module-2/index.html",
+    "title": "Module 2: Core Concepts in Machine Learning",
+    "section": "",
+    "text": "A machine learning program is not told the rules. It is shown examples and works the rules out. This module explains how that happens: how data becomes a table of numbers, how an algorithm finds a pattern in that table, how to tell a real pattern from a coincidence, and how to measure whether the result can be trusted.",
+    "crumbs": [
+      "Module 2",
+      "Module 2 overview"
+    ]
+  },
+  {
+    "objectID": "module-2/index.html#what-this-module-is-about",
+    "href": "module-2/index.html#what-this-module-is-about",
+    "title": "Module 2: Core Concepts in Machine Learning",
+    "section": "",
+    "text": "A machine learning program is not told the rules. It is shown examples and works the rules out. This module explains how that happens: how data becomes a table of numbers, how an algorithm finds a pattern in that table, how to tell a real pattern from a coincidence, and how to measure whether the result can be trusted.",
+    "crumbs": [
+      "Module 2",
+      "Module 2 overview"
+    ]
+  },
+  {
+    "objectID": "module-2/index.html#what-you-will-be-able-to-do",
+    "href": "module-2/index.html#what-you-will-be-able-to-do",
+    "title": "Module 2: Core Concepts in Machine Learning",
+    "section": "What you will be able to do",
+    "text": "What you will be able to do\nBy the end of the module you can:\n\nTell supervised, unsupervised and reinforcement learning problems apart\nExplain regression and classification as finding an unknown function from examples\nRead the parameters of a linear model and say what each one means\nExplain what a loss function is, and how gradient descent reduces it\nRecognise overfitting and underfitting, and explain the bias–variance trade-off\nUse Bayes’ theorem to classify, by hand and in code\nExplain how distance and similarity drive k-NN, SVM kernels and clustering\nChoose a suitable metric and evaluate a model honestly",
+    "crumbs": [
+      "Module 2",
+      "Module 2 overview"
+    ]
+  },
+  {
+    "objectID": "module-2/index.html#the-units",
+    "href": "module-2/index.html#the-units",
+    "title": "Module 2: Core Concepts in Machine Learning",
+    "section": "The units",
+    "text": "The units\nUnits are released one at a time. Unit 2.1 is open now, and the others follow as the course moves on.\n\n\n\nUnit\nTitle\nTheory (h)\nPractical (h)\nQuestion it answers\nStatus\n\n\n\n\n2.1\nIntroduction to Machine Learning\n3\n0\nWhat does it mean for a machine to learn?\nAvailable\n\n\n2.2\nSupervised Learning: Regression\n3\n4\nHow do I predict a number?\nComing soon\n\n\n2.3\nSupervised Learning: Classification\n4\n8\nHow do I predict a category?\nComing soon\n\n\n2.4\nNon-Parametric Techniques\n2\n1\nWhat if I do not want to assume a formula?\nComing soon\n\n\n2.5\nModel Evaluation\n2\n4\nHow do I know the model is any good?\nComing soon\n\n\n2.6\nUnsupervised Learning\n4\n7\nWhat if nobody has labelled the data?\nComing soon\n\n\n\nThe units build on each other. Units 2.2 to 2.4 give you models that learn from labelled examples. Unit 2.5 returns to all of them and asks whether you should believe them. Unit 2.6 then removes the labels. (In the handbook, the last two units are in the other order: unsupervised learning is Unit 2.5 and model evaluation is Unit 2.6.)\n\n\n\n\n\nflowchart LR\n  A[\"2.1 What is ML?\"] --&gt; B[\"2.2 Regression&lt;br/&gt;predict a number\"]\n  B --&gt; C[\"2.3 Classification&lt;br/&gt;predict a category\"]\n  C --&gt; D[\"2.4 Non-parametric&lt;br/&gt;k-NN, trees, ensembles\"]\n  D --&gt; E[\"2.5 Evaluation&lt;br/&gt;can I trust it?\"]\n  A --&gt; F[\"2.6 Unsupervised&lt;br/&gt;no labels\"]\n\n\n How the units of Module 2 fit together.",
+    "crumbs": [
+      "Module 2",
+      "Module 2 overview"
+    ]
+  },
+  {
+    "objectID": "module-2/index.html#where-each-syllabus-topic-is-taught",
+    "href": "module-2/index.html#where-each-syllabus-topic-is-taught",
+    "title": "Module 2: Core Concepts in Machine Learning",
+    "section": "Where each syllabus topic is taught",
+    "text": "Where each syllabus topic is taught\nThe programme syllabus names eight topics for this module. The handbook groups them into six units. This table connects the two.\n\n\n\nSyllabus topic\nWhere to find it\n\n\n\n\nIntroduction to Machine Learning\nUnit 2.1\n\n\nSupervised Learning (regression)\nUnit 2.2\n\n\nSupervised Learning (classification)\nUnit 2.3\n\n\nNon-Parametric Techniques\nUnit 2.4, lessons 1 and 2\n\n\nEnsemble Methods\nUnit 2.4, lessons 3 and 4\n\n\nUnsupervised Learning\nUnit 2.6, lessons 1 and 4 to 6\n\n\nDimensionality Reduction\nUnit 2.6, lessons 2 and 3\n\n\nReinforcement Learning\nReinforcement learning",
+    "crumbs": [
+      "Module 2",
+      "Module 2 overview"
+    ]
+  },
+  {
+    "objectID": "module-2/index.html#symbols-used-throughout",
+    "href": "module-2/index.html#symbols-used-throughout",
+    "title": "Module 2: Core Concepts in Machine Learning",
+    "section": "Symbols used throughout",
+    "text": "Symbols used throughout\nKeep this table open while you read. Every symbol is also explained where it first appears.\n\n\n\n\n\n\n\n\nSymbol\nRead it as\nMeaning\n\n\n\n\n\\(n\\)\n“n”\nNumber of samples (rows)\n\n\n\\(p\\)\n“p”\nNumber of features (columns)\n\n\n\\(X\\)\n“capital X”\nThe data matrix, \\(n\\) rows by \\(p\\) columns\n\n\n\\(\\mathbf{x}_i\\)\n“x i”\nThe \\(i\\)-th row: one sample, as a vector\n\n\n\\(y_i\\)\n“y i”\nThe true answer for sample \\(i\\)\n\n\n\\(\\hat{y}_i\\)\n“y hat i”\nThe model’s prediction for sample \\(i\\)\n\n\n\\(\\mathbf{w}, b\\)\n“w and b”\nWeights and intercept: the numbers the model learns\n\n\n\\(\\sum\\)\n“sum of”\nAdd up everything that follows\n\n\n\\(\\lVert \\mathbf{a} \\rVert\\)\n“norm of a”\nThe length of the vector \\(\\mathbf{a}\\)\n\n\n\nReady? Begin with Unit 2.1.",
+    "crumbs": [
+      "Module 2",
+      "Module 2 overview"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/02-types-of-learning.html",
+    "href": "module-2/unit-2-1/02-types-of-learning.html",
+    "title": "2.1.2 Types of learning",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nTell supervised, unsupervised and reinforcement learning apart by asking what the examples contain\nDecide whether a supervised problem is classification or regression\nDescribe each type geometrically, as fitting, separating or grouping points",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.2 Types of learning"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/02-types-of-learning.html#one-question-decides-the-type",
+    "href": "module-2/unit-2-1/02-types-of-learning.html#one-question-decides-the-type",
+    "title": "2.1.2 Types of learning",
+    "section": "1. One question decides the type",
+    "text": "1. One question decides the type\nWhat does each training example come with?\n\n\n\n\n\nflowchart TD\n  Q1{\"What do the&lt;br/&gt;examples contain?\"} --&gt;|\"Inputs and the correct answer\"| S[\"Supervised learning\"]\n  Q1 --&gt;|\"Inputs only\"| U[\"Unsupervised learning\"]\n  Q1 --&gt;|\"No examples: the learner acts&lt;br/&gt;and receives rewards\"| R[\"Reinforcement learning\"]\n  S --&gt; Q2{\"Is the answer a&lt;br/&gt;category or a number?\"}\n  Q2 --&gt;|\"Category\"| C[\"Classification&lt;br/&gt;spam or not spam\"]\n  Q2 --&gt;|\"Number\"| G[\"Regression&lt;br/&gt;price of a house\"]\n  U --&gt; Q3{\"What do you want?\"}\n  Q3 --&gt;|\"Groups\"| K[\"Clustering&lt;br/&gt;types of customer\"]\n  Q3 --&gt;|\"Fewer columns\"| D[\"Dimensionality reduction&lt;br/&gt;30 features to 2\"]\n\n\n Follow the questions from the top to find the type of any machine learning problem. \n\n\n\n\n\n\n\n\n\nTip🧠 Analogy: three ways to study\n\n\n\n\nSupervised: you practise with an answer key. After each question you see the right answer and correct yourself.\nUnsupervised: you are handed a box of unlabelled photographs and asked to arrange them sensibly. No key exists; you look for what goes together.\nReinforcement: you learn to ride a bicycle. Nobody gives you the correct handlebar angle. You try, wobble, fall or stay up, and adjust.\n\nWhere it breaks down. A student with an answer key can ask why an answer is right. A supervised algorithm only ever sees what the answer is.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.2 Types of learning"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/02-types-of-learning.html#supervised-learning",
+    "href": "module-2/unit-2-1/02-types-of-learning.html#supervised-learning",
+    "title": "2.1.2 Types of learning",
+    "section": "2. Supervised learning",
+    "text": "2. Supervised learning\nIn supervised learning every example is a pair: an input and its correct output. The correct output is called the label or target. The word “supervised” is used because the labels act like a teacher who shows the right answer each time.\n\n\n\n\n\n\n\n\n\nTask\nInput \\(x\\)\nLabel \\(y\\)\nWhere the labels come from\n\n\n\n\nRead a PIN code on an envelope\nScan of the handwriting\nThe digits\nPeople read and typed them\n\n\nIs this tumour harmful?\nMedical image\nBenign or malignant\nDoctors examined each one\n\n\nIs this card payment fraud?\nAmount, place, time\nFraud or genuine\nCustomers reported fraud\n\n\n\nCollecting labels is often the slow and expensive part. In return, supervised learning is well understood, and success is easy to measure, because you can compare predictions with the known answers.\n\n\n\nSupervised learning: labelled examples go in, a trained model that maps inputs to outputs comes out.\n\n\n\nClassification or regression?\nClassification predicts a category from a fixed list. Regression predicts a number on a continuous scale.\n\nTwo categories is binary classification: a yes/no question. More than two is multiclass classification.\nTest for regression: would a prediction halfway between two answers make sense? Halfway between ₹40 lakh and ₹50 lakh is a sensible price. Halfway between “cat” and “dog” is not an animal.\n\n\n\n\nClassification sorts into categories; regression reads a value off a scale.\n\n\n\n\nThe geometric view\nPicture every example as a point on graph paper. The two supervised tasks then become two different drawing problems.\n\n\nShow the plotting code\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(3)\nfig, ax = plt.subplots(1, 3, figsize=(8.6, 2.9))\n\nx = np.linspace(0, 10, 25)\ny = 1.2 * x + 3 + rng.normal(0, 1.6, 25)\nax[0].scatter(x, y, s=22)\nax[0].plot(x, 1.2 * x + 3, color=\"#F28C28\", lw=2.5)\nax[0].set_title(\"Regression: fit a line\")\n\na = rng.normal([2.5, 6.5], 1.0, (25, 2))\nb = rng.normal([6.5, 3], 1.0, (25, 2))\nax[1].scatter(*a.T, s=22)\nax[1].scatter(*b.T, s=26, marker=\"^\")\nax[1].plot([1.5, 7.5], [1.4, 8.2], color=\"#001F46\", lw=2.5)\nax[1].set_title(\"Classification: divide\")\n\nc = np.vstack([a, b, rng.normal([8, 9], 0.7, (20, 2))])\nax[2].scatter(*c.T, s=22, color=\"#748394\")\nfor centre, r in (((2.5, 6.5), 2.4), ((6.5, 3), 2.4), ((8, 9), 1.8)):\n    ax[2].add_patch(plt.Circle(centre, r, fill=False, ls=\"--\", lw=1.8, color=\"#2E9E6B\"))\nax[2].set_title(\"Clustering: find groups\")\nfor axis in ax:\n    axis.set_xticks([])\n    axis.set_yticks([])\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Regression draws a line through the points. Classification draws a line between two groups of points. Clustering has no colours to start with, and has to find the groups.\n\n\n\n\n\n\nRegression asks: which function passes closest to these points?\nClassification asks: where should the dividing boundary go? With two features the boundary is a line, with three it is a flat plane, and beyond that it is called a hyperplane, the same idea in more dimensions.\n\nBoth are solved with the same tools: linear algebra to describe the points, geometry to describe the line, and optimisation to find the best one.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.2 Types of learning"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/02-types-of-learning.html#unsupervised-learning",
+    "href": "module-2/unit-2-1/02-types-of-learning.html#unsupervised-learning",
+    "title": "2.1.2 Types of learning",
+    "section": "3. Unsupervised learning",
+    "text": "3. Unsupervised learning\nIn unsupervised learning only the inputs are given. There is no label and no answer key. The algorithm looks for structure by itself.\n\nGrouping customers with similar shopping habits. You do not know in advance what the groups are, or how many exist.\nFinding themes in thousands of news articles that nobody has tagged.\nSpotting unusual traffic on a website, when you have no recorded examples of an attack.\n\n\n\n\nUnsupervised learning: only inputs go in, and the algorithm finds groups or oddities.\n\n\nThe price of having no labels is that success is hard to measure. If an algorithm splits your customers into four groups, no answer key says that four is right. A person has to judge whether the groups are useful.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.2 Types of learning"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/02-types-of-learning.html#reinforcement-learning",
+    "href": "module-2/unit-2-1/02-types-of-learning.html#reinforcement-learning",
+    "title": "2.1.2 Types of learning",
+    "section": "4. Reinforcement learning",
+    "text": "4. Reinforcement learning\nIn reinforcement learning a learner, called an agent, acts in an environment and receives rewards or penalties. Nobody tells it the correct action. It discovers which actions lead to the most reward over time. Game-playing programs, robot control and traffic-signal timing are typical uses.\nThis type works quite differently from the other two, so it has its own lesson at the end of the module.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.2 Types of learning"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/02-types-of-learning.html#side-by-side",
+    "href": "module-2/unit-2-1/02-types-of-learning.html#side-by-side",
+    "title": "2.1.2 Types of learning",
+    "section": "5. Side by side",
+    "text": "5. Side by side\n\n\n\n\nSupervised\nUnsupervised\nReinforcement\n\n\n\n\nGiven\nInputs \\(X\\) and labels \\(y\\)\nInputs \\(X\\) only\nAn environment and rewards\n\n\nLearns\n\\(\\hat f\\) so that \\(\\hat f(x)\\approx y\\)\nStructure in \\(X\\)\nA policy: which action to take when\n\n\nHow you check it\nCompare with known answers\nHuman judgement, indirect scores\nTotal reward earned\n\n\nIn this module\nUnits 2.2, 2.3, 2.4\nUnit 2.6\nExtra lesson\n\n\n\n\nWorked example: decide in three questions. A hospital has these three wishes.\n\n\n\n\n\n\n\n\n\nWish\nLabels?\nWhat is the answer?\nSo it is\n\n\n\n\nPredict how many days a patient will stay, from 5,000 past stays\nYes, the days are recorded\nA number\nSupervised, regression\n\n\nDecide whether an X-ray shows a fracture, from 9,000 X-rays marked by doctors\nYes, the marks\nA category\nSupervised, classification\n\n\nFind out which kinds of patients exist, from their records\nNo\nGroups we do not know yet\nUnsupervised, clustering\n\n\n\nFirst ask whether there are labels. Only if there are, ask whether the label is a number or a category.\n\n\n\n\n\n\n\nWarning⚠️ Watch out: numbers can be categories\n\n\n\nA PIN code is written with digits, but it is a category: PIN 682001 is not “bigger” than 673601 in any useful sense. If you run regression on it, the software will happily average two PIN codes and return a place that does not exist. Decide by meaning, not by how the value is written.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.2 Types of learning"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/02-types-of-learning.html#practice",
+    "href": "module-2/unit-2-1/02-types-of-learning.html#practice",
+    "title": "2.1.2 Types of learning",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\nFor each problem, name the type of learning and, if it is supervised, say whether it is classification or regression.\n\nPredict tomorrow’s maximum temperature in Thrissur\nDecide whether a leaf photo shows a healthy or a diseased plant, given 5,000 photos labelled by an expert\nArrange 10,000 customer reviews into groups of similar complaints, with no labels\nTeach a robot arm to pick up a cup by trial and error\nPredict the star rating (1 to 5) a customer will give. This one can be argued two ways.\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n\nSupervised, regression: temperature is a number on a scale.\nSupervised, binary classification: labelled, two categories.\nUnsupervised, clustering: there are no labels.\nReinforcement learning: the arm acts and is rewarded.\nEither is defensible. As multiclass classification, the five ratings are five separate categories, and the order between them is lost. As regression, the order is kept (4 is closer to 5 than to 1), but the model may answer 3.7. If being wrong by one star is much better than being wrong by four, regression respects that.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.2 Types of learning"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/02-types-of-learning.html#check-yourself",
+    "href": "module-2/unit-2-1/02-types-of-learning.html#check-yourself",
+    "title": "2.1.2 Types of learning",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. You have 2,000 X-ray images and no diagnosis for any of them. Which type of learning can you use directly?\n\n\nClassification\n\n\nRegression\n\n\nUnsupervised learning\n\n\nSupervised learning\n\n\nQ2. Which of these is a regression problem?\n\n\nWill this customer leave: yes or no?\n\n\nHow many units will we sell next month?\n\n\nWhich of three species is this flower?\n\n\nWhich customers behave alike?\n\n\nQ3. Why is unsupervised learning harder to evaluate?\n\n\nIt needs more memory\n\n\nIt works only on images\n\n\nThere are no known answers to compare with\n\n\nIt always gives a random result\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (c). Without labels, only unsupervised methods apply. Options (a), (b) and (d) are all supervised and would need a doctor’s diagnosis for each image.\nA2: (b). A count of units is a number on a scale. Option (c) is multiclass classification, and (d) is clustering.\nA3: (c). With no answer key there is nothing to mark against. The result is not random; it is simply hard to judge.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nLabels given: supervised. No labels: unsupervised. Rewards from acting: reinforcement.\nA category is classification; a number on a scale is regression.\nRegression fits a function through points; classification finds a boundary between them.\n\n\n\n\nNext: a computer cannot read “a customer” or “a flower”. It reads numbers. 2.1.3 Data, features and the matrix X",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.2 Types of learning"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/04-ml-workflow.html",
+    "href": "module-2/unit-2-1/04-ml-workflow.html",
+    "title": "2.1.4 The machine learning life cycle",
+    "section": "",
+    "text": "NoteWhat you will learn\n\n\n\n\nName the eight stages of a machine learning project in order, and say what each one produces\nFollow one project, a bank’s loan decision, from the first question to daily use\nExplain what training, validation and test data are for\nSay why a model that is in use must be watched and retrained\nTrain, test, use and save your first model",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.4 The machine learning life cycle"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/04-ml-workflow.html#a-loop-not-a-line",
+    "href": "module-2/unit-2-1/04-ml-workflow.html#a-loop-not-a-line",
+    "title": "2.1.4 The machine learning life cycle",
+    "section": "1. A loop, not a line",
+    "text": "1. A loop, not a line\nA machine learning project is a cycle of eight stages, and training the model is only one of them. This cycle is called the machine learning life cycle. It starts with a question from real life. It does not end when the model is ready, because the world keeps changing and the model has to follow.\n\n\nShow the plotting code\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom matplotlib.patches import FancyArrowPatch, FancyBboxPatch\n\nstages = [\n    \"1  Problem\\ndefinition\",\n    \"2  Data\\ncollection\",\n    \"3  Cleaning and\\npreprocessing\",\n    \"4  Exploring\\nthe data\",\n    \"5  Feature\\nengineering\",\n    \"6  Selecting and\\ntraining models\",\n    \"7  Evaluation\\nand tuning\",\n    \"8  Deployment\\nand monitoring\",\n]\nangle = np.deg2rad(90 - 45 * np.arange(8))\npx, py = 4.1 * np.cos(angle), 2.55 * np.sin(angle)\nfig, ax = plt.subplots(figsize=(8.4, 5.6))\nboxes = []\nfor i, (x, y, text) in enumerate(zip(px, py, stages)):\n    strong = i in (5, 6)\n    boxes.append(\n        ax.add_patch(\n            FancyBboxPatch(\n                (x - 0.95, y - 0.38),\n                1.9,\n                0.76,\n                boxstyle=\"round,pad=0.05,rounding_size=0.14\",\n                facecolor=\"#004FB4\" if strong else \"#E8F0FB\",\n                edgecolor=\"#004FB4\",\n                lw=1.3,\n            )\n        )\n    )\n    ax.text(x, y, text, ha=\"center\", va=\"center\", fontsize=10, color=\"white\" if strong else \"#001F46\")\n\n\ndef arrow(i, j, colour, bend, style=\"-\"):\n    ax.add_patch(\n        FancyArrowPatch(\n            (px[i], py[i]),\n            (px[j], py[j]),\n            patchA=boxes[i],\n            patchB=boxes[j],\n            connectionstyle=f\"arc3,rad={bend}\",\n            arrowstyle=\"-|&gt;\",\n            mutation_scale=17,\n            lw=2,\n            color=colour,\n            ls=style,\n            shrinkA=4,\n            shrinkB=4,\n        )\n    )\n\n\nfor i in range(7):\n    arrow(i, i + 1, \"#004FB4\", -0.12)\narrow(7, 1, \"#F28C28\", 0.12, \"--\")\narrow(6, 4, \"#F28C28\", -0.38, \"--\")\nax.text(0, 0.92, \"new data: retrain\", ha=\"center\", color=\"#B25900\", fontsize=9.5)\nax.text(-0.75, -0.55, \"not good enough\", ha=\"left\", color=\"#B25900\", fontsize=9.5)\nax.set_xlim(-5.3, 5.3)\nax.set_ylim(-3.1, 3.1)\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: The life cycle. Follow the blue arrows clockwise. The orange arrows are the ways back: poor results send you back to the features or the data, and new data from daily use starts the next round.\n\n\n\n\n\n\n\n\n\n\n\n\n\nStage\nThe question it answers\nWhat comes out\n\n\n\n\n1 Problem definition\nWhat decision do we want to improve?\nA goal, a measure of success, and limits\n\n\n2 Data collection\nWhich facts could help?\nRaw data in one place\n\n\n3 Cleaning and preprocessing\nCan we trust these numbers?\nA clean table of numbers\n\n\n4 Exploring the data\nWhat patterns are visible already?\nPictures, and ideas to test\n\n\n5 Feature engineering\nCan we describe each case better?\nNew and better columns\n\n\n6 Selecting and training models\nWhich algorithm fits this problem?\nA few trained candidates\n\n\n7 Evaluation and tuning\nHow well does it do on unseen cases?\nOne chosen model, with an honest score\n\n\n8 Deployment and monitoring\nDoes it still work in daily use?\nPredictions, and new data\n\n\n\nIn most projects stages 2 to 5 take more time than stages 6 and 7. A simple model on good data usually beats a clever model on bad data.\n\n\n\n\n\n\nTip🧠 Analogy: opening a tea stall\n\n\n\nThe everyday thing. You decide what to sell and to whom. You buy ingredients, throw away the spoiled ones, and wash and cut the rest. You try a few recipes, let friends taste them, and open with the best one. Then you listen to your customers and change the recipe.\nThe mapping. Deciding what to sell is problem definition. Buying is data collection, and washing and cutting is preprocessing. Trying recipes is training, the friends who taste are the evaluation, opening is deployment, and listening to customers is monitoring.\nWhere it breaks down. A good recipe stays good. A model gets worse without anybody touching it, because the people and prices it learned from change.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.4 The machine learning life cycle"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/04-ml-workflow.html#one-project-from-start-to-finish-a-loan-decision",
+    "href": "module-2/unit-2-1/04-ml-workflow.html#one-project-from-start-to-finish-a-loan-decision",
+    "title": "2.1.4 The machine learning life cycle",
+    "section": "2. One project from start to finish: a loan decision",
+    "text": "2. One project from start to finish: a loan decision\nA bank receives thousands of loan applications. Reading each one by hand is slow, and two officers may decide differently. We follow this project through all eight stages.\n\nStage 1: Problem definition\nTurn a wish into a question that data can answer. “Give better loans” is a wish. Write down four things:\n\nObjective: decide automatically whether an application is accepted or rejected.\nGoal: lose less money through loans that are not repaid, and still accept as many reliable applicants as possible.\nKey question for the model: what is the probability that this applicant will not repay? The answer is yes or no, with a probability, so this is binary classification.\nLimits: the law on lending, fairness (no group may be treated worse without reason), and explainability, because a rejected customer may ask why.\n\nDecide now how you will measure success, before you have seen any result. Later it is too easy to choose the measure that flatters your model.\n\n\nStage 2: Data collection\nGather every fact that is known at the moment of the decision, and bring it together in one table.\n\n\n\n\n\n\n\nSource\nExamples\n\n\n\n\nThe application form\nAge, type of job, monthly income\n\n\nExternal sources\nCIBIL score: a number from 300 to 900 that sums up how reliably a person has repaid in India so far\n\n\nThe bank’s own history\nOld loans, each marked “repaid” or “not repaid”\n\n\n\nThe last row gives the target. Without old loans with a known ending there is nothing to learn from.\nThe sources rarely fit together at once. One system writes the name as “R. Nair”, another as “Nair, Radha”. Bringing them into one table is called data integration, and it is real work.\n\n\n\n\n\n\nWarning⚠️ Watch out: the past shows only what the bank allowed\n\n\n\nThe bank knows the ending only of loans that it gave. People who were rejected do not appear, so the model never learns how they would have behaved. If the old decisions were unfair, the data are unfair, and the model will copy them. No error message tells you.\n\n\nOften the raw data are not even a table. In a hospital the facts about one patient are spread over a doctor’s note, a laboratory report and a questionnaire. Somebody has to pick out the values and write them into columns. This step is called feature extraction.\n\n\nShow the plotting code\nfig, ax = plt.subplots(figsize=(8.8, 4.1))\npapers = [\n    (\"Doctor's note\", \"Male, 54 years.\\nHigh blood pressure.\\nNo heart disease.\"),\n    (\"Laboratory report\", \"HbA1c     6.9 %\\nGlucose   160 mg/dl\"),\n    (\"Questionnaire\", \"Smoking: stopped\\nHeight 1.70 m\\nWeight 78 kg\"),\n]\nfor i, (head, text) in enumerate(papers):\n    x = 0.1 + i * 3.35\n    ax.add_patch(\n        FancyBboxPatch(\n            (x, 2.35),\n            3.0,\n            1.75,\n            boxstyle=\"round,pad=0.03,rounding_size=0.08\",\n            facecolor=\"#FEF1E2\",\n            edgecolor=\"#F28C28\",\n        )\n    )\n    ax.text(x + 0.15, 3.82, head, fontsize=10.5, weight=\"bold\", color=\"#B25900\")\n    ax.text(x + 0.15, 3.55, text, fontsize=9.5, va=\"top\", linespacing=1.6, color=\"#001F46\", family=\"monospace\")\n    ax.annotate(\n        \"\",\n        xy=(x + 1.5, 1.45),\n        xytext=(x + 1.5, 2.28),\n        arrowprops=dict(arrowstyle=\"-|&gt;\", color=\"#55657a\", lw=1.8),\n    )\ncolumns = [\"gender\", \"age\", \"high blood\\npressure\", \"heart\\ndisease\", \"smoking\", \"BMI\", \"HbA1c\", \"glucose\", \"diabetes\"]\nvalues = [\"male\", \"54\", \"1\", \"0\", \"former\", \"27.0\", \"6.9\", \"160\", \"1\"]\nw = 9.75 / len(columns)\nfor j, (c, v) in enumerate(zip(columns, values)):\n    target = j == len(columns) - 1\n    ax.add_patch(plt.Rectangle((0.1 + j * w, 0.72), w, 0.62, fc=\"#F28C28\" if target else \"#004FB4\", ec=\"white\"))\n    ax.add_patch(plt.Rectangle((0.1 + j * w, 0.15), w, 0.55, fc=\"#FEF1E2\" if target else \"#E8F0FB\", ec=\"white\"))\n    ax.text(0.1 + (j + 0.5) * w, 1.03, c, ha=\"center\", va=\"center\", fontsize=8.6, color=\"#001F46\" if target else \"white\", weight=\"bold\")\n    ax.text(0.1 + (j + 0.5) * w, 0.42, v, ha=\"center\", va=\"center\", fontsize=9.5, color=\"#001F46\")\nax.set_xlim(0, 10)\nax.set_ylim(0, 4.25)\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: From paper to a table. Three documents about one patient become one row. The last column is the target.\n\n\n\n\n\nThe body mass index (BMI) was not on any paper. It was computed: \\(78 / 1.70^2 = 27.0\\). That is already a small piece of stage 5.\n\n\nStage 3: Cleaning and preprocessing\nRaw data have gaps, repetitions, typing errors and text. A model needs a complete table of correct numbers. For the loan data this means:\n\nMissing values: an empty income field is filled with a typical value, or the row is removed.\nErrors and formats: “50k”, “50,000” and “50000” become one number.\nOutliers: an income a hundred times larger than all others is checked.\nEncoding: the job type (salaried, business, farmer) is turned into numbers.\nScaling: income in thousands and the CIBIL score up to 900 are brought to a similar range.\n\nThis stage has so many details that it has its own lesson, 2.1.5 Data preprocessing.\n\n\nStage 4: Exploring the data\nExploratory data analysis (EDA) means looking at the data with simple tables and charts before any model is trained. You look for the shape of each column, for differences between the groups, and for columns that move together.\nThe table below holds 2,000 old loans. The data are invented for this lesson, but they behave like real ones. emi is the total of the monthly instalments that the person already pays (EMI means equated monthly instalment), and default = 1 means that the loan was not repaid.\n\n\nShow the code that invents the loans\nimport numpy as np\nimport pandas as pd\n\n\ndef make_loans(n, seed, crisis=False):\n    rng = np.random.default_rng(seed)\n    income = rng.lognormal(3.7, 0.45, n).round(0).clip(12)  # thousand rupees a month\n    cibil = rng.normal(700, 75, n).clip(300, 900).round(0)\n    emi = (income * rng.beta(2, 4.5, n)).round(1)  # thousand rupees a month\n    if crisis:\n        risk = -1.2 - 0.004 * (cibil - 700) + 14 * (emi / income - 0.3)\n    else:\n        risk = -2.1 - 0.016 * (cibil - 700) + 7 * (emi / income - 0.3)\n    default = (rng.random(n) &lt; 1 / (1 + np.exp(-risk))).astype(int)\n    return pd.DataFrame({\"income\": income, \"cibil\": cibil, \"emi\": emi, \"default\": default})\n\n\nloans = make_loans(2000, seed=6)\n\n\n\nprint(loans.head(4))\nprint(\"\\nshare of loans not repaid:\", loans[\"default\"].mean().round(3))\n\n   income  cibil   emi  default\n0    65.0  694.0  17.6        0\n1    90.0  632.0  54.4        1\n2    13.0  683.0   4.4        1\n3    38.0  768.0  28.0        0\n\nshare of loans not repaid: 0.196\n\n\nAbout one loan in five was not repaid. Now compare the two groups:\n\n\nShow the plotting code\nimport seaborn as sns\n\nfig, axes = plt.subplots(1, 2, figsize=(9, 3.6))\nnames = loans[\"default\"].map({0: \"repaid\", 1: \"not repaid\"})\nsns.histplot(x=loans[\"cibil\"], hue=names, stat=\"density\", common_norm=False, bins=30, palette={\"repaid\": \"#004FB4\", \"not repaid\": \"#F28C28\"}, alpha=0.5, ax=axes[0])\naxes[0].set_xlabel(\"CIBIL score\")\naxes[0].get_legend().set_title(None)\nbands = pd.cut(loans[\"cibil\"], [0, 600, 650, 700, 750, 900], labels=[\"below\\n600\", \"600 to\\n650\", \"650 to\\n700\", \"700 to\\n750\", \"above\\n750\"])\nrate = loans.groupby(bands, observed=True)[\"default\"].mean() * 100\nbars = axes[1].bar(rate.index.astype(str), rate, color=\"#F28C28\")\naxes[1].bar_label(bars, fmt=\"%.0f%%\", padding=2)\naxes[1].set_ylabel(\"not repaid (%)\")\naxes[1].set_xlabel(\"CIBIL score\")\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 3: Left: people who did not repay have lower CIBIL scores on average, but the two groups overlap. Right: the share of loans not repaid falls steadily as the score rises.\n\n\n\n\n\nThe right-hand chart gives a hypothesis, an idea that can be tested: a higher CIBIL score means a lower risk. The left-hand chart adds a warning. The groups overlap, so the score alone cannot decide. We need more features.\n\n\nStage 5: Feature engineering and selection\nFeature engineering means building new columns that describe the case better than the raw ones. An instalment of ₹20,000 is light for somebody who earns ₹1,00,000 and crushing for somebody who earns ₹30,000. Neither column says this alone. Their ratio does:\n\\[\\text{debt-to-income ratio} = \\frac{\\text{monthly instalments}}{\\text{monthly income}}\\]\n\nWorked by hand. Asha earns ₹40,000 a month and pays ₹10,000 in instalments. Her ratio is \\(10{,}000 / 40{,}000 = 0.25\\). Biju earns ₹80,000 and pays ₹44,000. His ratio is \\(44{,}000/80{,}000 = 0.55\\). Biju earns twice as much, and yet more than half of his income is already promised to others.\n\nDoes the new column help? The correlation says how closely two columns move together: 0 means not at all, and 1 or −1 means perfectly.\n\nloans[\"dti\"] = loans[\"emi\"] / loans[\"income\"]\nprint(loans.corr()[\"default\"].drop(\"default\").round(2) + 0.0)\n\nincome    0.00\ncibil    -0.35\nemi       0.25\ndti       0.34\nName: default, dtype: float64\n\n\nThe ratio dti is linked to default more strongly (0.34) than the instalment itself (0.25), and income alone says nothing (0.00). The CIBIL score has a minus sign, because a higher score goes with fewer defaults.\nOther common steps in this stage:\n\nTransformations. A few very high incomes stretch the scale. The logarithm pulls them in: 10, 100 and 1,000 become 1, 2 and 3.\nFeature selection. Keep the columns that carry information, and drop the rest. Fewer columns mean less noise and a faster model.\nDimensionality reduction. Combine many columns into a few new ones. A later unit explains how.\n\n\n\nStage 6: Selecting and training models\nFirst, divide the data. Each part has one job.\n\n\nShow the plotting code\nfig, ax = plt.subplots(figsize=(8.4, 1.9))\nleft = 0\nfor size, colour, text, ink in (\n    (70, \"#004FB4\", \"Training set, 70%\\nthe models learn from it\", \"white\"),\n    (15, \"#A9D039\", \"Validation\\n15%\\nchoose\", \"#001F46\"),\n    (15, \"#F28C28\", \"Test\\n15%\\nreport once\", \"#001F46\"),\n):\n    ax.barh(0, size, left=left, color=colour, edgecolor=\"white\", lw=2)\n    ax.text(left + size / 2, 0, text, ha=\"center\", va=\"center\", color=ink, fontsize=9.8)\n    left += size\nax.set_xlim(0, 100)\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 4: Three parts, three jobs. The test set stays closed until the very end.\n\n\n\n\n\n\nThe training set is used to teach the models.\nThe validation set is used to compare them and to choose settings.\nThe test set is opened once, at the end, for the honest final score.\n\nTraining means: the algorithm adjusts the numbers inside the model until its predictions agree with the known answers as well as possible. Nobody can say beforehand which algorithm will suit the data. So we train several candidates, and one baseline, the simplest rule we can think of. Here the baseline says “will repay” to everybody.\nThe names in this table are algorithms that you will meet one by one in the later units. For now look only at the numbers.\n\n\nShow the code of the comparison\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nfeatures = [\"income\", \"cibil\", \"dti\"]\nX, y = loans[features], loans[\"default\"]\nX_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.15, stratify=y, random_state=0)\nX_train, X_val, y_train, y_val = train_test_split(\n    X_rest, y_rest, test_size=300, stratify=y_rest, random_state=0\n)\ncandidates = {\n    \"baseline\": DummyClassifier(),\n    \"k-nearest neighbours\": make_pipeline(StandardScaler(), KNeighborsClassifier()),\n    \"random forest\": RandomForestClassifier(random_state=0),\n    \"logistic regression\": make_pipeline(StandardScaler(), LogisticRegression()),\n}\nprint(\"rows:\", len(X_train), \"training,\", len(X_val), \"validation,\", len(X_test), \"test\\n\")\nprint(f\"{'':&lt;22}training  validation\")\nfor name, m in candidates.items():\n    m.fit(X_train, y_train)\n    print(f\"{name:&lt;22}{m.score(X_train, y_train):&gt;8.3f}{m.score(X_val, y_val):&gt;12.3f}\")\n\n\nrows: 1400 training, 300 validation, 300 test\n\n                      training  validation\nbaseline                 0.805       0.803\nk-nearest neighbours     0.873       0.830\nrandom forest            0.999       0.827\nlogistic regression      0.852       0.850\n\n\nThe numbers are accuracies: the share of correct answers. Read them in this order:\n\nThe baseline is right in 80% of the cases without learning anything. A model is worth its cost only if it beats the baseline.\nThe random forest is nearly perfect on the training rows (0.999) and much weaker on new ones (0.827). It has learned single cases by heart. The next unit calls this overfitting.\nLogistic regression, the simplest candidate, is the best on the validation set. It can also explain its decisions, which the bank asked for in stage 1.\n\n\n\nStage 7: Evaluation and tuning\nEvaluation asks how well the model does on cases it has never seen. Tuning looks for better settings.\nEvery algorithm has settings that you choose before the training, called hyperparameters. A forest, for example, has a maximum depth for its trees. Try a list of values and compare them on the validation set:\n\nfor depth in (1, 3, 5, 8, 12):\n    forest = RandomForestClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)\n    print(f\"depth {depth:&gt;2}: training {forest.score(X_train, y_train):.3f}\"\n          f\"   validation {forest.score(X_val, y_val):.3f}\")\n\ndepth  1: training 0.805   validation 0.803\ndepth  3: training 0.836   validation 0.833\ndepth  5: training 0.867   validation 0.843\ndepth  8: training 0.913   validation 0.840\ndepth 12: training 0.981   validation 0.823\n\n\nA depth of 5 is the best for the forest (0.843). It is better than before, but it is still not ahead of logistic regression (0.850). So the bank takes logistic regression, trains it again on training and validation rows together, and opens the test set once:\n\nfrom sklearn.metrics import confusion_matrix\n\nfinal = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_rest, y_rest)\nprint(\"test accuracy:\", round(final.score(X_test, y_test), 3))\nprint(confusion_matrix(y_test, final.predict(X_test)))\n\ntest accuracy: 0.853\n[[233   8]\n [ 36  23]]\n\n\nThe table of counts tells more than the accuracy. In its second row are the 59 people who did not repay: the model warned about 23 of them and missed 36. An accuracy of 85% sounds fine, and yet the bank would still lose money on more than half of the bad loans. It can ask the model to warn earlier, already at a risk of 30%, for example. That is why evaluation looks at more than one number:\n\n\n\n\n\n\n\n\nMeasure\nThe question behind it\nFor the bank\n\n\n\n\nAccuracy\nHow many answers are right?\n256 of 300 = 0.85\n\n\nPrecision\nOf the warnings, how many were justified?\n23 of 31 = 0.74\n\n\nRecall\nOf the bad loans, how many did we catch?\n23 of 59 = 0.39\n\n\nF1\nPrecision and recall in one number\n0.51\n\n\nROC AUC\nHow well does the model sort risky before safe?\nA number from 0.5 to 1\n\n\n\nThe unit on model evaluation explains each of them. The last check of this stage is fairness: compute the same numbers separately for men and women, for the city and the village. If one group is wrongly rejected far more often, the model is not ready, however good its average is.\n\n\n\n\n\n\nNoteWhy we need evaluation at all\n\n\n\nWithout it a model is a black box: something goes in, something comes out, and nobody knows how often it is wrong. With it you know how far you can trust the model, for which cases it is weak, and whether the new version is really better than the old one.\n\n\n\n\nStage 8: Deployment and monitoring\nDeployment means putting the trained model to work, so that other people and programs can use it. The model is saved in a file. A small program, the service, loads the file, waits for requests and sends back answers. The address where other programs can ask is called an API (application programming interface). For the bank:\n\nAn officer fills in the form for a new applicant.\nThe form is sent to the service, which prepares the values in exactly the same way as in training.\nThe model returns a probability within a second.\nA rule turns it into an action: accept, reject, or pass on to a person.\n\n\napplicants = pd.DataFrame(\n    {\"name\": [\"Asha\", \"Biju\"], \"income\": [40, 80], \"cibil\": [780, 640], \"dti\": [0.25, 0.55]}\n)\napplicants[\"risk\"] = final.predict_proba(applicants[features])[:, 1].round(2)\napplicants[\"action\"] = np.where(applicants[\"risk\"] &lt; 0.3, \"accept\", \"send to an officer\")\nprint(applicants)\n\n   name  income  cibil   dti  risk              action\n0  Asha      40    780  0.25  0.02              accept\n1  Biju      80    640  0.55  0.69  send to an officer\n\n\nMonitoring means measuring the model again and again while it is in use. A model learned from the past. When people, prices or laws change, the past is no longer a good teacher. This slow loss of quality is called drift. Here is the bank’s model over a year. In month 7 a large employer in the region closes, and people with high instalments get into trouble far more often than before:\n\n\nShow the plotting code\ndef with_ratio(t):\n    return t.assign(dti=t[\"emi\"] / t[\"income\"])\n\n\nfresh = with_ratio(make_loans(2000, seed=208, crisis=True))\nretrained = make_pipeline(StandardScaler(), LogisticRegression()).fit(fresh[features], fresh[\"default\"])\nmonths = range(1, 13)\nold, new = [], []\nfor m in months:\n    batch = with_ratio(make_loans(2000, seed=100 + m, crisis=m &gt;= 7))\n    old.append(final.score(batch[features], batch[\"default\"]))\n    new.append(retrained.score(batch[features], batch[\"default\"]))\nfig, ax = plt.subplots(figsize=(8, 3.7))\nax.plot(months, old, \"o-\", lw=2.2, label=\"model from last year\")\nax.plot(list(months)[8:], new[8:], \"o-\", lw=2.2, label=\"retrained in month 9\")\nax.axvline(6.5, color=\"#748394\", ls=\"--\", lw=1)\nax.text(6.6, 0.872, \"the factory closes\", color=\"#55657A\", fontsize=9.5)\nax.set_xticks(list(months))\nax.set_ylim(0.67, 0.89)\nax.set_xlabel(\"month in use\")\nax.set_ylabel(\"accuracy\")\nax.legend(loc=\"lower left\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 5: Nobody changed the model, and yet it became worse in month 7. In month 9 it was trained again with fresh loans, and it recovered.\n\n\n\n\n\nThe remedy is the way back in the first figure: collect the new cases, retrain, evaluate and deploy the new version. Many teams do this on a fixed plan, for example every month, and also whenever the measured quality falls below a limit.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.4 The machine learning life cycle"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/04-ml-workflow.html#two-more-journeys",
+    "href": "module-2/unit-2-1/04-ml-workflow.html#two-more-journeys",
+    "title": "2.1.4 The machine learning life cycle",
+    "section": "3. Two more journeys",
+    "text": "3. Two more journeys\nThe same eight stages fit very different projects. Here is an online shop that wants to know which visitors will buy.\n\n\n\n\n\n\n\nStage\nIn the online shop\n\n\n\n\n1 Problem\nPredict whether a visitor will buy: 1 or 0. This is binary classification\n\n\n2 Collection\nPages visited, earlier purchases, age and town, clicks\n\n\n3 Preprocessing\nFill a missing age with the median, remove visits that were stored twice\n\n\n4 Exploring\nHistograms of the time on the site, box plots of the amounts spent\n\n\n5 Features\nA new column “days since the last purchase”. Keep time on site, amount spent and age\n\n\n6 Training\nLogistic regression, random forest, support vector machine and k-nearest neighbours as candidates\n\n\n7 Evaluation\nThe forest reaches 85% on the validation set. After tuning the number and depth of its trees: 88%\n\n\n8 Use\nA service offers a discount while the visitor is still on the page. A check each month shows a drop in the holiday season, so the model is retrained with the new data\n\n\n\nAnd here is the diabetes example from the figure above, from the papers to a new patient:\n\n\nShow the plotting code\nitems = [\n    (\"Raw data\", \"notes, laboratory,\\nquestionnaire\"),\n    (\"Extraction\", \"one row for\\neach patient\"),\n    (\"Preprocessing\", \"clean, encode,\\nsplit 80 / 20\"),\n    (\"Training\", \"logistic regression,\\nSVM, tree, forest\"),\n    (\"Evaluation\", \"report on the\\n20% test patients\"),\n    (\"Deployment\", \"model file and\\nservice (API)\"),\n    (\"New patient\", \"risk 82%:\\nsee a doctor\"),\n]\nspots = [(0, 1.5), (2.5, 1.5), (5, 1.5), (7.5, 1.5), (7.5, 0), (5, 0), (2.5, 0)]\nfig, ax = plt.subplots(figsize=(9, 3.1))\nfor k, ((head, text), (x, y)) in enumerate(zip(items, spots)):\n    last = k == len(items) - 1\n    ax.add_patch(\n        FancyBboxPatch((x, y), 2, 1.05, boxstyle=\"round,pad=0.03,rounding_size=0.1\", facecolor=\"#FEF1E2\" if last else \"#E8F0FB\", edgecolor=\"#F28C28\" if last else \"#004FB4\", lw=1.3)\n    )\n    ax.text(x + 1, y + 0.83, head, ha=\"center\", va=\"center\", weight=\"bold\", fontsize=10.5, color=\"#B25900\" if last else \"#004FB4\")\n    ax.text(x + 1, y + 0.36, text, ha=\"center\", va=\"center\", fontsize=9.3, color=\"#001F46\")\nfor (x1, y1), (x2, y2) in zip(spots, spots[1:]):\n    if y1 != y2:\n        ends = ((x1 + 1, y1 - 0.06), (x2 + 1, y2 + 1.12))\n    else:\n        s = 1 if x2 &gt; x1 else -1\n        ends = ((x1 + 1 + s * 1.06, y1 + 0.52), (x2 + 1 - s * 1.06, y2 + 0.52))\n    ax.annotate(\"\", xy=ends[1], xytext=ends[0], arrowprops=dict(arrowstyle=\"-|&gt;\", color=\"#55657a\", lw=1.8))\nax.set_xlim(-0.1, 9.6)\nax.set_ylim(-0.1, 2.65)\nax.axis(\"off\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 6: From papers to a prediction for a new patient.\n\n\n\n\n\nThe last box matters. The prediction supports a doctor. It does not replace one.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.4 The machine learning life cycle"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/04-ml-workflow.html#your-first-model",
+    "href": "module-2/unit-2-1/04-ml-workflow.html#your-first-model",
+    "title": "2.1.4 The machine learning life cycle",
+    "section": "4. Your first model",
+    "text": "4. Your first model\nNow you go through the short version of the cycle yourself. We use the Iris flowers from the previous lesson. The question is clear (which species?), the data are collected and clean, and all four features are lengths in centimetres. So we can start with the split.\n\nSplit\n\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\n\niris = load_iris()\nX, y = iris.data, iris.target\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, stratify=y, random_state=0)\n\nprint(\"training:\", X_train.shape, \"  test:\", X_test.shape)\n\ntraining: (120, 4)   test: (30, 4)\n\n\n\ntest_size=0.2 keeps 20% of the rows for the test.\nstratify=y keeps the same mix of species in both parts.\nrandom_state=0 fixes the shuffle, so that you and I get the same rows.\n\n\n\n\n\n\n\nTip🧠 Analogy: past papers and the real exam\n\n\n\nThe everyday thing. You prepare with past papers that have an answer key. Then you sit an exam with new questions, and the examiner compares your answers with the official key.\nThe mapping. The past papers are X_train, and their key is y_train. The exam questions are X_test, your answer sheet is the prediction, and the examiner’s key is y_test.\nWhere it breaks down. You can sit a second, different exam. A test set that is used again and again while you improve the model stops being unseen, and its score stops being honest.\n\n\n\n\nTrain, test, predict\nEvery model in scikit-learn follows the same steps: create it, fit it on the training data, score it on the test data, and predict new cases. We use k-nearest neighbours. It labels a new flower by looking at the most similar flowers that it has stored.\n\nfrom sklearn.neighbors import KNeighborsClassifier\n\nmodel = KNeighborsClassifier(n_neighbors=3)      # 1. create\nmodel.fit(X_train, y_train)                      # 2. learn from the training data\nprint(\"test accuracy:\", round(model.score(X_test, y_test), 3))   # 3. test\n\nnew_flower = [[5.0, 3.4, 1.5, 0.2]]              # 4. use: four lengths in cm\ncode = model.predict(new_flower)[0]\nprint(\"predicted species:\", iris.target_names[code])\n\ntest accuracy: 1.0\npredicted species: setosa\n\n\nAll 30 test flowers are labelled correctly. Do not expect this in your own projects: Iris is small, clean and easy, which is why so many courses begin with it. The double brackets around the new flower are needed because predict expects a table of flowers, even if the table has only one row.\n\n\nSave it and load it again\nDeployment begins with a file. joblib comes together with scikit-learn:\n\nimport joblib\n\njoblib.dump(model, \"flower_model.pkl\")           # the trained model, in a file\n\nloaded = joblib.load(\"flower_model.pkl\")         # later, in another program\nprint(iris.target_names[loaded.predict([[6.3, 2.9, 5.6, 1.8]])[0]])\n\nvirginica\n\n\nThe loaded model answers at once, without any training. That is exactly what a deployed service does.\n\n\n\n\n\n\nWarning⚠️ Watch out: open only model files that you trust\n\n\n\nLoading a .pkl file can run any program hidden inside it. Never load a model file from a stranger. Also note the version of scikit-learn that saved the file. Another version may refuse it, or give different answers after only a warning.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.4 The machine learning life cycle"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/04-ml-workflow.html#practice",
+    "href": "module-2/unit-2-1/04-ml-workflow.html#practice",
+    "title": "2.1.4 The machine learning life cycle",
+    "section": "✏️ Practice",
+    "text": "✏️ Practice\n\n\n\n\n\n\nNoteTasks\n\n\n\n\nA city wants fewer empty buses. Write the four points of stage 1: objective, goal, key question, limits. Is it classification or regression?\nPut these steps for a camera that checks for helmets into the right order: train the network · collect photos of workers · test on new photos · decide what “safe” means · mark in each photo who wears a helmet · install it at the gate · make all photos the same size.\nThe helmet camera is tested on 100 photos. 45 people with a helmet and 40 without are recognised correctly. 10 people without a helmet are passed as safe, and 5 with a helmet are stopped. What is the accuracy? Which mistake is worse?\nTrain the first model on the load_wine data. Report the test accuracy, and compare it with a baseline that always gives the most frequent class.\n\n\n\n\n\n\n\n\n\nTipSolutions\n\n\n\n\n\n1. One possible answer. Objective: plan the number of buses for each route and hour. Goal: fewer empty seats without leaving anybody behind. Key question: how many passengers will wait on this route in this hour? Limits: a minimum service for every village, and no personal data of passengers. The answer is a number, so it is regression.\n2. Decide what “safe” means → collect photos → mark who wears a helmet → make all photos the same size → train → test on new photos → install it at the gate.\n3. \\((45+40)/100 = 85\\%\\). The worse mistake is the 10 people who pass without a helmet, because somebody can be hurt. Accuracy counts both mistakes the same.\n4.\n\nfrom sklearn.datasets import load_wine\nfrom sklearn.dummy import DummyClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\nX, y = load_wine(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, stratify=y, random_state=0)\n\nfor m in (DummyClassifier(), KNeighborsClassifier(n_neighbors=3)):\n    print(type(m).__name__, round(m.fit(X_train, y_train).score(X_test, y_test), 3))\n\nDummyClassifier 0.389\nKNeighborsClassifier 0.556\n\n\nThe model beats the baseline, but it is far weaker than on the flowers. The reason is not the algorithm. The columns of the wine table have very different sizes, and nobody has prepared them. The next lesson repairs this.",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.4 The machine learning life cycle"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/04-ml-workflow.html#check-yourself",
+    "href": "module-2/unit-2-1/04-ml-workflow.html#check-yourself",
+    "title": "2.1.4 The machine learning life cycle",
+    "section": "❓ Check yourself",
+    "text": "❓ Check yourself\nQ1. What belongs to the first stage of a project?\n\n\nChoosing the algorithm\n\n\nFilling missing values\n\n\nAgreeing on the goal and on how success is measured\n\n\nSaving the model\n\n\nQ2. You compare five models. On which data do you compare them?\n\n\nTraining set\n\n\nValidation set\n\n\nTest set\n\n\nAll the data\n\n\nQ3. A model had 88% in June and has 74% in December. Nobody touched it. What happened, most likely?\n\n\nThe file is damaged\n\n\nThe model has forgotten the data\n\n\nThe test set was too small\n\n\nThe world changed, and the model did not\n\n\nQ4. Always answering “will repay” gives 80% accuracy. A new model has 81%. You conclude that\n\n\nthe model is excellent\n\n\nthe model has learned very little\n\n\nthe data are wrong\n\n\nthe model is overfitting\n\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\nA1: (c). Everything else depends on it. Choosing an algorithm first is the most common mistake of beginners.\nA2: (b). The training score rewards learning by heart, and the test set must stay closed until the choice is made.\nA3: (d). This is drift. The remedy is to collect new data and to retrain.\nA4: (b). Always compare with the baseline. The model adds one percentage point.\n\n\n\n\n\n\n\n\n\nImportantKey takeaways\n\n\n\n\nEight stages: problem, collection, preprocessing, exploring, features, training, evaluation, deployment. Then round again.\nTraining data teach, validation data choose, test data report once.\nCompare with a baseline, and look at which mistakes are made, not only at the accuracy.\nfit, score, predict is the pattern for every model you will meet.\nA model in use loses quality. Watch it, and retrain it.\n\n\n\n\nNext: stage 3 has so far been one short list. It is where most of the work is. 2.1.5 Data preprocessing",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML",
+      "2.1.4 The machine learning life cycle"
+    ]
+  },
+  {
+    "objectID": "module-2/unit-2-1/index.html",
+    "href": "module-2/unit-2-1/index.html",
+    "title": "Unit 2.1: Introduction to Machine Learning",
+    "section": "",
+    "text": "This unit answers one question: what does it mean for a machine to learn? The first three lessons give you the vocabulary and the mental picture that every later unit relies on. The last two take you through a whole project, from a messy table to a model in use.\n\n\n\nLesson\nTitle\nAfter it you can\n\n\n\n\n2.1.1\nWhat is machine learning?\nPlace AI, ML and deep learning, and say when learning beats hand-written rules\n\n\n2.1.2\nTypes of learning\nDecide whether a problem is classification, regression, clustering or something else\n\n\n2.1.3\nData, features and the matrix X\nTurn a table into vectors and a matrix, and read its shape\n\n\n2.1.4\nThe machine learning life cycle\nName the eight stages of a project, and train, test and save a first model\n\n\n2.1.5\nData preprocessing\nRepair a messy table, encode, split and scale it without leakage\n\n\n\n\n\n\n Back to top",
+    "crumbs": [
+      "Module 2",
+      "2.1 Introduction to ML"
     ]
   },
   {

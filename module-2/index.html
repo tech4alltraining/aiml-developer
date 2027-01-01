@@ -326,23 +326,23 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td>2.5</td>
-<td>Unsupervised Learning</td>
-<td>4</td>
-<td>7</td>
-<td><em>What if nobody has labelled the data?</em></td>
-<td><span class="status soon">Coming soon</span></td>
-</tr>
-<tr class="even">
-<td>2.6</td>
 <td>Model Evaluation</td>
 <td>2</td>
 <td>4</td>
 <td><em>How do I know the model is any good?</em></td>
 <td><span class="status soon">Coming soon</span></td>
 </tr>
+<tr class="even">
+<td>2.6</td>
+<td>Unsupervised Learning</td>
+<td>4</td>
+<td>7</td>
+<td><em>What if nobody has labelled the data?</em></td>
+<td><span class="status soon">Coming soon</span></td>
+</tr>
 </tbody>
 </table>
-<p>The units build on each other. Units 2.2 to 2.4 give you models that learn from labelled examples, Unit 2.5 removes the labels, and Unit 2.6 returns to every model and asks whether you should believe it.</p>
+<p>The units build on each other. Units 2.2 to 2.4 give you models that learn from labelled examples. Unit 2.5 returns to all of them and asks whether you should believe them. Unit 2.6 then removes the labels. (In the handbook, the last two units are in the other order: unsupervised learning is Unit 2.5 and model evaluation is Unit 2.6.)</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div>
@@ -352,9 +352,8 @@ window.Quarto = {
   A["2.1 What is ML?"] --&gt; B["2.2 Regression&lt;br/&gt;predict a number"]
   B --&gt; C["2.3 Classification&lt;br/&gt;predict a category"]
   C --&gt; D["2.4 Non-parametric&lt;br/&gt;k-NN, trees, ensembles"]
-  A --&gt; E["2.5 Unsupervised&lt;br/&gt;no labels"]
-  D --&gt; F["2.6 Evaluation&lt;br/&gt;can I trust it?"]
-  E --&gt; F
+  D --&gt; E["2.5 Evaluation&lt;br/&gt;can I trust it?"]
+  A --&gt; F["2.6 Unsupervised&lt;br/&gt;no labels"]
 </pre>
 </div>
 <p></p><figcaption> How the units of Module 2 fit together.</figcaption> </figure><p></p>
@@ -395,11 +394,11 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <td>Unsupervised Learning</td>
-<td>Unit 2.5, lessons 1 and 4 to 6</td>
+<td>Unit 2.6, lessons 1 and 4 to 6</td>
 </tr>
 <tr class="odd">
 <td>Dimensionality Reduction</td>
-<td>Unit 2.5, lessons 2 and 3</td>
+<td>Unit 2.6, lessons 2 and 3</td>
 </tr>
 <tr class="even">
 <td>Reinforcement Learning</td>

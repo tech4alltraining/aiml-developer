@@ -517,7 +517,7 @@ Figure&nbsp;1: Each circle is a part of the one around it. All deep learning is 
 <p>That is machine learning in full: choose a form with unknown numbers, use the examples to find them, then predict.</p>
 </div>
 <p>The same steps in Python:</p>
-<div id="8d54f9d2" class="cell" data-execution_count="3">
+<div id="1066ca45" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>prices <span class="op">=</span> [<span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">500</span>]</span>
 <span id="cb2-2"><a href="#cb2-2"></a>paid <span class="op">=</span> [<span class="dv">90</span>, <span class="dv">180</span>, <span class="dv">450</span>]</span>
 <span id="cb2-3"><a href="#cb2-3"></a></span>
@@ -531,7 +531,7 @@ Figure&nbsp;1: Each circle is a part of the one around it. All deep learning is 
 predict 340 : 306.0</code></pre>
 </div>
 </div>
-<p>Real data is never this tidy. The three ratios would disagree, and we would need a principled way to choose the best single <span class="math inline">\(w\)</span>. That way is called a <em>loss function</em>, and it is the subject of lesson 2.2.2.</p>
+<p>Real data is never this tidy. The three ratios would disagree, and we would need a principled way to choose the best single <span class="math inline">\(w\)</span>. That way is called a <em>loss function</em>, and it is the subject of lesson 2.2.3.</p>
 </section>
 <section id="when-should-you-use-machine-learning" class="level2">
 <h2 class="anchored" data-anchor-id="when-should-you-use-machine-learning">4. When should you use machine learning?</h2>
@@ -614,7 +614,7 @@ predict 340 : 306.0</code></pre>
 <p><strong>1.</strong> Any reasoned pair is fine. For example, calculating a grade from marks is ordinary code because the rule is fixed. Predicting which students may need extra help is machine learning, because a pattern exists but nobody can write it down exactly.</p>
 <p><strong>2.</strong> The extra 3 km cost ₹60, so the rate is <span class="math inline">\(60/3 = 20\)</span> per km. Then <span class="math inline">\(70 = 20\times 2 + b\)</span> gives a fixed fee <span class="math inline">\(b = 30\)</span>.</p>
 <p><strong>3.</strong> <span class="math inline">\(20 \times 8 + 30 = 190\)</span>.</p>
-<div id="e349a15b" class="cell" data-execution_count="4">
+<div id="f8dd0c42" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>rate <span class="op">=</span> (<span class="dv">130</span> <span class="op">-</span> <span class="dv">70</span>) <span class="op">/</span> (<span class="dv">5</span> <span class="op">-</span> <span class="dv">2</span>)</span>
 <span id="cb4-2"><a href="#cb4-2"></a>fixed <span class="op">=</span> <span class="dv">70</span> <span class="op">-</span> rate <span class="op">*</span> <span class="dv">2</span></span>
 <span id="cb4-3"><a href="#cb4-3"></a><span class="bu">print</span>(rate, fixed, rate <span class="op">*</span> <span class="dv">8</span> <span class="op">+</span> fixed)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
