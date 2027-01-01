@@ -2,6 +2,7 @@
 /_site/
 /_preview/
 **/*.quarto_ipynb
+/module-*/**/*_files/
 .DS_Store
 __pycache__/
 .ipynb_checkpoints/
