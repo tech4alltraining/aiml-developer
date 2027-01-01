@@ -5,7 +5,7 @@ project:
     - "*.qmd"
     - "module-*/"
   resources:
-    - "assets/images/*"
+    - "/assets/images/*"
   execute-dir: project
   post-render: includes/remove-held-back.ts
 
@@ -21,11 +21,11 @@ website:
   # PROGRESSIVE RELEASE
   # The pages listed under "drafts" are held back: they are not
   # published, not in the menus and not in the search.
+  # To see them on your own computer: quarto preview --profile all
   # To release a unit:
   #   1. delete its lines here
-  #   2. remove the "# " in front of its block in the sidebar below
-  #   3. change its status in module-2/index.qmd to Available
-  #   4. delete its lines in .gitignore, so that its files go to GitHub
+  #   2. change its status in module-2/index.qmd to Available
+  #   3. delete its lines in .gitignore, so that its files go to GitHub
   # ---------------------------------------------------------------
   draft-mode: gone
   drafts:
@@ -101,57 +101,58 @@ website:
             - module-2/unit-2-1/03-data-and-features.qmd
             - module-2/unit-2-1/04-ml-workflow.qmd
             - module-2/unit-2-1/05-data-preprocessing.qmd
-        # Held back for now. To release a unit, remove the "# " in front of its lines,
-        # and delete its pages from "drafts" above.
-        # - section: "2.2 Regression"
-        #   href: module-2/unit-2-2/index.qmd
-        #   contents:
-        #     - module-2/unit-2-2/01-datasets.qmd
-        #     - module-2/unit-2-2/02-linear-regression.qmd
-        #     - module-2/unit-2-2/03-loss-and-gradient-descent.qmd
-        #     - module-2/unit-2-2/04-regression-metrics.qmd
-        #     - module-2/unit-2-2/05-polynomial-regression.qmd
-        #     - module-2/unit-2-2/06-generalisation.qmd
-        #     - module-2/unit-2-2/07-cross-validation.qmd
-        #     - module-2/unit-2-2/08-ridge-lasso.qmd
-        # - section: "2.3 Classification"
-        #   href: module-2/unit-2-3/index.qmd
-        #   contents:
-        #     - module-2/unit-2-3/01-logistic-regression.qmd
-        #     - module-2/unit-2-3/02-confusion-matrix.qmd
-        #     - module-2/unit-2-3/03-multiclass.qmd
-        #     - module-2/unit-2-3/04-svm-margins.qmd
-        #     - module-2/unit-2-3/05-svm-kernels.qmd
-        #     - module-2/unit-2-3/06-naive-bayes.qmd
-        # - section: "2.4 Non-parametric techniques"
-        #   href: module-2/unit-2-4/index.qmd
-        #   contents:
-        #     - module-2/unit-2-4/01-knn.qmd
-        #     - module-2/unit-2-4/02-decision-trees.qmd
-        #     - text: "Ensemble methods"
-        #     - module-2/unit-2-4/03-bagging-random-forests.qmd
-        #     - module-2/unit-2-4/04-boosting.qmd
-        # - section: "2.5 Model evaluation"
-        #   href: module-2/unit-2-5/index.qmd
-        #   contents:
-        #     - module-2/unit-2-5/01-ways-to-split.qmd
-        #     - module-2/unit-2-5/02-thresholds-roc.qmd
-        #     - module-2/unit-2-5/03-choosing-metrics.qmd
-        #     - module-2/unit-2-5/04-grid-search.qmd
-        # - section: "2.6 Unsupervised learning"
-        #   href: module-2/unit-2-6/index.qmd
-        #   contents:
-        #     - module-2/unit-2-6/01-unsupervised-overview.qmd
-        #     - module-2/unit-2-6/02-pca.qmd
-        #     - module-2/unit-2-6/03-tsne.qmd
-        #     - module-2/unit-2-6/04-kmeans.qmd
-        #     - module-2/unit-2-6/05-hierarchical.qmd
-        #     - module-2/unit-2-6/06-dbscan.qmd
-        # - section: "Finish the module"
-        #   contents:
-        #     - module-2/extras/activities.qmd
-        #     - module-2/extras/reinforcement-learning.qmd
-        #     - module-2/extras/revision.qmd
+        # Pages that are listed under "drafts" above do not appear in the public menu.
+        # A section disappears as a whole while the page in its "href" is a draft.
+        - section: "2.2 Regression"
+          href: module-2/unit-2-2/index.qmd
+          contents:
+            - module-2/unit-2-2/01-datasets.qmd
+            - module-2/unit-2-2/02-linear-regression.qmd
+            - module-2/unit-2-2/03-loss-and-gradient-descent.qmd
+            - module-2/unit-2-2/04-regression-metrics.qmd
+            - module-2/unit-2-2/05-polynomial-regression.qmd
+            - module-2/unit-2-2/06-generalisation.qmd
+            - module-2/unit-2-2/07-cross-validation.qmd
+            - module-2/unit-2-2/08-ridge-lasso.qmd
+        - section: "2.3 Classification"
+          href: module-2/unit-2-3/index.qmd
+          contents:
+            - module-2/unit-2-3/01-logistic-regression.qmd
+            - module-2/unit-2-3/02-confusion-matrix.qmd
+            - module-2/unit-2-3/03-multiclass.qmd
+            - module-2/unit-2-3/04-svm-margins.qmd
+            - module-2/unit-2-3/05-svm-kernels.qmd
+            - module-2/unit-2-3/06-naive-bayes.qmd
+        - section: "2.4 Non-parametric techniques"
+          href: module-2/unit-2-4/index.qmd
+          contents:
+            - module-2/unit-2-4/01-knn.qmd
+            - module-2/unit-2-4/02-decision-trees.qmd
+            - text: "Ensemble methods"
+            - module-2/unit-2-4/03-bagging-random-forests.qmd
+            - module-2/unit-2-4/04-boosting.qmd
+        - section: "2.5 Model evaluation"
+          href: module-2/unit-2-5/index.qmd
+          contents:
+            - module-2/unit-2-5/01-ways-to-split.qmd
+            - module-2/unit-2-5/02-thresholds-roc.qmd
+            - module-2/unit-2-5/03-choosing-metrics.qmd
+            - module-2/unit-2-5/04-grid-search.qmd
+        - section: "2.6 Unsupervised learning"
+          href: module-2/unit-2-6/index.qmd
+          contents:
+            - module-2/unit-2-6/01-unsupervised-overview.qmd
+            - module-2/unit-2-6/02-pca.qmd
+            - module-2/unit-2-6/03-tsne.qmd
+            - module-2/unit-2-6/04-kmeans.qmd
+            - module-2/unit-2-6/05-hierarchical.qmd
+            - module-2/unit-2-6/06-dbscan.qmd
+        - section: "Finish the module"
+          href: module-2/extras/activities.qmd
+          contents:
+            - module-2/extras/activities.qmd
+            - module-2/extras/reinforcement-learning.qmd
+            - module-2/extras/revision.qmd
   page-footer:
     left: "AI/ML Developer: Fundamentals · ASAP Kerala · 120 hours"
     right: "Built with Quarto"

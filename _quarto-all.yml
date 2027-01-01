@@ -1,0 +1,8 @@
+# The trainer's view: every page, also the ones that are held back.
+# Use it only on your own computer:  quarto preview --profile all
+# It writes to its own folder, _preview, so the public site in _site stays as it is.
+project:
+  output-dir: _preview
+
+website:
+  draft-mode: visible
